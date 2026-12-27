@@ -41,6 +41,17 @@ DEFS = f'''<defs>
 <filter id="f-sombra-s" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#0b1a3a" flood-opacity=".35"/></filter>
 <filter id="f-brillo"><feGaussianBlur stdDeviation="2"/></filter>
 <path id="p-titulo" d="M50 96Q200 44 350 96"/>
+<filter id="f-ruido" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="r"/><feColorMatrix in="r" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .22 0" result="a"/><feComposite in="a" in2="SourceGraphic" operator="in" result="g"/><feBlend in="SourceGraphic" in2="g" mode="multiply"/></filter>
+<filter id="f-cepillado" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9 .015" numOctaves="2" seed="9" result="r"/><feColorMatrix in="r" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .35 0" result="a"/><feComposite in="a" in2="SourceGraphic" operator="in" result="g"/><feBlend in="g" in2="SourceGraphic" mode="screen"/></filter>
+<filter id="f-humo" x="-40%" y="-40%" width="180%" height="180%"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="3" seed="2" result="r"/><feDisplacementMap in="SourceGraphic" in2="r" scale="14" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation=".8"/></filter>
+<filter id="f-mov" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="9 0"/></filter>
+<filter id="f-nube" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="4" seed="11" result="r"/><feDisplacementMap in="SourceGraphic" in2="r" scale="18" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation="1.2"/></filter>
+<radialGradient id="g-dispersion" cx=".5" cy="1" r=".9"><stop offset="0" stop-color="#fff6dd" stop-opacity=".75"/><stop offset=".35" stop-color="#cfe8ff" stop-opacity=".35"/><stop offset="1" stop-color="#cfe8ff" stop-opacity="0"/></radialGradient>
+<radialGradient id="g-vineta" cx=".5" cy=".45" r=".55"><stop offset=".72" stop-color="#0b1a3a" stop-opacity="0"/><stop offset="1" stop-color="#0b1a3a" stop-opacity=".45"/></radialGradient>
+<radialGradient id="g-rayo" cx="0" cy="0" r="1"><stop offset="0" stop-color="#fff7c8" stop-opacity=".55"/><stop offset="1" stop-color="#fff7c8" stop-opacity="0"/></radialGradient>
+<linearGradient id="g-bruma" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8f4ff" stop-opacity="0"/><stop offset=".6" stop-color="#e8f4ff" stop-opacity=".55"/><stop offset="1" stop-color="#e8f4ff" stop-opacity="0"/></linearGradient>
+<linearGradient id="g-tela-sombra" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#0b1a3a" stop-opacity=".28"/></linearGradient>
+<pattern id="p-tela" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 0h4M0 2h4" stroke="#000" stroke-opacity=".06" stroke-width="1"/></pattern>
 </defs>'''
 
 
@@ -92,7 +103,7 @@ def paracaidas():
             x = a + (b - a) * k / 10
             pts.append(f'{x:.1f},{top(x):.1f}')
         d = 'M' + ' L'.join(pts) + f' L{b},0 Q{(a + b) / 2},-12 {a},0z'
-        gajos.append(f'<path d="{d}" fill="{fills[i]}"/>')
+        gajos.append(f'<path d="{d}" fill="{fills[i]}"/><path d="{d}" fill="url(#p-tela)"/><path d="{d}" fill="url(#g-tela-sombra)"/>')
     contorno = ('M-72 0' + ''.join(f' L{x:.1f},{-66 * math.sqrt(max(0, 1 - (x / 72) ** 2)):.1f}' for x in [-72 + 144 * k / 40 for k in range(41)])
                 + ' Q54,-12 36,0 Q18,-12 0,0 Q-18,-12 -36,0 Q-54,-12 -72,0z')
     cuerdas = ''.join(f'<path d="M{x} -1L{tx} 92" />' for x, tx in ((-72, -34), (-36, -14), (36, 14), (72, 34)))
@@ -118,13 +129,13 @@ def lata():
              '</g>')
     s.append('<g clip-path="url(#c-lata)">')
     # mitad izquierda: lata de aluminio con etiqueta naranja
-    s.append('<rect x="-46" y="-78" width="50" height="156" fill="url(#g-alu)"/>')
+    s.append('<rect x="-46" y="-78" width="50" height="156" fill="url(#g-alu)" filter="url(#f-cepillado)"/>')
     s.append('<rect x="-46" y="-40" width="50" height="80" fill="url(#g-etiq)"/>')
     s.append('<path d="M-46 -40h50M-46 40h50" stroke="#8a3a08" stroke-width="2" opacity=".5"/>')
     s.append('<g fill="#fff3e0" opacity=".95"><path d="M-27 -16l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z"/></g>')
     s.append('<text x="-21" y="28" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="900" fill="#fff">CAN</text>')
     # mitad derecha: electrónica
-    s.append('<rect x="2" y="-78" width="46" height="156" fill="url(#g-pcb)"/>')
+    s.append('<rect x="2" y="-78" width="46" height="156" fill="url(#g-pcb)" filter="url(#f-ruido)"/>')
     s.append('<g stroke="#f2cf63" stroke-width="1.6" fill="none" opacity=".85" stroke-linecap="round">'
              '<path d="M8 -66h14v12h14M8 -6h10v-10h20M8 26h24v10M12 62h12v-8h12"/></g>'
              '<g fill="#f2cf63">' + ''.join(f'<circle cx="{x}" cy="{y}" r="2"/>' for x, y in ((36, -54), (38, -16), (32, 36), (36, 54), (8, -66), (8, -6))) + '</g>')
@@ -146,6 +157,8 @@ def lata():
     zig = 'M4 -78' + ''.join(f' L{4 + (5 if k % 2 else -3)},{-78 + k * 9.75}' for k in range(1, 17))
     s.append(f'<path d="{zig} L-1 78 L-6 78 L-6 -78z" fill="#dfe5ee" opacity=".9"/>')
     s.append(f'<path d="{zig}" fill="none" stroke="#0b1a3a" stroke-width="2" stroke-linejoin="round"/>')
+    s.append('<rect x="22" y="-78" width="26" height="156" fill="url(#g-tela-sombra)" opacity=".0"/>')
+    s.append('<linearGradient id="g-cil" x1="0" x2="1"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient><rect x="-46" y="-78" width="92" height="156" fill="url(#g-cil)"/>')
     # brillo vertical del cilindro
     s.append('<rect x="-34" y="-74" width="7" height="148" rx="3.5" fill="#fff" opacity=".45"/>')
     s.append('</g>')
@@ -163,25 +176,86 @@ def lata():
     return ''.join(s)
 
 
+def _random(seed):
+    import random
+    return random.Random(seed)
+
+
+def capas_nubes():
+    """Nubes procedurales en tres profundidades: las lejanas, más pálidas y pequeñas (perspectiva aérea)."""
+    r = _random(27)
+    s = []
+    for capa, (n, y0, y1, k0, op) in enumerate(((7, 300, 330, .35, .55), (5, 200, 300, .55, .8), (3, 150, 250, .8, .95))):
+        for _ in range(n):
+            x = r.uniform(60, 340)
+            y = r.uniform(y0, y1)
+            k = k0 * r.uniform(.8, 1.2)
+            if 150 < x < 280 and y < 260 and capa == 2:
+                continue  # deja libre el paracaídas
+            s.append(f'<g opacity="{op}" filter="url(#f-nube)">{nube(x, y, k)}</g>')
+    return ''.join(s)
+
+
+def campos():
+    """Parcelas procedurales en perspectiva sobre las colinas."""
+    r = _random(5)
+    cols = ['#7cc36a', '#9fd27a', '#c9d977', '#6aa84f', '#b7c66a', '#8fbf5a']
+    s = ['<g opacity=".55">']
+    for fila in range(5):
+        y = 356 + fila * 9 + fila * fila * 1.5
+        h = 7 + fila * 2
+        x = 40
+        while x < 370:
+            w = r.uniform(16, 34) * (1 + fila * .35)
+            s.append(f'<path d="M{x:.1f} {y:.1f}h{w:.1f}l{fila * .8:.1f} {h:.1f}h-{w:.1f}z" fill="{r.choice(cols)}" stroke="#2f7a36" stroke-opacity=".25" stroke-width=".6"/>')
+            x += w
+    s.append('</g>')
+    return ''.join(s)
+
+
+def rayos_sol():
+    s = ['<g opacity=".7">']
+    for a in range(0, 360, 24):
+        import math
+        a1, a2 = math.radians(a - 4), math.radians(a + 4)
+        s.append(f'<path d="M306 190L{306 + 140 * math.cos(a1):.1f} {190 + 140 * math.sin(a1):.1f}L{306 + 140 * math.cos(a2):.1f} {190 + 140 * math.sin(a2):.1f}z" fill="url(#g-rayo)"/>')
+    s.append('</g>')
+    return ''.join(s)
+
+
 def insignia():
     s = [f'<circle cx="{CX}" cy="{CY + 6}" r="{R + 16}" fill="#0b1a3a" opacity=".25" filter="url(#f-brillo)"/>',
          f'<circle cx="{CX}" cy="{CY}" r="{R + 16}" fill="url(#g-aro)"/>',
+         f'<circle cx="{CX}" cy="{CY}" r="{R + 16}" fill="#fff" opacity=".9" filter="url(#f-ruido)" style="mix-blend-mode:overlay"/>',
          f'<circle cx="{CX}" cy="{CY}" r="{R + 8}" fill="none" stroke="url(#g-aro2)" stroke-width="4"/>',
          '<g clip-path="url(#c-insignia)">',
          f'<rect x="{CX - R}" y="{CY - R}" width="{2 * R}" height="{2 * R}" fill="url(#g-cielo)"/>',
+         # dispersión atmosférica: el cielo se aclara y se calienta hacia el horizonte y el sol
+         f'<rect x="{CX - R}" y="{CY - R}" width="{2 * R}" height="{2 * R}" fill="url(#g-dispersion)"/>',
+         rayos_sol(),
          '<circle cx="306" cy="190" r="44" fill="url(#g-halo)"/><circle cx="306" cy="190" r="22" fill="url(#g-sol)"/>',
-         nube(92, 222, .8), nube(318, 262, .7), nube(250, 160, .5),
+         capas_nubes(),
          '<path d="M40 352C110 318 170 336 220 346S330 320 370 332V420H40z" fill="url(#g-col1)"/>',
-         '<path d="M40 378C100 350 160 364 210 378S320 356 370 368V420H40z" fill="url(#g-col2)"/>',
+         campos(),
+         '<path d="M40 378C100 350 160 364 210 378S320 356 370 368V420H40z" fill="url(#g-col2)" filter="url(#f-ruido)"/>',
          '<path d="M70 360C100 348 130 348 160 356" stroke="#fff" stroke-width="3" opacity=".35" fill="none" stroke-linecap="round"/>',
          ''.join(f'<g transform="translate({x} {y})"><rect x="-2" y="0" width="4" height="9" fill="#6b4a2b"/><circle cy="-4" r="9" fill="#2f7a36"/><circle cx="-3" cy="-7" r="3.5" fill="#6cc255"/></g>'
                  for x, y in ((80, 366), (98, 372), (318, 360), (336, 366))),
-         humo(72, 336, 112, 178),
+         # bruma baja sobre el horizonte (perspectiva aérea)
+         '<rect x="40" y="320" width="330" height="50" fill="url(#g-bruma)"/>',
+         f'<g filter="url(#f-humo)">{humo(72, 336, 112, 178, 12)}</g>',
+         # estela de velocidad y copia desenfocada del cohete (desenfoque de movimiento)
+         '<g opacity=".55"><path d="M96 168L60 214M110 176L78 222M84 160L52 202" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".8"/></g>',
+         f'<g opacity=".5" filter="url(#f-mov)" transform="translate(-12 14)">{cohete()}</g>',
          cohete(),
          paracaidas(),
+         f'<g filter="url(#f-mov)" opacity=".35" transform="translate(0 -10)">{lata()}</g>',
          lata(),
+         # viñeta interior: da volumen de cúpula a la insignia
+         f'<circle cx="{CX}" cy="{CY}" r="{R}" fill="url(#g-vineta)"/>',
          f'<circle cx="{CX}" cy="{CY}" r="{R}" fill="none" stroke="#0b1a3a" stroke-width="3"/>',
-         '<path d="M90 170A150 150 0 0 1 220 113" stroke="#fff" stroke-width="5" opacity=".25" fill="none" stroke-linecap="round"/>',
+         '<path d="M90 170A150 150 0 0 1 220 113" stroke="#fff" stroke-width="6" opacity=".35" fill="none" stroke-linecap="round"/>',
+         '<path d="M78 200A150 150 0 0 1 92 168" stroke="#fff" stroke-width="3" opacity=".25" fill="none" stroke-linecap="round"/>',
          '</g>']
     return ''.join(s)
 

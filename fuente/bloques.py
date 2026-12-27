@@ -125,9 +125,24 @@ def guion(*blocks):
     return '<div class="mb-script">' + ''.join(b.html for b in blocks) + '</div>'
 
 
+def _cats_usadas(html):
+    import re
+    usadas = []
+    for c in re.findall(r'--c:(#[0-9A-Fa-f]{6})', html):
+        if c not in usadas:
+            usadas.append(c)
+    inv = {v: k for k, v in COL.items()}
+    return [inv[c] for c in usadas if c in inv]
+
+
 def programa(*guiones, libs=None):
-    """Varios guiones en paralelo, con nota de bibliotecas."""
-    html = '<div class="mb-prog">' + ''.join(guiones) + '</div>'
+    """Varios guiones en paralelo dentro de una ventana con el aspecto de MicroBlocks."""
+    cuerpo = ''.join(guiones)
+    cats = ''.join(f'<span class="mb-cat" style="--c:{COL[c]}">{NOMBRE_CAT[c]}</span>' for c in _cats_usadas(cuerpo))
+    html = ('<div class="mb-win"><div class="mb-bar"><span class="mb-logo"></span><span class="mb-ico">⚙</span><span class="mb-ico">🌐</span>'
+            '<span class="mb-ico">▤</span><span class="mb-fill"></span><span class="mb-usb" title="Placa conectada"></span>'
+            '<span class="mb-stop" title="Parar"></span><span class="mb-go" title="Empezar"></span></div>'
+            f'<div class="mb-body"><div class="mb-side">{cats}</div><div class="mb-prog">{cuerpo}</div></div></div>')
     if libs:
         html += ('<p class="ext"><b>Bibliotecas:</b> ' + ', '.join(f'<span class="lib">{escape(l)}</span>' for l in libs)
                  + '. Añádelas con el botón <b>+</b> de la paleta.</p>')

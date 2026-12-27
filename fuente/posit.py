@@ -1,4 +1,4 @@
-"""Pósits desplegables con explicaciones para el profesorado."""
+"""Pósits desplegables («Tip») con explicaciones y trucos."""
 from html import escape
 
 COLORES = ('amarillo', 'azul', 'verde', 'rosa')
@@ -7,7 +7,7 @@ COLORES = ('amarillo', 'azul', 'verde', 'rosa')
 def posit(titulo, html, color='amarillo'):
     color = color if color in COLORES else 'amarillo'
     return (f'<details class="posit posit-{color}"><summary><span class="posit-chincheta" aria-hidden="true"></span>'
-            f'<span class="posit-et">Para docentes</span> {escape(titulo)}</summary>'
+            f'<span class="posit-et">Tip</span> {escape(titulo)}</summary>'
             f'<div class="posit-txt">{html}</div></details>')
 
 

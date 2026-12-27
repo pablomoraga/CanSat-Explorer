@@ -20,6 +20,7 @@ from secciones import SECCIONES, SECCION_DE, INDICE_ANTIGUO, N_RETOS  # noqa: E4
 from posit import posit  # noqa: E402
 from mp_programas import MP, MP_NOTA
 from animaciones import ANIM
+from miniaturas import OBJ, mini_para
 import json, subprocess, tempfile
 import admin as ADMIN  # noqa: E402
 from portada import portada_html  # noqa: E402
@@ -187,10 +188,13 @@ def ficha_practica(p):
     for c in p.get('conceptos', []):
         meta.append(f'<span class="chip chip-c">{escape(c)}</span>')
     h.append('<p class="meta">' + ' '.join(meta) + '</p>')
-    h.append(f'<div class="caja obj"><h3>{ICO["obj"]} {T["objetivo"]}</h3><p>{p["objetivo"]}</p></div>')
+    fig = OBJ.get(p['slug'], '')
+    h.append(f'<div class="caja obj{" con-fig" if fig else ""}"><div><h3>{ICO["obj"]} {T["objetivo"]}</h3><p>{p["objetivo"]}</p></div>{fig}</div>')
     if p.get('material'):
-        h.append(f'<div class="caja mat"><h3>{ICO["caja"]} {T["necesitas"]}</h3><ul>' +
-                 ''.join(f'<li>{x}</li>' for x in p['material']) + '</ul></div>')
+        h.append(f'<div class="caja mat"><h3>{ICO["caja"]} {T["necesitas"]}</h3><ul class="nec">' +
+                 ''.join(f'<li>{mini_para(x)}<span>{x}</span></li>' for x in p['material']) + '</ul></div>')
+    if p.get('sim'):
+        h.append(p['sim'])
     if p.get('antes'):
         h.append(p['antes'])
     h.append(f'<h2>{T["pasos"]}</h2><ol class="pasos">' + ''.join(f'<li>{x}</li>' for x in p['pasos']) + '</ol>')
