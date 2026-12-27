@@ -13,7 +13,7 @@ def _matriz(on, x=20, y=14, paso=5, r=1.7, color='#ff4d3d'):
     for f in range(5):
         for c in range(5):
             encendido = (f, c) in on
-            s.append(f'<circle cx="{x + c * paso}" cy="{y + f * paso}" r="{r}" fill="{color if encendido else "#3a2a6a"}"/>')
+            s.append(f'<circle cx="{x + c * paso}" cy="{y + f * paso}" r="{r}" fill="{color if encendido else "#e6e9ee"}"/>')
     return ''.join(s)
 
 
@@ -21,13 +21,13 @@ CORAZON = {(0, 1), (0, 3), (1, 0), (1, 1), (1, 2), (1, 3), (1, 4), (2, 0), (2, 1
 
 M = {
     'placa': ('Placa ESP32 micro:STEAMakers',
-              f'<rect x="6" y="6" width="52" height="46" rx="6" fill="#5b2a86" {K}/>'
-              f'<rect x="8" y="8" width="48" height="6" rx="3" fill="#7a3fb0"/>'
-              + _matriz(CORAZON) +
+              f'<rect x="6" y="6" width="52" height="46" rx="6" fill="#1b1d21" {K}/>'
+              f'<rect x="18" y="12" width="28" height="28" rx="2" fill="#0d0e10"/>'
+              + _matriz(CORAZON, color='#ff3b30') +
               f'<circle cx="11" cy="28" r="3.2" fill="#222" stroke="#bbb"/><circle cx="53" cy="28" r="3.2" fill="#222" stroke="#bbb"/>'
               f'<text x="11" y="22" font-size="5" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="700">A</text>'
               f'<text x="53" y="22" font-size="5" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="700">B</text>'
-              f'<rect x="6" y="46" width="52" height="12" rx="2" fill="#5b2a86" {K}/>'
+              f'<rect x="6" y="46" width="52" height="12" rx="2" fill="#1b1d21" {K}/>'
               + ''.join(f'<rect x="{9 + i * 9.4}" y="48" width="7" height="9" rx="1.5" fill="#e8c24a" stroke="#9a7a1a"/>' for i in range(5))),
     'usb': ('Cable USB de datos',
             f'<path d="M10 50C20 60 40 20 54 30" fill="none" stroke="#0b1a3a" stroke-width="7" stroke-linecap="round"/>'
@@ -136,77 +136,146 @@ def mini(k, extra=''):
     return f'<span class="mini{extra}" title="{nombre}">{_svg(cuerpo, aria=nombre)}</span>'
 
 
+def claves(texto, maximo=3):
+    t = re.sub('<[^>]+>', '', texto).lower()
+    hall = []
+    for patron, k in REGLAS:
+        m = re.search(patron, t)
+        if m and k not in [x for _, x in hall]:
+            hall.append((m.start(), k))
+    out = [k for _, k in sorted(hall)]
+    if 'bateria' in out and 'usb' in out:
+        out.remove('usb')
+    return out[:maximo]
+
+
 def mini_para(texto):
-    return mini(clave(texto) or '')
+    ks = claves(texto)
+    return '<span class="minis">' + ''.join(mini(k) for k in ks) + '</span>' if ks else '<span class="minis"></span>'
+
 
 
 # ---------------------------------------------------------------- objetivo de los retos
+# Dibujos realistas (los mismos componentes que en las páginas de la placa). Cuando hay sensores,
+# la placa va siempre metida en la shield, como dentro del CanSat.
+import ilustraciones as IL  # noqa: E402
 
-def _placa_grande(on, x=0, y=0, esc=1.0, color='#ff4d3d', texto=''):
-    return (f'<g transform="translate({x} {y}) scale({esc})">'
-            f'<rect x="0" y="0" width="120" height="104" rx="12" fill="#5b2a86" {K}/>'
-            + _matriz(on, 40, 26, 10, 3.6, color) +
-            '<circle cx="18" cy="52" r="7" fill="#222" stroke="#bbb" stroke-width="1.5"/><circle cx="102" cy="52" r="7" fill="#222" stroke="#bbb" stroke-width="1.5"/>'
-            '<text x="18" y="38" font-size="10" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="700">A</text>'
-            '<text x="102" y="38" font-size="10" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="700">B</text>'
-            f'{texto}</g>')
-
-
-def _fig(cuerpo, vb, aria):
-    return f'<figure class="obj-fig">{_svg(cuerpo, vb, aria)}</figure>'
-
-
-_C = {(f, c) for f in range(5) for c in (0,)} | {(0, 1), (0, 2), (4, 1), (4, 2)}
-_TRES = {(0, 0), (0, 1), (0, 2), (1, 3), (2, 1), (2, 2), (3, 3), (4, 0), (4, 1), (4, 2)}
+_C = {(f, 0) for f in range(5)} | {(0, 1), (0, 2), (0, 3), (4, 1), (4, 2), (4, 3)}
+_TRES = {(0, 0), (0, 1), (0, 2), (0, 3), (1, 3), (2, 1), (2, 2), (2, 3), (3, 3), (4, 0), (4, 1), (4, 2), (4, 3)}
 _FLECHA = {(0, 2), (1, 1), (1, 2), (1, 3), (2, 0), (2, 2), (2, 4), (3, 2), (4, 2)}
 _SOL = {(0, 2), (1, 1), (1, 2), (1, 3), (2, 0), (2, 1), (2, 2), (2, 3), (2, 4), (3, 1), (3, 2), (3, 3), (4, 2)}
 _LUNA = {(0, 1), (0, 2), (1, 0), (1, 1), (2, 0), (2, 1), (3, 0), (3, 1), (4, 1), (4, 2)}
+_TERMO = {(0, 2), (1, 2), (2, 2), (3, 1), (3, 2), (3, 3), (4, 1), (4, 2), (4, 3)}
+_CORAZON = CORAZON
 
 T_ = 'font-family="ui-monospace,monospace" font-weight="800"'
+F_ = 'font-family="system-ui,Segoe UI,sans-serif" font-weight="800"'
+
+
+def _fig(pre, cuerpo, vb, aria):
+    return f'<figure class="obj-fig"><svg viewBox="{vb}" role="img" aria-label="{aria}">{IL.defs(pre)}{cuerpo}</svg></figure>'
+
+
+def _placa(pre, x, y, esc, leds=None, color='#ff3b30'):
+    return f'<g transform="translate({x} {y}) scale({esc})">{IL.placa_frontal(pre, conector=True, leds=leds, color=color)}</g>'
+
+
+def _montaje(pre, x, y, esc, leds=None, color='#ff3b30'):
+    return f'<g transform="translate({x} {y + 72 * esc}) scale({esc})">{IL.montaje(pre, leds, color)}</g>'
+
+
+def _texto(x, y, txt, color='#0b1a3a', tam=20, anc='start', fuente=None):
+    return f'<text x="{x}" y="{y}" text-anchor="{anc}" {fuente or F_} font-size="{tam}" fill="{color}">{txt}</text>'
+
+
+def _flecha(x1, y1, x2, y2, color='#1f63c6'):
+    import math
+    a = math.atan2(y2 - y1, x2 - x1)
+    p1 = (x2 - 12 * math.cos(a - .45), y2 - 12 * math.sin(a - .45))
+    p2 = (x2 - 12 * math.cos(a + .45), y2 - 12 * math.sin(a + .45))
+    return (f'<path d="M{x1} {y1}L{x2} {y2}" stroke="{color}" stroke-width="4" stroke-linecap="round"/>'
+            f'<path d="M{x2} {y2}L{p1[0]:.1f} {p1[1]:.1f}L{p2[0]:.1f} {p2[1]:.1f}z" fill="{color}"/>')
+
+
+def _cohete(x, y, esc=1):
+    return (f'<g transform="translate({x} {y}) rotate(25) scale({esc})"><path d="M0 -44c18 16 20 44 13 76H-13c-7-32-5-60 13-76z" fill="#eef2f7" stroke="#0b1a3a" stroke-width="3"/>'
+            '<circle cy="-4" r="9" fill="#2f7bff" stroke="#0b1a3a" stroke-width="3"/><path d="M-13 18l-12 18 12-4zM13 18l12 18-12-4z" fill="#e8483a" stroke="#0b1a3a" stroke-width="2"/>'
+            '<path d="M-9 34l9 26 9-26z" fill="#ffb02e"/></g>')
+
+
+def _grafica(x, y, w, h, series, etiquetas=()):
+    s = [f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" fill="#fff" stroke="#c8d3e3" stroke-width="2"/>',
+         f'<path d="M{x + 30} {y + h - 24}V{y + 16}M{x + 30} {y + h - 24}H{x + w - 14}" stroke="#8d96a3" stroke-width="1.5"/>']
+    for d, c in series:
+        s.append(f'<path d="{d}" fill="none" stroke="{c}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>')
+    for tx, ty, txt, c in etiquetas:
+        s.append(_texto(tx, ty, txt, c, 15, fuente=T_))
+    return ''.join(s)
+
+
+def _ondas(x, y, sentido=1, color='#1f63c6'):
+    return ''.join(f'<path d="M{x + sentido * k * 12} {y - 10 - k * 8}q{sentido * (10 + k * 6)} {10 + k * 8} 0 {20 + k * 16}" fill="none" stroke="{color}" stroke-width="4" stroke-linecap="round" opacity="{1 - k * .25}"/>' for k in range(3))
+
+
+_dht = lambda pre: IL.dht22(pre)  # noqa: E731
+_bmp = lambda pre: IL.bmp280(pre)  # noqa: E731
 
 OBJ = {
-    'hola-espacio': _fig(_placa_grande(_C, 20, 10) +
-                         f'<path d="M150 62h40" stroke="#1f63c6" stroke-width="3" stroke-dasharray="4 5"/><text x="210" y="70" {T_} font-size="26" fill="#1f63c6">CAN·1</text>',
-                         '0 0 320 124', 'La pantalla de la placa muestra el nombre del CanSat'),
-    'cuenta-atras': _fig(_placa_grande(_TRES, 10, 10) +
-                         f'<text x="150" y="70" {T_} font-size="30" fill="#d3732a">3·2·1</text>'
-                         '<g transform="translate(270 20) rotate(30) scale(.5)"><path d="M0 -40c16 14 18 40 12 70H-12c-6-30-4-56 12-70z" fill="#eef2f7" stroke="#0b1a3a" stroke-width="4"/><circle cy="-2" r="8" fill="#2f7bff" stroke="#0b1a3a" stroke-width="3"/><path d="M-10 32l10 26 10-26z" fill="#ff7b29"/></g>',
-                         '0 0 330 124', 'Cuenta atrás en la pantalla y despegue'),
-    'botones-de-mando': _fig(_placa_grande(_FLECHA, 100, 10, color='#2fd16b') +
-                             f'<circle cx="60" cy="72" r="20" fill="#fff" {K}/><text x="60" y="79" text-anchor="middle" {T_} font-size="20">A</text>'
-                             f'<circle cx="270" cy="72" r="20" fill="#fff" {K}/><text x="270" y="79" text-anchor="middle" {T_} font-size="20">B</text>'
-                             '<path d="M82 70h26M248 70h-26" stroke="#1f63c6" stroke-width="3"/>',
-                             '0 0 330 124', 'Los botones A y B cambian el dibujo de la pantalla'),
-    'termometro': _fig(_placa_grande(set(), 10, 10, texto=f'<text x="60" y="64" text-anchor="middle" {T_} font-size="22" fill="#ffd34d">21ºC</text>') +
-                       f'<g transform="translate(170 8)"><rect x="18" y="0" width="22" height="90" rx="11" fill="#fff" {K}/><rect x="24" y="30" width="10" height="60" fill="#e8483a"/>'
-                       f'<circle cx="29" cy="96" r="18" fill="#e8483a" {K}/></g><text x="230" y="60" {T_} font-size="14" fill="#0b1a3a">temperatura</text><text x="230" y="80" {T_} font-size="14" fill="#2f6fd0">humedad</text>',
-                       '0 0 340 124', 'La placa mide la temperatura y la humedad'),
-    'grafica-en-directo': _fig(f'<rect x="10" y="8" width="300" height="108" rx="8" fill="#fff" {K}/><path d="M30 96V20M30 96h264" stroke="#8d96a3"/>'
-                               '<path d="M30 80C70 78 90 60 120 62s60-30 90-28 50 10 84 6" fill="none" stroke="#e8483a" stroke-width="3"/>'
-                               '<path d="M30 50C80 52 110 70 150 68s80 10 144 20" fill="none" stroke="#2f7bff" stroke-width="3"/>'
-                               f'<text x="250" y="28" {T_} font-size="12" fill="#e8483a">ºC</text><text x="250" y="110" {T_} font-size="12" fill="#2f7bff">%</text>',
-                               '0 0 320 124', 'Gráfica en directo de la temperatura y la humedad'),
-    'sensor-de-luz': _fig(_placa_grande(_SOL, 10, 10, color='#ffd34d') + _placa_grande(_LUNA, 200, 10, color='#9fc8ff')
-                          + '<circle cx="160" cy="28" r="12" fill="#ffd34d" stroke="#0b1a3a" stroke-width="2"/><path d="M150 82h20" stroke="#0b1a3a" stroke-width="3"/>',
-                          '0 0 330 124', 'Con luz se dibuja un sol y a oscuras una luna'),
-    'detector-de-caida': _fig(f'<rect x="10" y="8" width="300" height="108" rx="8" fill="#fff" {K}/><path d="M30 96V20M30 96h264" stroke="#8d96a3"/>'
-                              '<path d="M30 46h70l6 46 6-46h40l6 46 4-70 6 24h120" fill="none" stroke="#1f8fb0" stroke-width="3" stroke-linejoin="round"/>'
-                              f'<text x="102" y="110" {T_} font-size="11" fill="#e8483a">caída</text><text x="160" y="20" {T_} font-size="11" fill="#e8483a">¡golpe!</text>',
-                              '0 0 320 124', 'La aceleración baja a cero en la caída y da un pico en el golpe'),
-    'sensor-dht22': _fig(f'<g transform="translate(20 0) scale(1.8)">{M["dht22"][1]}</g>'
-                         f'<text x="160" y="50" {T_} font-size="20" fill="#e8483a">22,4 ºC</text><text x="160" y="84" {T_} font-size="20" fill="#2f6fd0">58 %</text>',
-                         '0 0 320 124', 'El DHT22 mide temperatura y humedad'),
-    'barometro': _fig(f'<g transform="translate(10 10) scale(1.6)">{M["bmp280"][1]}</g>'
-                      '<path d="M130 110h40v-22h40v-22h40v-22h40" fill="none" stroke="#0b1a3a" stroke-width="3"/>'
-                      f'<text x="140" y="104" {T_} font-size="11">1013 hPa</text><text x="250" y="40" {T_} font-size="11" fill="#1f63c6">+3 m</text>',
-                      '0 0 320 124', 'Al subir, la presión baja y el BMP280 calcula la altura'),
-    'caja-negra': _fig(f'<rect x="20" y="16" width="80" height="92" rx="6" fill="#0b1a3a" {K}/><text x="60" y="66" text-anchor="middle" {T_} font-size="14" fill="#ffd34d">CSV</text>'
-                       f'<rect x="130" y="10" width="180" height="104" rx="6" fill="#fff" {K}/>'
-                       f'<text x="142" y="34" {T_} font-size="13">t,temp,alt</text><text x="142" y="56" {T_} font-size="13" fill="#555">0,19,0</text>'
-                       f'<text x="142" y="78" {T_} font-size="13" fill="#555">1,19,52</text><text x="142" y="100" {T_} font-size="13" fill="#555">2,18,96</text>',
-                       '0 0 320 124', 'La caja negra guarda las medidas en un archivo CSV'),
-    'mensajes-wifi': _fig(_placa_grande(_C, 10, 10, .9) + _placa_grande(_C, 210, 10, .9)
-                          + '<g fill="none" stroke="#1f63c6" stroke-width="3" stroke-linecap="round"><path d="M130 50q8 12 0 24"/><path d="M142 42q14 20 0 40"/><path d="M200 50q-8 12 0 24"/><path d="M188 42q-14 20 0 40"/></g>',
-                          '0 0 330 124', 'Dos placas se envían mensajes por WiFi'),
+    'hola-espacio': _fig('o1', _placa('o1', 10, 6, .36, _C) + _flecha(150, 70, 200, 70) + _texto(210, 82, 'CAN-1', '#1f63c6', 34, fuente=T_)
+                         + _texto(212, 108, 'se desplaza por la pantalla', '#4a5a75', 13),
+                         '0 0 400 136', 'La pantalla de la placa muestra el nombre del CanSat'),
+    'cuenta-atras': _fig('o2', _placa('o2', 10, 6, .36, _TRES, '#ff9b1a') + _texto(150, 82, '3 · 2 · 1 …', '#d3732a', 30, fuente=T_)
+                         + _cohete(340, 66, .9),
+                         '0 0 400 136', 'La cuenta atrás aparece en la pantalla y el cohete despega'),
+    'botones-de-mando': _fig('o3', _placa('o3', 120, 6, .36, _FLECHA, '#2fd16b')
+                             + f'<circle cx="135" cy="17" r="14" fill="none" stroke="#2fd16b" stroke-width="4"/>'
+                             + _texto(20, 60, 'Pulsa A:', '#0b1a3a', 17) + _texto(20, 82, 'flecha', '#2f9e55', 17)
+                             + _texto(260, 60, 'Pulsa B:', '#0b1a3a', 17) + _texto(260, 82, 'otro dibujo', '#1f63c6', 17),
+                             '0 0 400 136', 'Al pulsar el botón A aparece una flecha y con el B otro dibujo'),
+    'termometro': _fig('o4', _placa('o4', 6, 6, .36, _TERMO, '#ff4d2e')
+                       + f'<g transform="translate(150 6) scale(.36)">{IL.placa_trasera("o4")}</g>'
+                       + '<circle cx="225" cy="94.5" r="13" fill="none" stroke="#e8483a" stroke-width="3.5"/>'
+                       + _flecha(240, 104, 270, 118, '#e8483a')
+                       + _texto(276, 52, 'Por detrás:', '#0b1a3a', 15) + _texto(276, 72, 'sensor de', '#0b1a3a', 15)
+                       + _texto(276, 92, 'temperatura', '#e8483a', 15) + _texto(276, 112, 'y humedad', '#1f63c6', 15),
+                       '0 0 400 136', 'La placa tiene detrás un sensor de temperatura y humedad; la pantalla muestra el valor'),
+    'grafica-en-directo': _fig('o5', _grafica(6, 6, 388, 124, [('M40 96C90 92 120 70 160 72s90-34 140-30 60 8 86 4', '#e8483a'),
+                                                                 ('M40 50C100 52 140 74 190 72s100 14 196 24', '#2f7bff')],
+                                                (('336', '30', 'ºC', '#e8483a'), ('344', '118', '%', '#2f7bff'))),
+                               '0 0 400 136', 'Gráfica en directo de la temperatura y la humedad'),
+    'sensor-de-luz': _fig('o6', _placa('o6', 6, 6, .36, _SOL, '#ffc21a') + _placa('o6', 270, 6, .36, _LUNA, '#8fc2ff')
+                          + '<circle cx="200" cy="40" r="20" fill="#ffd34d" stroke="#e0a400" stroke-width="3"/>'
+                          + ''.join(f'<path d="M{200 + 28 * c} {40 + 28 * s}l{8 * c} {8 * s}" stroke="#e0a400" stroke-width="3" stroke-linecap="round"/>'
+                                    for c, s in ((1, 0), (-1, 0), (0, 1), (0, -1), (.7, .7), (-.7, .7), (.7, -.7), (-.7, -.7)))
+                          + _texto(200, 104, 'luz / sombra', '#4a5a75', 14, 'middle'),
+                          '0 0 400 136', 'Con luz se dibuja un sol y a oscuras una luna'),
+    'detector-de-caida': _fig('o7', _grafica(6, 6, 388, 124, [('M40 52h96l8 52 8-52h40l8 52 6-84 8 32h152', '#1f8fb0')],
+                                             ((126, 124, 'caída', '#e8483a'), (186, 28, '¡golpe!', '#e8483a'), (300, 46, '≈ 10 m/s²', '#4a5a75'))),
+                              '0 0 400 136', 'La aceleración baja casi a cero en la caída y da un pico en el golpe'),
+    'sensor-dht22': _fig('o8', _montaje('o8', 160, 6, .3)
+                         + f'<g transform="translate(14 14) scale(.5)">{_dht("o8")}</g>'
+                         + IL.cable('M32 118C32 150 150 150 175 120', '#e0342b', 3) + IL.cable('M44 118C44 160 165 160 180 120', '#f6b93c', 3)
+                         + IL.cable('M56 118C56 140 160 140 170 120', '#2b2d33', 3)
+                         + _texto(290, 60, 'DHT22 en', '#0b1a3a', 15) + _texto(290, 80, 'el pin 1', '#e8483a', 15)
+                         + _texto(290, 100, 'de la shield', '#0b1a3a', 15),
+                         '0 0 400 168', 'El DHT22 se conecta al pin 1 de la shield, con la placa metida en ella'),
+    'barometro': _fig('o9', _montaje('o9', 150, 6, .3)
+                      + f'<g transform="translate(300 20) scale(.5)">{_bmp("o9")}</g>'
+                      + ''.join(IL.cable(f'M{310 + k * 10} 93C{310 + k * 10} 130 {262 + k * 3} 140 {258 + k * 3} 118', c, 3)
+                                for k, c in enumerate(('#e0342b', '#2b2d33', '#2f7be0', '#2f9e55')))
+                      + '<path d="M10 130h36v-24h36v-24h36v-24" fill="none" stroke="#0b1a3a" stroke-width="3"/>'
+                      + _texto(10, 124, '1013 hPa', '#4a5a75', 12, fuente=T_) + _texto(84, 50, '+3 m', '#1f63c6', 14, fuente=T_),
+                      '0 0 400 168', 'El BMP280 va al conector IIC de la shield: al subir, la presión baja'),
+    'caja-negra': _fig('o10', _montaje('o10', 10, 6, .3)
+                       + _flecha(130, 70, 170, 70, '#0b1a3a')
+                       + '<rect x="180" y="12" width="200" height="120" rx="8" fill="#fff" stroke="#c8d3e3" stroke-width="2"/>'
+                       + '<path d="M180 12h200v24H180z" fill="#2f9e55"/>' + _texto(194, 30, 'vuelo.csv', '#fff', 14, fuente=T_)
+                       + ''.join(_texto(194, 58 + i * 22, l, '#0b1a3a' if i == 0 else '#4a5a75', 14, fuente=T_)
+                                 for i, l in enumerate(('t,temp,alt', '0,19,0', '1,19,52', '2,18,96'))),
+                       '0 0 400 168', 'La caja negra guarda las medidas en un archivo CSV dentro de la placa'),
+    'mensajes-wifi': _fig('o11', _montaje('o11', 10, 6, .3, _C) + _ondas(130, 70, 1)
+                          + _ondas(276, 70, -1) + _placa('o11', 290, 18, .3, _C, '#2f7bff')
+                          + _texto(200, 140, 'WiFi', '#1f63c6', 15, 'middle'),
+                          '0 0 400 168', 'El CanSat y la estación de tierra se envían mensajes por WiFi'),
 }
 OBJ['telemetria'] = OBJ['mensajes-wifi']

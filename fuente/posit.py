@@ -93,3 +93,31 @@ FIRMWARE = ('¿Qué es el firmware?', '''
 
 ESERO = ('¿Qué es ESERO?', '''
 <p>ESERO (European Space Education Resource Office) es la oficina de recursos educativos de la Agencia Espacial Europea (ESA). En España la coordina el Parque de las Ciencias de Granada y ofrece formación, materiales y desafíos para docentes y alumnado: CanSat, Mission X, Astro Pi, Climate Detectives…</p>''', 'azul')
+
+AHT20 = ('El sensor de temperatura de la placa', '''
+<p>La micro:STEAMakers lleva en su cara de atrás un pequeño sensor (un <b>AHT20</b>) que mide la <b>temperatura</b> y la <b>humedad relativa</b> del aire. No hay que conectar nada: basta con la biblioteca <b>micro:STEAMakers</b>.</p>
+<p><b>Ojo:</b> está muy cerca del chip ESP32, que se calienta al trabajar, sobre todo con el WiFi encendido. Suele marcar 1 o 2 grados de más. Por eso en el CanSat usamos además el <b>DHT22</b>, que va separado de la placa.</p>
+<p><b>Experimento rápido:</b> mide en clase, después echa el aliento cerca del sensor y vuelve a medir. La humedad sube enseguida; la temperatura, mucho menos.</p>''', 'verde')
+
+SHIELD = ('¿Por qué montamos el CanSat con la shield?', '''
+<p>La placa tiene un conector de borde con pines muy finos. La <b>shield</b> convierte cada pin en una fila de tres patas (<b>G</b> tierra, <b>V</b> alimentación y <b>S</b> señal), así que los sensores se conectan con cables dupont <b>sin soldar</b> y sin protoboard.</p>
+<p>Además tiene un conector <b>IIC</b> listo para el BMP280 y puentes para elegir 3,3 V o 5 V. Todo queda firme dentro de la lata y se puede desmontar para reutilizarlo.</p>''', 'azul')
+
+CLIC = ('Probar un bloque haciendo clic', '''
+<p>En MicroBlocks cualquier bloque o guion se ejecuta <b>al hacer clic sobre él</b>, sin descargar nada: la placa responde al momento. Es la mejor forma de explorar: haz clic en un bloque de sensor y verás un globo con su valor.</p>
+<p>El guion que se está ejecutando se ilumina. Para pararlo todo, botón rojo de arriba a la derecha.</p>''')
+
+ALIMENTAR = ('Una batería que se pueda apagar desde fuera', '''
+<p>Elegid una batería USB pequeña que tenga <b>pulsador de encendido</b> y que no se apague sola cuando la placa consume poco. Así se enciende el CanSat justo antes del lanzamiento sin abrir la lata.</p>
+<p>Para comparar baterías, pasad de mAh a <b>vatios hora</b>: Wh = voltios × amperios hora. Una de 2500 mAh a 3,7 V guarda unos 9,25 Wh.</p>''', 'amarillo')
+
+MASA = ('Masa y velocidad de bajada', '''
+<p>En el concurso CanSat la lata no puede pasar de <b>350 g</b> y debe bajar a una velocidad de entre 6 y 12 m/s (mejor de 8 a 11). En el patio, desde mucha menos altura, nos basta con que baje despacio y aterrice entera.</p>
+<p>Pesad el CanSat montado <b>con la batería</b>: es la pieza que más pesa.</p>''', 'rosa')
+
+SEGURIDAD = ('Antes de cada lanzamiento', '''
+<p>Comprobad en este orden: batería cargada y encendida, datos llegando a la estación de tierra, altitud de referencia puesta a cero en el suelo, paracaídas plegado sin cordones enredados y zona de caída despejada.</p>''', 'rosa')
+
+COMPRA = ('Comprar el material para la clase', '''
+<p>Comprad <b>un 10 % más</b> de cables y sensores: alguno llegará defectuoso o se perderá. Probad cada sensor nada más recibirlo, con el programa de su reto.</p>
+<p>Los cables USB baratos a veces <b>solo cargan</b>: comprobad que MicroBlocks reconoce la placa con cada cable y marcad los buenos con cinta de color.</p>''', 'amarillo')

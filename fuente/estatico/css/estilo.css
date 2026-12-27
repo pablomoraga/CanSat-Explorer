@@ -349,3 +349,28 @@ figcaption{font-size:.86rem;color:var(--muted);margin-top:6px}
 /* apertura del paracaídas: escala desde la confluencia de los cordones */
 .cv-abre{transform-box:fill-box;transform-origin:50% 100%;animation:an-abre2 14s ease-out infinite}
 @media (prefers-reduced-motion:reduce){.cv-abre{animation:none}}
+/* «Necesitas» con miniaturas y figura del objetivo */
+.nec{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px}
+.nec li{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #d5e2f5;border-radius:12px;padding:6px 12px 6px 6px}
+.minis{display:flex;gap:4px;flex:0 0 auto}
+.mini{display:inline-flex;width:48px;height:48px;border-radius:10px;background:linear-gradient(#f6f9fd,#e7eef8);border:1px solid #d5e2f5;align-items:center;justify-content:center}
+.mini svg{width:40px;height:40px}
+.caja.obj.con-fig{display:grid;grid-template-columns:1fr minmax(240px,46%);gap:16px;align-items:center}
+.obj-fig{margin:0}.obj-fig svg{width:100%;height:auto;display:block}
+@media (max-width:760px){.caja.obj.con-fig{grid-template-columns:1fr}}
+.side .reto-n{font-weight:800;color:#1f63c6;white-space:nowrap}
+.side a.on .reto-n{color:#fff}
+/* Lista de material por colores */
+.lm{--lm:#1f63c6;--lm2:#eaf2ff;margin:18px 0;border:2px solid var(--lm);border-radius:16px;overflow:hidden;background:#fff}
+.lm header{background:var(--lm);color:#fff;padding:10px 16px}
+.lm header h3{margin:0;color:#fff;font-size:1.1rem}.lm header p{margin:2px 0 0;opacity:.9;font-size:.9rem}
+.lm .tabla{margin:0;border:0;border-radius:0}
+.lm table{width:100%;border-collapse:collapse}
+.lm th{background:var(--lm2);color:#0b1a3a;text-align:left;font-size:.85rem}
+.lm td,.lm th{padding:8px 10px;border-bottom:1px solid var(--lm2);vertical-align:middle}
+.lm tbody tr:nth-child(even){background:color-mix(in srgb,var(--lm2) 45%,#fff)}
+.lm-img{width:58px}.lm-n{white-space:nowrap;font-weight:700;text-align:center}
+.lm-azul{--lm:#1f63c6;--lm2:#e3eeff}.lm-morado{--lm:#6a3fb5;--lm2:#efe7fb}.lm-naranja{--lm:#d3641c;--lm2:#fdeee2}
+.lm-rosa{--lm:#c43f78;--lm2:#fbe6ef}.lm-verde{--lm:#2f8a4a;--lm2:#e3f4e8}
+.lm-ley{display:flex;flex-wrap:wrap;gap:8px}
+.lm-chip{background:var(--lm);color:#fff;border-radius:999px;padding:3px 12px;font-size:.85rem;font-weight:700}

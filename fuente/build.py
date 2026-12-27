@@ -169,9 +169,10 @@ def lateral(seccion_activa, pagina_activa):
         partes.append(f'<li><a href="../{s["id"]}/index.html"{" class=\"on\"" if (s["id"] == seccion_activa and pagina_activa is None) else ""}>{T["presentacion"]}</a></li>')
         for i, p in enumerate(s['paginas'], 1):
             on = s['id'] == seccion_activa and p['slug'] == pagina_activa
-            etiqueta = f'{T["reto"]} {p["n"]} · {p["titulo"]}' if p.get('practica') else p['titulo']
+            etiqueta = (f'<b class="reto-n">{T["reto"]} {p["n"]}</b> · {escape(p["titulo"])}' if p.get('practica')
+                        else escape(p['titulo']))
             partes.append(f'<li><a href="../{s["id"]}/{p["slug"]}.html" data-id="{did(s, p)}"'
-                          f'{" class=\"on\"" if on else ""}>{escape(etiqueta)}</a></li>')
+                          f'{" class=\"on\"" if on else ""}>{etiqueta}</a></li>')
         partes.append('</ul></details>')
     partes.append('</aside>')
     return ''.join(partes)

@@ -35,7 +35,7 @@ def rotulo(x, y, texto, ax, ay, ancho=None, color='#1f63c6', lado='izq'):
 
 
 # ---------------------------------------------------------------- micro:STEAMakers (cara frontal)
-def placa_frontal(p, conector=True):
+def placa_frontal(p, conector=True, leds=None, color="#ff3b30"):
     """Coordenadas: tarjeta de 0..330 × 0..350 (borde inferior = conector)."""
     s = [f'<g filter="url(#{p}sombra)">',
          # contorno con las muescas laterales
@@ -60,8 +60,13 @@ def placa_frontal(p, conector=True):
     for f in range(5):
         for c in range(5):
             x, y = 96 + c * 30, 113 + f * 28.5
-            s.append(f'<rect x="{x}" y="{y}" width="18" height="18" rx="2.5" fill="#eef1f4" stroke="#9aa3ae" stroke-width="1"/>'
-                     f'<circle cx="{x + 9}" cy="{y + 9}" r="4" fill="#cfd6df"/>')
+            if leds and (f, c) in leds:
+                s.append(f'<rect x="{x - 5}" y="{y - 5}" width="28" height="28" rx="8" fill="{color}" opacity=".35"/>'
+                         f'<rect x="{x}" y="{y}" width="18" height="18" rx="2.5" fill="#fff6f0" stroke="{color}" stroke-width="2"/>'
+                         f'<circle cx="{x + 9}" cy="{y + 9}" r="6" fill="{color}"/><circle cx="{x + 7}" cy="{y + 7}" r="2" fill="#fff" opacity=".8"/>')
+            else:
+                s.append(f'<rect x="{x}" y="{y}" width="18" height="18" rx="2.5" fill="#eef1f4" stroke="#9aa3ae" stroke-width="1"/>'
+                         f'<circle cx="{x + 9}" cy="{y + 9}" r="4" fill="#cfd6df"/>')
     # micrófono y sensor de luz
     s.append('<g transform="translate(40 135)"><rect x="-5" y="-14" width="10" height="16" rx="5" fill="#f2d14b"/><path d="M-9-4a9 9 0 0 0 18 0M0 5v6M-5 11h10" stroke="#f2d14b" stroke-width="2.2" fill="none"/></g>'
              '<circle cx="40" cy="180" r="15" fill="#3d4148" stroke="#f2d14b" stroke-width="2.5"/><circle cx="40" cy="180" r="7" fill="#171a1e"/>'
@@ -356,6 +361,14 @@ def fig_shield(lang='es'):
             + '</svg>')
 
 
+def montaje(p, leds=None, color='#ff3b30'):
+    """Placa metida en la shield (así va siempre dentro del CanSat).
+    Coordenadas: la shield ocupa 0..353 × 0..418; la placa asoma por arriba hasta y = -72."""
+    e = 0.36
+    return (f'<g transform="scale({e}) translate(-260 -150)">{shield(p)}</g>'
+            f'<g transform="translate({(750 - 260) * e - 124} -72) scale(.75)">{placa_frontal(p, conector=False, leds=leds, color=color)}</g>')
+
+
 def fig_conexiones(lang='es'):
     t = TEXTOS[lang]
     p = 'cx-'
@@ -442,7 +455,7 @@ def fig_bateria(lang='es'):
     p = 'bt-'
     return (f'<svg viewBox="0 -10 640 330" role="img" aria-label="{t["aria_bat"]}">' + defs(p)
             + f'<g transform="translate(60 90)">{bateria(p)}</g>'
-            + f'<g transform="translate(330 90) scale(.62)">{placa_trasera(p)}</g>'
-            + cable('M115 78C115 10 433 20 434 86', '#3b4048', 9)
+            + f'<g transform="translate(360 82) scale(.55)">{montaje(p)}</g>'
+            + cable('M115 78C115 10 450 0 458 44', '#3b4048', 9)
             + rotulo(250, 30, t['cable_usb'], 270, 44, 150)
             + '</svg>')

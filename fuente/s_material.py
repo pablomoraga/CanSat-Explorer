@@ -2,6 +2,58 @@ from bloques import chip
 
 from ilustraciones import fig_placa, fig_shield, fig_conexiones, fig_dht22, fig_bmp280, fig_bateria
 
+
+from miniaturas import mini as _mini  # noqa: E402
+
+_CATS = [
+    ('azul', 'Electrónica del CanSat', 'El satélite: la placa va siempre metida en la shield.', [
+        ('placa', 'Placa ESP32 micro:STEAMakers', '1', 'El cerebro: lee los sensores, guarda y envía los datos. Lleva ya sensor de temperatura y humedad, acelerómetro, luz, pantalla y WiFi.'),
+        ('shield', 'Keyestudio Sensor Shield V2 (para micro:bit)', '1', 'Convierte cada pin en G-V-S para conectar sin soldar. Mide 65 × 58 mm: la lata debe dejarle sitio. Puentes V1 y V2 en 3,3 V.'),
+        ('dht22', 'Sensor DHT22 (AM2302) en módulo de 3 patas', '1', 'Temperatura y humedad del aire exterior, lejos del calor del chip. Va al pin 1.'),
+        ('bmp280', 'Módulo BMP280 (o BME280) de 3,3 V', '1', 'Presión y, a partir de ella, la altura. Va al conector IIC.'),
+        ('cables', 'Cables dupont hembra-hembra de 10-20 cm', '8', '3 para el DHT22 y 4 para el BMP280, más uno de repuesto.'),
+        ('bateria', 'Batería USB pequeña con pulsador + cable corto', '1', '2000-2600 mAh. Mejor si no se apaga sola con poco consumo.'),
+    ]),
+    ('morado', 'Estación de tierra', 'Recibe los datos por WiFi, los muestra y los dibuja.', [
+        ('placa', 'Segunda placa micro:STEAMakers', '1', 'Crea el punto de acceso WiFi y recibe los mensajes del CanSat.'),
+        ('oled', 'Pantalla OLED 0,96" 128 × 64, I2C (SSD1306)', '1', 'Muestra los últimos datos aunque no haya ordenador. 4 cables al conector IIC.'),
+        ('ordenador', 'Ordenador con Chrome o Edge', '1', 'MicroBlocks para ver la gráfica y el panel web de la misión.'),
+        ('usb', 'Cables USB de datos', '2', 'Algunos cables solo cargan: comprueba que MicroBlocks reconoce la placa.'),
+    ]),
+    ('naranja', 'La lata: diseño (2 h del curso)', 'Elige una opción: impresa en 3D o reutilizada.', [
+        ('impresora', 'Impresora 3D y filamento PLA', '1 por centro', 'Para los modelos de Pablo Moraga o una lata diseñada con layerling.'),
+        ('lata', 'O bien: bote cilíndrico (plástico, cartón o lata)', '1', 'Hasta 66 mm de diámetro y 115 mm de alto, como en el concurso.'),
+        ('eva', 'Goma EVA, velcro y bridas', '—', 'Para sujetar placa, shield, sensores y batería por dentro.'),
+        ('bascula', 'Báscula de cocina', '1 por clase', 'El CanSat completo no debe pasar de 350 g.'),
+    ]),
+    ('rosa', 'El paracaídas: costura (2 h del curso)', 'Un paracaídas hemisférico de gajos cosidos a mano.', [
+        ('tela', 'Tela ligera (ripstop de nailon) o bolsa resistente', '50 × 50 cm', 'Ligera y que no deje pasar el aire.'),
+        ('hilo', 'Hilo resistente, agujas, alfileres y tijeras', '—', 'Para coser los gajos y los cordones.'),
+        ('hilo', 'Cordón fino de nailon', '6 m', '8-12 cordones de unos 50 cm.'),
+        ('tela', 'Plantilla de gajos impresa', '1', 'Se calcula con el tamaño que da la calculadora del paracaídas.'),
+    ]),
+    ('verde', 'Para medir y probar', 'Para el método científico y las pruebas de caída.', [
+        ('metro', 'Cinta métrica', '1', 'Medir la altura de lanzamiento y la cúpula.'),
+        ('crono', 'Cronómetro (o el del móvil)', '1', 'Medir el tiempo de caída y comparar con los datos.'),
+        ('cojin', 'Cojín o caja con papel arrugado', '1', 'Para las pruebas de caída en clase.'),
+    ]),
+]
+
+
+def _tabla(color, titulo, sub, filas):
+    cuerpo = ''.join(f'<tr><td class="lm-img">{_mini(k)}</td><td><b>{nombre}</b></td><td class="lm-n">{n}</td><td>{nota}</td></tr>'
+                     for k, nombre, n, nota in filas)
+    return (f'<section class="lm lm-{color}"><header><h3>{titulo}</h3><p>{sub}</p></header>'
+            f'<div class="tabla"><table><thead><tr><th></th><th>Material</th><th>Cantidad</th><th>Para qué</th></tr></thead>'
+            f'<tbody>{cuerpo}</tbody></table></div></section>')
+
+
+LISTA_HTML = ('<p>Material por <b>equipo</b> de 4 o 5 alumnos. Los colores separan cada parte del proyecto; '
+              'la impresora, la báscula y la estación de tierra pueden compartirse entre toda la clase.</p>'
+              + '<p class="lm-ley">' + ''.join(f'<span class="lm-chip lm-{c}">{t}</span>' for c, t, _, _ in _CATS) + '</p>'
+              + ''.join(_tabla(*c) for c in _CATS))
+
+
 PAGINAS = [
     {
         'slug': 'placa',
@@ -141,34 +193,7 @@ PAGINAS = [
         'slug': 'lista-de-material',
         'titulo': 'Lista de material',
         'desc': 'Todo lo que necesita cada equipo, con alternativas.',
-        'html': '''
-<p>Material por <b>equipo</b> (4 o 5 alumnos). Las cantidades de la estación de tierra pueden compartirse entre toda la clase si se usan grupos WiFi distintos.</p>
-<div class="tabla"><table>
-<tr><th>Para el CanSat</th><th>Cantidad</th><th>Notas</th></tr>
-<tr><td>Placa ESP32 micro:STEAMakers</td><td>1</td><td>El cerebro del satélite</td></tr>
-<tr><td>Shield Keyestudio Sensor Shield V2 para micro:bit</td><td>1</td><td>Opcional dentro de la lata (ver tamaño)</td></tr>
-<tr><td>Sensor DHT22 en módulo de 3 patas</td><td>1</td><td>Temperatura y humedad</td></tr>
-<tr><td>Módulo BMP280 (o BME280) de 3,3 V</td><td>1</td><td>Presión y altura</td></tr>
-<tr><td>Cables dupont hembra-hembra</td><td>8</td><td>De 10 a 20 cm</td></tr>
-<tr><td>Batería USB pequeña + cable corto</td><td>1</td><td>2000-2600 mAh</td></tr>
-<tr><td>Bote cilíndrico (lata, bote de plástico o tubo de cartón)</td><td>1</td><td>Hasta 9 cm de ancho</td></tr>
-<tr><td>Tela ligera o bolsa de plástico resistente, hilo y cinta</td><td>—</td><td>Para el paracaídas</td></tr>
-<tr><td>Goma EVA, velcro, bridas</td><td>—</td><td>Para sujetar todo por dentro</td></tr>
-</table></div>
-<div class="tabla"><table>
-<tr><th>Para la estación de tierra</th><th>Cantidad</th><th>Notas</th></tr>
-<tr><td>Segunda placa ESP32 micro:STEAMakers</td><td>1</td><td>La receptora</td></tr>
-<tr><td>Ordenador con Chrome o Edge</td><td>1</td><td>Para MicroBlocks y la gráfica</td></tr>
-<tr><td>Cable USB de datos</td><td>2</td><td>Algunos cables solo cargan: comprueba que transmiten datos</td></tr>
-</table></div>
-<div class="tabla"><table>
-<tr><th>Para medir y probar</th><th>Notas</th></tr>
-<tr><td>Báscula de cocina</td><td>Pesar el CanSat</td></tr>
-<tr><td>Cinta métrica o metro</td><td>Medir la altura de lanzamiento</td></tr>
-<tr><td>Cronómetro (o el del móvil)</td><td>Medir el tiempo de caída</td></tr>
-<tr><td>Cojín o caja con papel</td><td>Para las pruebas de caída en clase</td></tr>
-</table></div>
-'''
+        'html': LISTA_HTML
     },
 ]
 
