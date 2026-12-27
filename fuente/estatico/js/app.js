@@ -148,6 +148,7 @@
           inp.addEventListener('change', function () { g[i] = inp.checked; localStorage.setItem(key, JSON.stringify(g)); });
         });
       });
+      document.dispatchEvent(new CustomEvent('adm-abierto', { detail: caja }));
     });
   }
   form.addEventListener('submit', function (e) {

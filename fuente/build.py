@@ -281,6 +281,7 @@ def pagina_admin():
 <div id="adm-contenido" hidden></div>
 <p id="adm-salir" hidden><button class="btn2" type="button">{T["salir"]}</button></p>
 <script type="application/json" id="adm-datos">{datos}</script>
+<script src="../js/curso.js?v=1" defer></script>
 </main></div>'''
     return documento(f'{T["adm"]} · {SITIO}', cuerpo, '../', ruta='admin/index.html')
 

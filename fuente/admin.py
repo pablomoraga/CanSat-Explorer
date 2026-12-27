@@ -5,53 +5,18 @@ Se cifra al generar la web (ver build.py y cifra.mjs). Los enlaces son relativos
 
 PORTADA = '''
 <div class="adm-nav">
-<a href="#adm-docentes">Formación docente</a><a href="#adm-alumnado">Plan con alumnado</a><a href="#adm-estudiar">Qué estudiar</a>
-<a href="#adm-demos">Demostraciones</a><a href="#adm-errores">Errores comunes</a><a href="#adm-preparar">Preparación</a>
-<a href="#adm-proyectar">Guion para proyectar</a><a href="#adm-evaluar">Evaluar la formación</a>
+<a href="#adm-docentes">Curso de 6 h</a><a href="#adm-herramientas">Herramientas</a><a href="#adm-evaluar">Evaluación</a><a href="#adm-alumnado">Plan con alumnado</a>
+<a href="#adm-estudiar">Qué estudiar</a><a href="#adm-demos">Demostraciones</a><a href="#adm-errores">Errores comunes</a><a href="#adm-preparar">Preparación</a><a href="#adm-proyectar">Guion para proyectar</a>
 </div>
-<p class="lead">Todo lo necesario para dar una formación de <b>CanSat Explorer</b>: a profesorado (3 sesiones, 6 horas) o directamente al alumnado (12 sesiones). Cada bloque indica qué enseñar, qué mostrar y qué deben hacer los participantes.</p>
+<p class="lead">Todo lo necesario para dar una formación de <b>CanSat Explorer</b>: a profesorado (curso de 6 horas: electrónica y programación, diseño 3D de la lata y costura del paracaídas) o directamente al alumnado (12 sesiones). Cada bloque indica qué enseñar, qué mostrar y qué deben hacer los participantes.</p>
 '''
 
-DOCENTES = '''
-<h2 id="adm-docentes">1 · Formación para docentes (3 sesiones × 2 h)</h2>
-<p>Pensada para profesorado de Primaria sin experiencia en programación. Se trabaja por parejas, con una placa por pareja. Al final cada pareja tiene un CanSat que mide, guarda y envía datos.</p>
+import curso  # noqa: E402
 
-<details class="adm-ses" open><summary><b>Sesión 1 · MicroBlocks y la placa</b> <span>120 min</span></summary>
-<div class="tabla"><table><tr><th>Min</th><th>Qué se hace</th><th>Qué muestra el formador</th></tr>
-<tr><td>0-15</td><td>Bienvenida. ¿Qué es un CanSat? Vídeo o animación de la misión.</td><td><a href="../desafio/que-es-un-cansat.html">¿Qué es un CanSat?</a> y <a href="../desafio/desafio-esero.html">El desafío ESERO</a></td></tr>
-<tr><td>15-30</td><td>Abrir MicroBlocks, conectar la placa, actualizar firmware si hace falta.</td><td><a href="../microblocks/abrir-y-conectar.html">Abrir y conectar</a> · <a href="../microblocks/firmware.html">Firmware</a></td></tr>
-<tr><td>30-45</td><td>Recorrido por la ventana. Clic en bloques sueltos para ver qué pasa.</td><td><a href="../microblocks/la-ventana.html">La ventana</a></td></tr>
-<tr><td>45-90</td><td>Retos 1, 2 y 3 (hola, cuenta atrás, botones).</td><td>Proyectar la solución solo cuando la mayoría lo intente.</td></tr>
-<tr><td>90-110</td><td>Reto 4: el termómetro. Primera gráfica.</td><td>Calentar el sensor con los dedos y ver subir la línea.</td></tr>
-<tr><td>110-120</td><td>Guardar el proyecto (.ubp). Dudas.</td><td><a href="../microblocks/guardar-y-abrir.html">Guardar y abrir</a></td></tr>
-</table></div>
-<p><b>Mensaje clave:</b> en MicroBlocks no hay que «descargar»; todo pasa en vivo y el programa se queda en la placa.</p>
-</details>
-
-<details class="adm-ses"><summary><b>Sesión 2 · Sensores, datos y la shield</b> <span>120 min</span></summary>
-<div class="tabla"><table><tr><th>Min</th><th>Qué se hace</th><th>Qué muestra el formador</th></tr>
-<tr><td>0-15</td><td>Repaso: variables, bucles, eventos. Pósits de conceptos.</td><td><a href="../microblocks/bloques-mas-usados.html">Los bloques que más se usan</a></td></tr>
-<tr><td>15-40</td><td>Sensor de luz y detector de caída (acelerómetro).</td><td>Dejar caer la placa sobre un cojín y ver el pico en la gráfica.</td></tr>
-<tr><td>40-70</td><td>Montar la shield, conectar DHT22 (P1) y BMP280 (I2C).</td><td><a href="../placa/shield.html">Shield</a> · esquema de conexiones proyectado</td></tr>
-<tr><td>70-100</td><td>Barómetro: presión y altura. Subir y bajar la placa por la escalera.</td><td>Demostración de la jeringa (ver demostraciones).</td></tr>
-<tr><td>100-120</td><td>Caja negra: guardar datos en un archivo y exportarlos a CSV.</td><td>Abrir el CSV en una hoja de cálculo.</td></tr>
-</table></div>
-<p><b>Mensaje clave:</b> la altura no se mide directamente; se calcula a partir de la presión (unos 8 m por cada hPa cerca del suelo).</p>
-</details>
-
-<details class="adm-ses"><summary><b>Sesión 3 · Construir, comunicar y lanzar</b> <span>120 min</span></summary>
-<div class="tabla"><table><tr><th>Min</th><th>Qué se hace</th><th>Qué muestra el formador</th></tr>
-<tr><td>0-25</td><td>Mensajes WiFi entre dos placas (punto de acceso + grupo).</td><td><a href="../cansat/mensajes-wifi.html">Mensajes WiFi</a>. Cambiar el nombre de red por pareja.</td></tr>
-<tr><td>25-45</td><td>Telemetría: enviar temperatura y altura a la estación de tierra.</td><td><a href="../cansat/telemetria.html">Telemetría</a></td></tr>
-<tr><td>45-75</td><td>Meter todo en la lata, fabricar el paracaídas.</td><td><a href="../cansat/estructura.html">Estructura</a> · <a href="../cansat/paracaidas.html">Paracaídas</a></td></tr>
-<tr><td>75-100</td><td>Lanzamiento simulado: soltar desde una ventana o grada (≥ 4 m).</td><td>Lista de comprobación del día del lanzamiento.</td></tr>
-<tr><td>100-120</td><td>Analizar el vuelo y contar la misión. Cómo llevarlo al aula.</td><td><a href="../cansat/analizador.html">Analizador</a> · <a href="../docentes/temporalizacion.html">Temporalización</a></td></tr>
-</table></div>
-</details>
-'''
+DOCENTES = curso.html()
 
 ALUMNADO = '''
-<h2 id="adm-alumnado">2 · Plan con alumnado (12 sesiones de 50-60 min)</h2>
+<h2 id="adm-alumnado">4 · Plan con alumnado (12 sesiones de 50-60 min)</h2>
 <div class="tabla"><table><tr><th>Sesión</th><th>Contenido</th><th>Producto final</th><th>Roles</th></tr>
 <tr><td>1</td><td>El desafío CanSat. Formar equipos y elegir nombre.</td><td>Misión del equipo escrita</td><td>Asignar roles (programador/a, ingeniero/a, científico/a, comunicador/a)</td></tr>
 <tr><td>2</td><td>Conocer MicroBlocks. Retos 1-2.</td><td>Nombre del equipo en la pantalla</td><td>Rotar el teclado cada 10 min</td></tr>
@@ -70,7 +35,7 @@ ALUMNADO = '''
 '''
 
 ESTUDIAR = '''
-<h2 id="adm-estudiar">3 · Qué estudiar como docente</h2>
+<h2 id="adm-estudiar">5 · Qué estudiar como docente</h2>
 <div class="dos">
 <div class="caja"><h3>Presión y altura</h3><p>El aire pesa. Al subir hay menos aire encima y la presión baja: unos 12 hPa cada 100 m cerca del suelo (≈ 8,3 m por hPa). A nivel del mar ≈ 1013 hPa. El BMP280 da la presión en pascales (1 hPa = 100 Pa).</p></div>
 <div class="caja"><h3>Temperatura y humedad</h3><p>El DHT22 mide la temperatura del aire y la humedad relativa (% de vapor respecto al máximo posible a esa temperatura). Es lento: una lectura cada 2 s como mucho.</p></div>
@@ -90,7 +55,7 @@ ESTUDIAR = '''
 '''
 
 DEMOS = '''
-<h2 id="adm-demos">4 · Demostraciones para clase</h2>
+<h2 id="adm-demos">6 · Demostraciones para clase</h2>
 <div class="dos">
 <div class="caja"><h3>🧪 La jeringa</h3><p>Mete la placa con el BMP280 en un bote hermético con una jeringa grande conectada por un tubo. Tira del émbolo: la presión baja y la «altura» sube. Empuja: baja.</p></div>
 <div class="caja"><h3>🏢 La escalera</h3><p>Pon la altura de referencia en la planta baja y sube un piso con la placa conectada a un portátil. Cada planta son unos 3 m: compáralo con la medida.</p></div>
@@ -102,7 +67,7 @@ DEMOS = '''
 '''
 
 ERRORES = '''
-<h2 id="adm-errores">5 · Errores comunes y cómo resolverlos</h2>
+<h2 id="adm-errores">7 · Errores comunes y cómo resolverlos</h2>
 <div class="tabla"><table><tr><th>Síntoma</th><th>Causa probable</th><th>Solución</th></tr>
 <tr><td>No conecta (el botón no se pone verde)</td><td>Cable solo de carga, navegador no compatible o falta driver</td><td>Usar cable de datos, Chrome/Edge, instalar driver CH340/CP210x</td></tr>
 <tr><td>Faltan bloques</td><td>Biblioteca sin cargar</td><td>Añadir biblioteca (micro:STEAMakers, DHT, BMX280, WiFi Radio)</td></tr>
@@ -116,14 +81,17 @@ ERRORES = '''
 '''
 
 PREPARAR = '''
-<h2 id="adm-preparar">6 · Preparación (lista de comprobación)</h2>
+<h2 id="adm-preparar">8 · Preparación (lista de comprobación)</h2>
 <div class="dos">
 <div><h3>Una semana antes</h3><ul class="list-check" data-lista="adm-semana">
 <li><label><input type="checkbox"> Una placa micro:STEAMakers por pareja (+2 de reserva)</label></li>
 <li><label><input type="checkbox"> Firmware de MicroBlocks actualizado en todas</label></li>
 <li><label><input type="checkbox"> Shields, DHT22, BMP280 y cables dupont revisados</label></li>
 <li><label><input type="checkbox"> Baterías cargadas y portapilas</label></li>
-<li><label><input type="checkbox"> Latas, cartulina, bolsas de plástico, hilo y cinta para paracaídas</label></li>
+<li><label><input type="checkbox"> Una lata impresa por pareja con los modelos de Pablo Moraga (de 2 a 4 horas cada una)</label></li>
+<li><label><input type="checkbox"> Tela ripstop, hilo de poliéster, cordón, emerillones y máquinas de coser o agujas</label></li>
+<li><label><input type="checkbox"> Patrones de gajos impresos a tamaño real y comprobados con la regla</label></li>
+<li><label><input type="checkbox"> Calibres, báscula de cocina y ordenadores con layerling probado</label></li>
 <li><label><input type="checkbox"> Ordenadores con Chrome o Edge y acceso a microblocks.fun</label></li>
 <li><label><input type="checkbox"> Permiso para usar una ventana, grada o escalera para el lanzamiento</label></li>
 </ul></div>
@@ -138,7 +106,7 @@ PREPARAR = '''
 '''
 
 PROYECTAR = '''
-<h2 id="adm-proyectar">7 · Guion para proyectar</h2>
+<h2 id="adm-proyectar">9 · Guion para proyectar</h2>
 <p>Páginas en el orden en que conviene mostrarlas. Pulsa <b>F11</b> para pantalla completa.</p>
 <ol class="pasos">
 <li><a href="../index.html">Portada</a> · <a href="../desafio/que-es-un-cansat.html">¿Qué es un CanSat?</a> (animación de la misión)</li>
@@ -152,17 +120,4 @@ PROYECTAR = '''
 </ol>
 '''
 
-EVALUAR = '''
-<h2 id="adm-evaluar">8 · Evaluar la formación</h2>
-<p>Preguntas para el cuestionario final (escala 1-4 y una abierta):</p>
-<ol>
-<li>Sé conectar la placa y cargar las bibliotecas sin ayuda.</li>
-<li>Puedo explicar a mi alumnado qué mide el BMP280 y cómo se calcula la altura.</li>
-<li>Sé guardar datos en un archivo y abrirlos en una hoja de cálculo.</li>
-<li>Me veo capaz de hacer un lanzamiento con mi clase.</li>
-<li>¿Qué necesitarías para llevar CanSat Explorer a tu centro?</li>
-</ol>
-<p>Para evaluar al alumnado usa la <a href="../docentes/evaluacion.html">rúbrica de evaluación</a>.</p>
-'''
-
-CONTENIDO = PORTADA + DOCENTES + ALUMNADO + ESTUDIAR + DEMOS + ERRORES + PREPARAR + PROYECTAR + EVALUAR
+CONTENIDO = PORTADA + DOCENTES + ALUMNADO + ESTUDIAR + DEMOS + ERRORES + PREPARAR + PROYECTAR
