@@ -235,7 +235,7 @@ PAGINAS = [
 <li><b>Aterrizaje:</b> parad el cronómetro. Esperad a que el adulto dé permiso para recogerlo (seguid el pitido).</li>
 <li><b>Después:</b> exportad los datos de la gráfica y bajad la caja negra.</li>
 </ol>
-<div class="caja ciencia"><h3>Después del vuelo</h3><p>Ahora empieza el trabajo científico: <a href="../datos/index.html">analizar los datos</a> y contar lo que habéis descubierto.</p></div>
+<div class="caja ciencia"><h3>Después del vuelo</h3><p>Ahora empieza el trabajo científico: <a href="../cansat/index.html">analizar los datos</a> y contar lo que habéis descubierto.</p></div>
 '''
     },
 ]

@@ -16,9 +16,9 @@ PAGINAS = [
 <tr><td>7</td><td>El BMP280: medimos la altura del colegio</td><td>Programa 9</td></tr>
 <tr><td>8</td><td>La caja negra</td><td>Programa 10</td></tr>
 <tr><td>9</td><td>Comunicación WiFi y telemetría</td><td>Programas 11 y 12</td></tr>
-<tr><td>10</td><td>Estructura y paracaídas: experimento de tamaños</td><td><a href="../mision/estructura.html">Estructura</a> · <a href="../mision/paracaidas.html">Paracaídas</a></td></tr>
-<tr><td>11</td><td>Montaje final y pruebas</td><td><a href="../mision/programa-final.html">Programa final</a> · <a href="../mision/pruebas.html">Pruebas</a></td></tr>
-<tr><td>12</td><td>Lanzamiento, análisis y presentación</td><td><a href="../mision/dia-del-lanzamiento.html">Lanzamiento</a> · <a href="../datos/index.html">Datos</a></td></tr>
+<tr><td>10</td><td>Estructura y paracaídas: experimento de tamaños</td><td><a href="../cansat/estructura.html">Estructura</a> · <a href="../cansat/paracaidas.html">Paracaídas</a></td></tr>
+<tr><td>11</td><td>Montaje final y pruebas</td><td><a href="../cansat/programa-final.html">Programa final</a> · <a href="../cansat/pruebas.html">Pruebas</a></td></tr>
+<tr><td>12</td><td>Lanzamiento, análisis y presentación</td><td><a href="../cansat/dia-del-lanzamiento.html">Lanzamiento</a> · <a href="../cansat/index.html">Datos</a></td></tr>
 </table></div>
 '''
     },

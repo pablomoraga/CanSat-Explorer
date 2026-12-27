@@ -2,53 +2,112 @@ import math
 import random
 
 
-def datos_ejemplo():
-    """Vuelo inventado: un dron sube el CanSat a 15 m, lo suelta y baja en paracaídas."""
-    rnd = random.Random(7)
-    filas = ['t,temp,hum,alt']
-    for t in range(0, 61):
-        if t < 10:
+def datos_ejemplo(semilla=7, altura=30, v_baja=3.2, suelta=40, duracion=80, cabecera=True):
+    """Vuelo inventado: un dron sube el CanSat, espera arriba, lo suelta y baja en paracaídas.
+    Formato de la caja negra: t (s), temp (ºC), hum (%), alt (cm). Incluye ruido y un dato raro."""
+    rnd = random.Random(semilla)
+    filas = ['t,temp,hum,alt'] if cabecera else []
+    sube0, sube1 = 8, 8 + altura / 1.5
+    for t in range(0, duracion + 1):
+        if t < sube0:
             alt = 0
-        elif t < 40:
-            alt = (t - 10) * 50
-        elif t < 44:
-            alt = 1500
-        elif t < 50:
-            alt = max(0, 1500 - (t - 44) * 280)
+        elif t < sube1:
+            alt = (t - sube0) * 1.5
+        elif t < suelta:
+            alt = altura
         else:
-            alt = 0
-        alt += rnd.randint(-8, 8)
-        temp = round(19 - alt / 1500 * 1.5 + rnd.uniform(-0.3, 0.3))
-        hum = round(55 + alt / 1500 * 3 + rnd.uniform(-1, 1))
-        filas.append(f'{t},{temp},{hum},{alt}')
+            alt = max(0, altura - (t - suelta) * v_baja)
+        alt_cm = round(alt * 100 + rnd.gauss(0, 18))
+        temp = 19.4 - alt * 0.025 + rnd.gauss(0, 0.12)
+        hum = 56 + alt * 0.09 + rnd.gauss(0, 0.5)
+        if t == suelta - 6:
+            alt_cm += 700           # dato raro: un golpe de viento o un fallo del sensor
+        filas.append(f'{t},{temp:.1f},{hum:.0f},{alt_cm}')
     return '\n'.join(filas)
+
+
+ANALIZADOR = f'''
+<p>Pega, abre o suelta aquí los datos de tu vuelo: el archivo <code>vuelo.csv</code> de la caja negra o el CSV que exporta la gráfica de MicroBlocks. El analizador detecta solo las columnas, pasa la altura a metros y encuentra las fases del vuelo.</p>
+<div class="anv" id="anv">
+ <div class="anv-entrada">
+  <textarea id="anv-txt" spellcheck="false" aria-label="Datos del vuelo en CSV" placeholder="t,temp,hum,alt&#10;0,19.4,56,3&#10;1,19.4,56,-12&#10;…"></textarea>
+  <div class="anv-botones">
+   <button type="button" id="anv-dibujar" class="pri">Analizar</button>
+   <label class="btn-arch">Abrir CSV<input type="file" id="anv-archivo" accept=".csv,.txt" hidden></label>
+   <span class="sep">Ejemplos:</span>
+   <button type="button" data-ejemplo="anv-ej1" data-nombre="Paracaídas grande">Paracaídas grande</button>
+   <button type="button" data-ejemplo="anv-ej2" data-nombre="Paracaídas pequeño">Paracaídas pequeño</button>
+  </div>
+  <p class="anv-aviso" role="status">También puedes soltar el archivo encima de este recuadro.</p>
+ </div>
+
+ <div class="anv-cuerpo">
+  <div class="anv-modos" role="tablist">
+   <button type="button" data-modo="tiempo" class="on">📈 Gráfica del vuelo</button>
+   <button type="button" data-modo="xy">🌡️ Temperatura frente a altura</button>
+   <button type="button" data-modo="comparar">⚖️ Comparar vuelos</button>
+  </div>
+  <div class="anv-ctrl">
+   <div data-solo="tiempo"><b>Series</b> <span class="anv-series"></span> <small>(hasta 3)</small></div>
+   <div data-solo="xy"><label>Eje horizontal <select id="anv-x"></select></label> <label>Eje vertical <select id="anv-y"></select></label>
+    <label><input type="checkbox" id="anv-solovuelo" checked> solo mientras vuela</label></div>
+   <div data-solo="tiempo xy"><label>Suavizar <input type="range" id="anv-suav" min="1" max="15" step="2" value="5"></label> <span id="anv-suav-n" class="anv-dato">media de 5 medidas</span>
+    <label><input type="checkbox" id="anv-suave-ver" checked> ver línea suavizada</label></div>
+   <div data-solo="tiempo"><label><input type="checkbox" id="anv-fases" checked> colorear fases</label>
+    <label><input type="checkbox" id="anv-raros" checked> marcar datos raros</label>
+    <label><input type="checkbox" id="anv-limpia"> corregir datos raros</label>
+    <label><input type="checkbox" id="anv-cm"> la altura está en centímetros</label>
+    <span id="anv-paso-caja" hidden><label>segundos entre medidas <input id="anv-paso" value="1" size="3"></label></span></div>
+   <div data-solo="comparar"><ul class="anv-vuelos"></ul></div>
+  </div>
+  <canvas aria-label="Gráfica del vuelo. Pasa el ratón para ver los valores; arrastra para ampliar."></canvas>
+  <div class="anv-pie">
+   <span data-solo="tiempo" class="hint">Pasa el ratón para ver los valores · arrastra para ampliar un tramo · doble clic para ver todo</span>
+   <span class="esp"></span>
+   <button type="button" id="anv-vertodo" data-solo="tiempo">Ver todo</button>
+   <input id="anv-nombre" aria-label="Nombre del vuelo" placeholder="Nombre del vuelo" size="16">
+   <button type="button" id="anv-guardar">＋ Añadir a la comparación</button>
+   <button type="button" id="anv-png">⬇ Gráfica PNG</button>
+   <button type="button" id="anv-csv" data-solo="tiempo xy">⬇ CSV con fases</button>
+  </div>
+  <p class="anv-veredicto" hidden></p>
+  <p id="anv-sin-alt" class="hint" hidden>No hay columna de altura (alt): se dibujan los datos pero no se calculan las fases.</p>
+  <div class="anv-res"></div>
+ </div>
+ <script type="text/plain" id="anv-ej1">{datos_ejemplo(7, 30, 3.2)}</script>
+ <script type="text/plain" id="anv-ej2">{datos_ejemplo(11, 30, 7.4, suelta=38, duracion=60)}</script>
+</div>
+<script src="../js/analizador.js?v=2"></script>
+
+<h2>Cómo calcula cada cosa</h2>
+<div class="tabla"><table>
+<tr><th>Dato</th><th>Cómo se calcula</th></tr>
+<tr><td><b>Fases</b></td><td>Busca el punto más alto (apogeo). Antes de él, si está cerca del suelo es <i>en el suelo</i> y si no, <i>subida</i>. Los puntos casi a la misma altura que el apogeo son <i>arriba</i>. Después, <i>bajada</i> hasta que vuelve cerca del suelo: <i>aterrizado</i>.</td></tr>
+<tr><td><b>Suavizar</b></td><td>Cada punto se cambia por la media de sus vecinos. Quita el ruido del sensor, pero si suavizas mucho los cambios bruscos se vuelven redondeados.</td></tr>
+<tr><td><b>Velocidad de bajada</b></td><td>La recta que mejor se ajusta a la altura durante la bajada: cuántos metros baja cada segundo. También se da en km/h.</td></tr>
+<tr><td><b>Datos raros</b></td><td>Puntos que se alejan mucho de la línea suavizada. Pueden ser un golpe, un fallo del sensor o un error al guardar. Puedes corregirlos (se cambian por la media de sus vecinos).</td></tr>
+<tr><td><b>Temperatura y altura</b></td><td>La pendiente de la recta de la temperatura frente a la altura. En la atmósfera real baja unos 0,065 ºC cada 10 m: ¡en 30 m casi no se nota!</td></tr>
+</table></div>
+<p class="hint">Los ejemplos son inventados: un dron sube el CanSat a 30 m, lo suelta y baja con un paracaídas grande o pequeño. Llevan ruido y un dato raro a propósito. Los datos no salen de tu ordenador: todo se calcula en el navegador.</p>
+
+<h2>Preguntas para tu equipo</h2>
+<ol>
+<li>¿A qué altura llegó el CanSat? ¿Cuánto tardó en subir?</li>
+<li>¿En qué segundo se soltó? ¿Cuántos segundos duró la bajada? Comprueba la velocidad de bajada dividiendo tú: altura ÷ segundos.</li>
+<li>Compara los dos ejemplos con <b>Comparar vuelos</b>. ¿Qué paracaídas aterriza más suave? ¿Por qué?</li>
+<li>Mueve el control de <b>suavizar</b>. ¿Qué pasa con el ruido? ¿Y con el apogeo?</li>
+<li>Mira <b>Temperatura frente a altura</b>. ¿Hace más frío arriba? ¿Es mucho o poco? ¿Podría influir el sol en la lata?</li>
+<li>¿Hay datos raros? ¿Qué crees que pasó en ese momento?</li>
+</ol>
+'''
 
 
 PAGINAS = [
     {
         'slug': 'analizador',
         'titulo': 'Analizador de vuelo',
-        'desc': 'Pega tus datos CSV y obtén la gráfica, el máximo y el mínimo.',
-        'html': f'''
-<p>Pega aquí los datos de tu vuelo: el contenido del archivo <code>vuelo.csv</code> de la caja negra o el CSV exportado desde la gráfica de MicroBlocks. La primera columna debe ser el tiempo.</p>
-<div class="analiza">
-<textarea spellcheck="false" placeholder="t,temp,hum,alt&#10;0,19,55,0&#10;1,19,55,3&#10;…"></textarea>
-<p><button type="button" data-accion="dibujar">Dibujar</button> <button type="button" data-accion="ejemplo">Usar datos de ejemplo</button>
-<label> Columna: <select aria-label="Columna que se dibuja"></select></label></p>
-<canvas aria-label="Gráfica de los datos del vuelo"></canvas>
-<div class="res"></div>
-<script type="text/plain">{datos_ejemplo()}</script>
-</div>
-<p class="hint">Los datos de ejemplo son inventados: simulan un dron que sube el CanSat a 15 m, lo suelta y este baja en paracaídas. Los datos no salen de tu ordenador: todo se calcula en el navegador.</p>
-<h2>Preguntas para tu equipo</h2>
-<ol>
-<li>¿A qué altura máxima llegó el CanSat? (Recuerda: la altura está en centímetros).</li>
-<li>¿En qué segundo se soltó? ¿Y en cuál aterrizó? ¿Cuántos segundos duró la bajada?</li>
-<li>Calcula la velocidad de bajada: altura máxima en metros ÷ segundos de bajada. ¿Bajó a menos de 5 m/s?</li>
-<li>¿Cambió la temperatura con la altura? ¿Y la humedad?</li>
-<li>¿Hay algún dato raro? ¿Qué pudo pasar?</li>
-</ol>
-'''
+        'desc': 'Carga tu CSV: fases, apogeo, velocidad de bajada, suavizado, temperatura frente a altura, comparar vuelos y exportar.',
+        'html': ANALIZADOR,
     },
     {
         'slug': 'leer-graficas',

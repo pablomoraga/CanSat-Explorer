@@ -155,7 +155,7 @@ P.append({
         ),
     ), libs=['micro:STEAMakers']),
     'ciencia': '<p>Una gráfica es una forma de <b>ver</b> los números. La línea que sube y baja cuenta una historia: ¿cuándo soplaste? ¿cuándo quitaste la mano? En la ventana del gráfico puedes usar <b>exportar datos a archivo CSV</b> para guardarlos y analizarlos después.</p>',
-    'retos': ['Añade la luz como tercera línea.', 'Exporta los datos y ábrelos en el <a href="../datos/analizador.html">analizador</a>.'],
+    'retos': ['Añade la luz como tercera línea.', 'Exporta los datos y ábrelos en el <a href="../cansat/analizador.html">analizador</a>.'],
 })
 
 # 6 -----------------------------------------------------------------------
@@ -394,7 +394,7 @@ P.append({
         libs=['WiFi Radio']),
     'ciencia': '<p>Las sondas espaciales envían telemetría igual: cada dato con su etiqueta. Así, aunque se pierda algún mensaje por el camino, los demás siguen teniendo sentido.</p>',
     'retos': ['Envía también la presión en hPa con la etiqueta «P».',
-              'Combina este programa con la caja negra: el CanSat envía <b>y</b> guarda. Lo tienes en <a href="../mision/programa-final.html">El programa final</a>.'],
+              'Combina este programa con la caja negra: el CanSat envía <b>y</b> guarda. Lo tienes en <a href="../cansat/programa-final.html">El programa final</a>.'],
 })
 
 for p in P:
