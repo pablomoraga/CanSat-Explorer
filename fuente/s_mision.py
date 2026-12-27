@@ -1,3 +1,4 @@
+from html import escape  # noqa: E402
 from bloques import chip, programa, guion, hat, cmd, c_blk, rep, bool_, s, n, m, v
 from s_programas import AL_EMPEZAR, espera, por_siempre, T_DHT, H_DHT, ALT
 
@@ -34,63 +35,30 @@ PARA_SVG = '''<svg viewBox="0 0 560 220" role="img" aria-label="Cómo fabricar u
 <g transform="translate(440 10)"><path d="M0 40C0 15 25 2 50 2s50 13 50 38z" fill="#ffb199" stroke="#141d33" stroke-width="2"/><path d="M2 40L50 120M98 40L50 120M30 40L50 120M70 40L50 120" stroke="#141d33" stroke-width="1.5"/><circle cx="50" cy="124" r="5" fill="none" stroke="#141d33" stroke-width="2"/><text x="50" y="160" text-anchor="middle" font-weight="700">4 · Ata</text><text x="50" y="176" text-anchor="middle" font-size="11" fill="#5a6478">cuerdas iguales</text></g>
 </g></svg>'''
 
-FINAL_EMISOR = programa(
-    guion(
-        AL_EMPEZAR(),
-        cmd('wifi', 'conéctate a la wifi', s('CAN1'), 'con contraseña', s('mision2027')),
-        cmd('wifi', 'establece grupo wifi a', n(1), '(0-255)'),
-        cmd('fil', 'borra archivo', s('vuelo.csv')),
-        cmd('fil', 'añade línea', s('t,temp,hum,alt'), 'al archivo', s('vuelo.csv')),
-        cmd('led', 'anima el texto', s('PULSA A')),
-        cmd('ctl', 'espera hasta que', bool_('in', 'botón', m('A'))),
-        cmd('sen', 'bmx280 establecer altitud de referencia', n(0), 'metros'),
-        cmd('in', 'reinicia cronómetro'),
-        c_blk('ctl', ['repite', n(600), 'veces'], [
-            cmd('var', 'asigna a', m('t'), 'el valor', rep('op', rep('in', 'cronómetro'), '/', n(1000))),
-            cmd('var', 'asigna a', m('temp'), 'el valor', T_DHT()),
-            cmd('var', 'asigna a', m('hum'), 'el valor', H_DHT()),
-            cmd('var', 'asigna a', m('alt'), 'el valor', ALT()),
-            cmd('wifi', 'envía par', s('T'), '=', v('temp'), 'por wifi'),
-            cmd('wifi', 'envía par', s('H'), '=', v('hum'), 'por wifi'),
-            cmd('wifi', 'envía par', s('A'), '=', v('alt'), 'por wifi'),
-            cmd('fil', 'añade línea', rep('op', 'une', v('t'), s(','), v('temp'), s(','), v('hum'), s(','), v('alt')),
-                'al archivo', s('vuelo.csv')),
-            espera(1000),
-        ]),
-        cmd('fil', 'cierra archivo', s('vuelo.csv')),
-    ),
-    guion(
-        AL_EMPEZAR(),
-        cmd('ctl', 'espera hasta que', bool_('in', 'botón', m('A'))),
-        cmd('ctl', 'espera', n(5000), 'milisegundos'),
-        cmd('ctl', 'espera hasta que', bool_('op', rep('op', 'valor absoluto de', rep('ms', 'ms aceleración', m('z'), 'm/s²')), '>', n(25))),
-        por_siempre(
-            cmd('snd', 'toca la nota', m('la'), 'en la octava', n(1), 'durante', n(300), 'ms'),
-            espera(3000),
-        ),
-    ),
-    libs=['WiFi Radio', 'Archivos', 'Temperature Humidity (DHT11, DHT22)', 'Barometric Pressure (BMX280)', 'micro:STEAMakers', 'Pantalla LED', 'Tonos'])
+from mb_panel import panel as _panel  # noqa: E402
+from mb_retos import FINAL_CANSAT as _FC, FINAL_TIERRA as _FT  # noqa: E402
+from ilustraciones import fig_estacion  # noqa: E402
 
-FINAL_TIERRA = programa(
-    guion(
-        AL_EMPEZAR(),
-        cmd('wifi', 'crea punto de acceso wifi', s('CAN1'), 'con contraseña', s('mision2027')),
-        cmd('wifi', 'establece grupo wifi a', n(1), '(0-255)'),
-        cmd('led', 'anima el texto', s('TIERRA')),
-        por_siempre(
-            c_blk('ctl', ['si', bool_('wifi', '¿mensaje wifi recibido?')], [
-                cmd('var', 'asigna a', m('nombre'), 'el valor', rep('wifi', 'último texto recibido por wifi')),
-                c_blk('ctl', ['si', bool_('op', v('nombre'), '=', s('T'))],
-                      [cmd('var', 'asigna a', m('temperatura'), 'el valor', rep('wifi', 'último número recibido por wifi'))]),
-                c_blk('ctl', ['si', bool_('op', v('nombre'), '=', s('H'))],
-                      [cmd('var', 'asigna a', m('humedad'), 'el valor', rep('wifi', 'último número recibido por wifi'))]),
-                c_blk('ctl', ['si', bool_('op', v('nombre'), '=', s('A'))],
-                      [cmd('var', 'asigna a', m('altura'), 'el valor', rep('wifi', 'último número recibido por wifi')),
-                       cmd('out', 'añade al gráfico', v('temperatura'), v('humedad'), v('altura'))]),
-            ]),
-        ),
-    ),
-    libs=['WiFi Radio', 'Pantalla LED'])
+FINAL_EMISOR = _panel('final-cansat', _FC, 'Programa final del CanSat: mide, envía, guarda y pita al aterrizar')
+FINAL_TIERRA = _panel('final-estacion-oled', _FT, 'Estación de tierra con pantalla OLED y gráfica')
+
+PROMPT_PANEL = """Crea una página web en un solo archivo HTML (con su CSS y JavaScript dentro, sin bibliotecas externas ni internet) que sea el «panel de la misión» de un CanSat escolar para alumnado de 10 a 12 años.
+
+Datos de entrada:
+- Un archivo CSV que se puede abrir con un botón, soltar sobre la página o pegar en un cuadro de texto.
+- Puede venir de dos sitios: (1) la gráfica de MicroBlocks exportada a CSV, con 3 columnas sin cabecera: temperatura (ºC), humedad (%) y altura (m), una fila por segundo; (2) el archivo vuelo.csv de la placa, con cabecera t,temp,hum,alt, el tiempo en segundos y la altura en centímetros.
+- Detecta el formato solo y pasa la altura a metros.
+
+Lo que debe mostrar:
+- Cuatro marcadores grandes: altura, temperatura, humedad y velocidad vertical (calculada con la pendiente suavizada de la altura).
+- Una gráfica en un canvas con las tres series, eje de altura a la izquierda y de temperatura a la derecha, el fondo coloreado según la fase y una etiqueta en el punto más alto (apogeo).
+- La fase del vuelo detectada automáticamente: en tierra, subida, bajada y aterrizado.
+- Un dibujo sencillo de la lata que sube y baja, con el paracaídas abierto solo durante la bajada.
+- Un resumen: número de medidas, duración, apogeo y cuándo, tiempo de bajada, velocidad media de bajada y temperatura mínima y máxima.
+- Un reproductor para repetir el vuelo: botón play/pausa, barra para moverse y velocidad ×1, ×2, ×5, ×10.
+- Un botón «Vuelo de ejemplo» que genere datos realistas: un dron sube el CanSat a 40 m y lo suelta.
+
+Estilo: aspecto de centro de control espacial, fondo azul oscuro, letras claras, números en tipografía monoespaciada, todo en español y que funcione bien en pantallas pequeñas. Comenta el código en español para que el profesorado pueda entenderlo y cambiarlo."""
 
 
 PAGINAS = [
@@ -180,20 +148,46 @@ PAGINAS = [
     {
         'slug': 'estacion-de-tierra',
         'titulo': 'La estación de tierra',
-        'desc': 'La placa receptora y el portátil que dibuja los datos del vuelo.',
+        'desc': 'Placa receptora con pantalla OLED, MicroBlocks en el ordenador y un panel web de la misión hecho con IA.',
         'html': f'''
-<p>La estación de tierra es el centro de control. Es otra placa micro:STEAMakers conectada al portátil con MicroBlocks abierto. Crea la red WiFi, recibe los datos y los dibuja en la gráfica.</p>
-<h2>Programa de la estación de tierra</h2>
+<p>La estación de tierra es el <b>centro de control</b> de la misión. Tiene tres partes que trabajan juntas:</p>
+<ol class="pasos">
+<li><b>La placa receptora.</b> Es otra micro:STEAMakers. Crea la red WiFi <code>CAN1</code>, recibe los datos del CanSat y los enseña en una <b>pantalla OLED</b>, así se ven aunque no haya ordenador.</li>
+<li><b>El ordenador con MicroBlocks.</b> El mismo con el que programamos: la placa va conectada por USB y MicroBlocks dibuja la <b>gráfica en directo</b>.</li>
+<li><b>El panel web de la misión.</b> Una página hecha con inteligencia artificial que carga los datos del vuelo, los repite como una película y calcula el apogeo, la velocidad de bajada y las fases.</li>
+</ol>
+<figure class="fig">{fig_estacion()}<figcaption>La OLED va al conector I2C de la parte de atrás de la placa receptora: esta placa no necesita la shield.</figcaption></figure>
+
+<h2>1 · Conectar la pantalla OLED</h2>
+<div class="tabla"><table><tr><th>Pin de la OLED</th><th>Conector I2C de la placa</th><th>Cable</th></tr>
+<tr><td><b>GND</b></td><td>GND</td><td>negro</td></tr>
+<tr><td><b>VCC</b></td><td>3V3</td><td>rojo</td></tr>
+<tr><td><b>SCL</b></td><td>SCL</td><td>azul</td></tr>
+<tr><td><b>SDA</b></td><td>SDA</td><td>verde</td></tr></table></div>
+<p>Es una pantalla de 0,96" y 128 × 64 puntos con dirección I2C <code>3C</code>. En MicroBlocks se usa la biblioteca <span class="lib">OLED Graphics</span>: se inicializa una vez y después se escribe con <b>mostrar … en x … y …</b> (la <i>y</i> va de 0 a 63; cada línea de letras ocupa unos 12 puntos).</p>
+
+<h2>2 · Programa de la estación de tierra</h2>
+<p>Recibe la temperatura (<code>T</code>), la humedad (<code>H</code>) y la altura (<code>A</code>). Cuando llega la altura, que es el último dato de cada envío, dibuja la gráfica y avisa al segundo guion para que actualice la OLED.</p>
 {FINAL_TIERRA}
-<p class="hint">Crea antes las variables <code>nombre</code>, <code>temperatura</code>, <code>humedad</code> y <code>altura</code>. La gráfica se actualiza cada vez que llega la altura, que es el último dato de cada envío.</p>
+<div class="caja aviso"><h3>Encender en orden</h3><p>Primero la estación de tierra (crea la WiFi) y después el CanSat (se conecta a ella). Si el CanSat se enciende antes, reinícialo.</p></div>
+
+<h2>3 · El panel web de la misión</h2>
+<p>Al terminar el vuelo, en MicroBlocks pulsa con el <b>botón derecho sobre la gráfica</b> y elige <b>exportar datos a archivo CSV</b>. Abre el panel y suelta el archivo. También acepta el <code>vuelo.csv</code> de la caja negra.</p>
+<p class="acciones"><a class="btn" href="../estacion/panel.html" target="_blank" rel="noopener">Abrir el panel de la misión</a> <a class="btn-sec" href="../estacion/panel.html" download="panel-mision.html">⬇ Descargar el panel (un solo archivo)</a></p>
+<p class="hint">¿Sin datos todavía? Pulsa <b>Vuelo de ejemplo</b> dentro del panel.</p>
+
+<h3>El prompt con el que se hizo</h3>
+<p>Este panel lo ha escrito una inteligencia artificial a partir de este encargo. Podéis copiarlo en cualquier asistente (Claude, ChatGPT, Gemini…), cambiar lo que queráis (otro color, otra variable, un aviso si la temperatura baja de 10 ºC…) y comparar los resultados. Es una buena actividad para hablar de cómo se le pide algo a una IA: cuanto más claro el encargo, mejor el resultado.</p>
+<pre class="code prompt"><code>{escape(PROMPT_PANEL)}</code></pre><button class="copiar" type="button">Copiar el prompt</button>
+
 <h2>Durante el vuelo</h2>
 <ol class="pasos">
-<li>Enciende la estación de tierra <b>antes</b> que el CanSat.</li>
-<li>Abre la ventana <b>Gráfico</b> en MicroBlocks y comprueba que llegan datos con el CanSat en la mano.</li>
+<li>Enciende la estación de tierra <b>antes</b> que el CanSat. En la OLED debe salir <b>ESTACION CAN1</b>.</li>
+<li>Abre la ventana <b>Gráfico</b> en MicroBlocks y comprueba que llegan datos con el CanSat en la mano: el contador <b>Datos</b> de la OLED sube cada segundo.</li>
 <li>Colócate en un sitio desde el que veas la zona de caída, sin paredes en medio.</li>
-<li>Al terminar, en la ventana del gráfico elige <b>exportar datos a archivo CSV</b>. ¡No cierres MicroBlocks antes!</li>
+<li>Al terminar, exporta la gráfica a CSV. ¡No cierres MicroBlocks antes!</li>
 </ol>
-<div class="caja aviso"><h3>Si se corta la señal</h3><p>No pasa nada: la caja negra del CanSat lo ha guardado todo. Al recogerlo, conéctalo y usa <b>bajar archivo de la placa</b> en el menú del engranaje.</p></div>
+<div class="caja aviso"><h3>Si se corta la señal</h3><p>No pasa nada: la caja negra del CanSat lo ha guardado todo. Al recogerlo, conéctalo y usa <b>bajar archivo de la placa</b> en el menú del engranaje. Ese <code>vuelo.csv</code> también se abre en el panel.</p></div>
 '''
     },
     {

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel de la misión · CanSat Explorer</title>
+<!--
+  Panel de la misión de CanSat Explorer.
+  Hecho con IA a partir del prompt que aparece en la página «La estación de tierra».
+  Un solo archivo, sin internet ni instalaciones: se abre con doble clic en Chrome o Edge.
+-->
+<style>
+:root{--fondo:#0b1424;--panel:#13213a;--borde:#24385c;--texto:#e8eef8;--suave:#8fa3c4;--alt:#4c9bff;--tem:#ff6b5a;--hum:#3fcf8e;--vel:#ffb02e}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 20% 0,#16305a 0,var(--fondo) 55%);color:var(--texto);font:15px/1.4 system-ui,"Segoe UI",sans-serif;min-height:100vh}
+header{display:flex;align-items:center;gap:14px;padding:14px 22px;border-bottom:1px solid var(--borde);background:#0b1424cc;position:sticky;top:0;z-index:2;backdrop-filter:blur(6px)}
+header h1{font-size:1.15rem;margin:0;letter-spacing:.04em}
+header .luz{width:12px;height:12px;border-radius:50%;background:#556;box-shadow:0 0 0 3px #ffffff10}
+header .luz.on{background:#3fcf8e;box-shadow:0 0 12px #3fcf8e}
+header .esp{flex:1}
+button,.btn{background:#1d3157;color:var(--texto);border:1px solid #33507f;border-radius:10px;padding:8px 14px;font:600 14px system-ui;cursor:pointer}
+button:hover,.btn:hover{background:#264070}
+button.pri{background:#2f6fe0;border-color:#4c8bff}
+main{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;padding:18px 22px}
+.tarjeta{background:var(--panel);border:1px solid var(--borde);border-radius:16px;padding:14px 16px}
+.dato{grid-column:span 3}
+.dato small{display:block;color:var(--suave);font-weight:700;letter-spacing:.08em;font-size:.75rem}
+.dato b{display:block;font:800 2.1rem/1.1 ui-monospace,Consolas,monospace;margin-top:6px}
+.dato span{color:var(--suave);font-size:.85rem}
+.graf{grid-column:span 8;min-height:330px;position:relative}
+.lado{grid-column:span 4;display:flex;flex-direction:column;gap:14px}
+canvas{width:100%;height:280px;display:block}
+.fases{display:flex;gap:6px;margin-top:8px}
+.fase{flex:1;text-align:center;padding:8px 4px;border-radius:10px;background:#0e1a2f;border:1px solid var(--borde);color:var(--suave);font-weight:700;font-size:.8rem}
+.fase.on{background:#2f6fe0;color:#fff;border-color:#7fb0ff;box-shadow:0 0 14px #2f6fe088}
+.lata{display:flex;justify-content:center;height:140px}
+.lata svg{height:100%}
+.repro{grid-column:span 12;display:flex;align-items:center;gap:12px}
+.repro input[type=range]{flex:1;accent-color:#4c9bff}
+.carga{grid-column:span 12;border:2px dashed #33507f;text-align:center;padding:18px;border-radius:16px;color:var(--suave)}
+.carga.encima{border-color:#4c9bff;background:#4c9bff15}
+textarea{width:100%;min-height:90px;background:#0e1a2f;color:var(--texto);border:1px solid var(--borde);border-radius:10px;padding:8px;font:13px ui-monospace,monospace}
+.res{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:.92rem}
+.res dt{color:var(--suave)}.res dd{margin:0;font-weight:800;font-family:ui-monospace,monospace;text-align:right}
+.leyenda{display:flex;gap:14px;font-size:.85rem;color:var(--suave)}
+.leyenda i{display:inline-block;width:12px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}
+@media (max-width:900px){.dato{grid-column:span 6}.graf,.lado{grid-column:span 12}}
+</style>
+</head>
+<body>
+<header>
+  <span class="luz" id="luz"></span>
+  <h1>PANEL DE LA MISIÓN · CanSat Explorer</h1>
+  <span class="esp"></span>
+  <button id="ejemplo" type="button">Vuelo de ejemplo</button>
+  <label class="btn">Abrir CSV<input id="archivo" type="file" accept=".csv,.txt" hidden></label>
+</header>
+<main>
+  <section class="carga" id="zona">
+    <p><b>Suelta aquí el archivo CSV</b> que exporta la gráfica de MicroBlocks (botón derecho sobre la gráfica › <i>exportar datos a archivo CSV</i>)
+      o el <code>vuelo.csv</code> de la caja negra. También puedes pegar los datos:</p>
+    <textarea id="pegar" placeholder="temperatura,humedad,altura&#10;18,61,0&#10;18,61,12&#10;..."></textarea>
+    <p><button class="pri" id="cargar" type="button">Cargar los datos pegados</button></p>
+  </section>
+
+  <div class="tarjeta dato"><small>ALTURA</small><b id="vAlt" style="color:var(--alt)">–</b><span>metros sobre el suelo</span></div>
+  <div class="tarjeta dato"><small>TEMPERATURA</small><b id="vTem" style="color:var(--tem)">–</b><span>grados Celsius</span></div>
+  <div class="tarjeta dato"><small>HUMEDAD</small><b id="vHum" style="color:var(--hum)">–</b><span>% humedad relativa</span></div>
+  <div class="tarjeta dato"><small>VELOCIDAD VERTICAL</small><b id="vVel" style="color:var(--vel)">–</b><span>m/s (negativa = baja)</span></div>
+
+  <section class="tarjeta graf">
+    <div class="leyenda"><span><i style="background:var(--alt)"></i>Altura (m)</span><span><i style="background:var(--tem)"></i>Temperatura (ºC)</span><span><i style="background:var(--hum)"></i>Humedad (%)</span></div>
+    <canvas id="lienzo" width="900" height="300"></canvas>
+  </section>
+  <aside class="lado">
+    <div class="tarjeta">
+      <small style="color:var(--suave);font-weight:700;letter-spacing:.08em">FASE DEL VUELO</small>
+      <div class="fases"><span class="fase" data-f="0">En tierra</span><span class="fase" data-f="1">Subida</span><span class="fase" data-f="2">Bajada</span><span class="fase" data-f="3">Aterrizado</span></div>
+      <div class="lata"><svg viewBox="-60 -120 120 200" id="dib"><g id="cuerpo"><path d="M-50 -60C-50 -100 50 -100 50 -60z" fill="#ff7b29" stroke="#0b1424" stroke-width="3" id="para"/><path d="M-48 -60L-10 0M48 -60L10 0M-20 -60L-6 0M20 -60L6 0" stroke="#cfd8e6" stroke-width="1.5" id="cuerdas"/><rect x="-14" y="0" width="28" height="48" rx="5" fill="#c9d1db" stroke="#0b1424" stroke-width="3"/><rect x="-14" y="14" width="28" height="14" fill="#2f6fe0"/></g><path d="M-58 76h116" stroke="#3fcf8e" stroke-width="4"/></svg></div>
+    </div>
+    <div class="tarjeta">
+      <small style="color:var(--suave);font-weight:700;letter-spacing:.08em">RESUMEN</small>
+      <dl class="res" id="res"><dt>Medidas</dt><dd>–</dd></dl>
+    </div>
+  </aside>
+  <section class="tarjeta repro">
+    <button id="play" type="button" class="pri">▶ Repetir el vuelo</button>
+    <input type="range" id="barra" min="0" max="0" value="0">
+    <span id="tiempo">0 s</span>
+    <select id="vel"><option value="1">×1</option><option value="2">×2</option><option value="5" selected>×5</option><option value="10">×10</option></select>
+  </section>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  let D = [];          // [{t, alt, tem, hum, vel}]
+  let i = 0, timer = null;
+
+  // ---------- lectura del CSV (cabecera opcional, coma o punto y coma) ----------
+  function leer(texto) {
+    const filas = texto.trim().split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => l.split(/[;,\t]/).map(c => c.trim()));
+    if (!filas.length) return [];
+    let cab = null;
+    if (filas[0].some(c => isNaN(parseFloat(c)))) cab = filas.shift().map(c => c.toLowerCase());
+    const col = (patron, porDefecto) => cab ? cab.findIndex(c => patron.test(c)) : porDefecto;
+    const n = filas[0].length;
+    // Sin cabecera: 3 columnas = gráfica de la estación (temperatura, humedad, altura en m)
+    //               4 columnas = caja negra (t, temp, hum, alt en cm)
+    const iT = col(/^(t|s|tiempo.*|seg.*|time.*)$/, n >= 4 ? 0 : -1);
+    const iTe = col(/^tem/, n >= 4 ? 1 : 0), iH = col(/^hum/, n >= 4 ? 2 : 1), iA = col(/^alt/, n >= 4 ? 3 : 2);
+    let out = filas.map((f, k) => ({
+      t: iT >= 0 ? parseFloat(f[iT]) : k,
+      tem: iTe >= 0 ? parseFloat(f[iTe]) : NaN,
+      hum: iH >= 0 ? parseFloat(f[iH]) : NaN,
+      alt: iA >= 0 ? parseFloat(f[iA]) : NaN,
+    })).filter(d => !isNaN(d.t));
+    // La caja negra guarda la altura en centímetros: si es enorme, pásala a metros
+    const maxA = Math.max(...out.map(d => Math.abs(d.alt) || 0));
+    if ((cab && cab[iA] === 'alt' && n >= 4) || maxA > 1500) out.forEach(d => d.alt /= 100);
+    // Velocidad vertical: pendiente suavizada (media de ±2 medidas)
+    out.forEach((d, k) => {
+      const a = out[Math.max(0, k - 2)], b = out[Math.min(out.length - 1, k + 2)];
+      d.vel = b.t > a.t ? (b.alt - a.alt) / (b.t - a.t) : 0;
+    });
+    return out;
+  }
+
+  // ---------- fases: en tierra, subida, bajada, aterrizado ----------
+  function fases(d) {
+    const max = Math.max(...d.map(x => x.alt)), kMax = d.findIndex(x => x.alt === max);
+    const umbral = Math.max(1, max * 0.08);
+    return d.map((x, k) => {
+      if (k <= kMax) return x.alt < umbral ? 0 : 1;
+      return x.alt < umbral && Math.abs(x.vel) < 0.6 ? 3 : 2;
+    });
+  }
+  let F = [];
+
+  // ---------- dibujo ----------
+  function dibuja() {
+    const c = $('lienzo'), g = c.getContext('2d');
+    const W = c.width = c.clientWidth * devicePixelRatio, H = c.height = 280 * devicePixelRatio;
+    g.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+    const w = W / devicePixelRatio, h = H / devicePixelRatio, m = {l: 44, r: 44, t: 12, b: 28};
+    g.clearRect(0, 0, w, h);
+    if (!D.length) { g.fillStyle = '#8fa3c4'; g.font = '15px system-ui'; g.fillText('Carga un CSV o pulsa «Vuelo de ejemplo».', 60, h / 2); return; }
+    const t0 = D[0].t, t1 = D[D.length - 1].t || 1;
+    const X = t => m.l + (t - t0) / (t1 - t0 || 1) * (w - m.l - m.r);
+    // rango de cada eje, con un mínimo para no exagerar cambios diminutos (2 ºC, 10 %, 5 m)
+    const MIN = {alt: 5, tem: 2, hum: 10};
+    const rango = k => { const v = D.map(d => d[k]).filter(x => !isNaN(x)); let a = Math.min(...v), b = Math.max(...v);
+      if (b - a < MIN[k]) { const c = (a + b) / 2; a = c - MIN[k] / 2; b = c + MIN[k] / 2; } const p = (b - a) * .1; return [a - p, b + p]; };
+    const ejes = {alt: rango('alt'), tem: rango('tem'), hum: rango('hum')};
+    const Y = (k, v) => m.t + (1 - (v - ejes[k][0]) / (ejes[k][1] - ejes[k][0])) * (h - m.t - m.b);
+    // fondo por fases
+    const colF = ['#ffffff05', '#4c9bff14', '#ffb02e14', '#3fcf8e14'];
+    D.forEach((d, k) => { if (k) { g.fillStyle = colF[F[k]]; g.fillRect(X(D[k - 1].t), m.t, X(d.t) - X(D[k - 1].t) + 1, h - m.t - m.b); } });
+    // rejilla y ejes
+    g.strokeStyle = '#24385c'; g.lineWidth = 1; g.fillStyle = '#8fa3c4'; g.font = '11px ui-monospace,monospace';
+    for (let k = 0; k <= 4; k++) {
+      const y = m.t + k * (h - m.t - m.b) / 4; g.beginPath(); g.moveTo(m.l, y); g.lineTo(w - m.r, y); g.stroke();
+      g.textAlign = 'right'; g.fillText((ejes.alt[1] - k * (ejes.alt[1] - ejes.alt[0]) / 4).toFixed(0), m.l - 6, y + 4);
+      g.textAlign = 'left'; g.fillText((ejes.tem[1] - k * (ejes.tem[1] - ejes.tem[0]) / 4).toFixed(1), w - m.r + 6, y + 4);
+    }
+    g.textAlign = 'center';
+    for (let k = 0; k <= 6; k++) { const t = t0 + k * (t1 - t0) / 6; g.fillText(t.toFixed(0) + ' s', X(t), h - 8); }
+    const linea = (k, color, grosor) => {
+      g.strokeStyle = color; g.lineWidth = grosor; g.beginPath();
+      D.forEach((d, j) => { if (isNaN(d[k])) return; const x = X(d.t), y = Y(k, d[k]); j ? g.lineTo(x, y) : g.moveTo(x, y); });
+      g.stroke();
+    };
+    linea('hum', '#3fcf8e', 1.6); linea('tem', '#ff6b5a', 2); linea('alt', '#4c9bff', 3);
+    // cabeza de reproducción
+    const d = D[i]; const x = X(d.t);
+    g.strokeStyle = '#ffffffaa'; g.lineWidth = 1.5; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(x, m.t); g.lineTo(x, h - m.b); g.stroke(); g.setLineDash([]);
+    g.fillStyle = '#4c9bff'; g.beginPath(); g.arc(x, Y('alt', d.alt), 6, 0, 7); g.fill();
+    // apogeo
+    const kM = D.reduce((a, b, k) => b.alt > D[a].alt ? k : a, 0);
+    g.fillStyle = '#fff'; g.font = 'bold 12px system-ui'; g.fillText('apogeo ' + D[kM].alt.toFixed(1) + ' m', X(D[kM].t), Y('alt', D[kM].alt) - 10);
+  }
+
+  function muestra() {
+    if (!D.length) return;
+    const d = D[i], f = F[i];
+    $('vAlt').textContent = isNaN(d.alt) ? '–' : d.alt.toFixed(1);
+    $('vTem').textContent = isNaN(d.tem) ? '–' : d.tem.toFixed(1);
+    $('vHum').textContent = isNaN(d.hum) ? '–' : d.hum.toFixed(0);
+    $('vVel').textContent = d.vel.toFixed(1);
+    document.querySelectorAll('.fase').forEach(e => e.classList.toggle('on', +e.dataset.f === f));
+    $('barra').value = i; $('tiempo').textContent = (d.t - D[0].t).toFixed(0) + ' s';
+    // dibujo de la lata: sube, baja con el paracaídas abierto o reposa
+    const max = Math.max(...D.map(x => x.alt)) || 1, y = 60 - (d.alt / max) * 150;
+    $('cuerpo').setAttribute('transform', `translate(0 ${Math.min(28, y + 28)})`);
+    const abierto = f >= 2;
+    $('para').style.display = $('cuerdas').style.display = abierto ? '' : 'none';
+    $('luz').classList.toggle('on', !!timer);
+    dibuja();
+  }
+
+  function resumen() {
+    const max = Math.max(...D.map(d => d.alt)), kM = D.findIndex(d => d.alt === max);
+    const baj = D.filter((d, k) => F[k] === 2 && d.vel < -0.3);  // solo cuando baja de verdad
+    const vMed = baj.length > 1 ? (baj[0].alt - baj[baj.length - 1].alt) / (baj[baj.length - 1].t - baj[0].t || 1) : 0;
+    const tem = D.map(d => d.tem).filter(x => !isNaN(x));
+    const filas = [
+      ['Medidas', D.length], ['Duración', (D[D.length - 1].t - D[0].t).toFixed(0) + ' s'],
+      ['Apogeo', max.toFixed(1) + ' m (a los ' + (D[kM].t - D[0].t).toFixed(0) + ' s)'],
+      ['Tiempo de bajada', baj.length > 1 ? (baj[baj.length - 1].t - baj[0].t).toFixed(0) + ' s' : '–'],
+      ['Velocidad media de bajada', vMed ? vMed.toFixed(2) + ' m/s' : '–'],
+      ['Temperatura mín. / máx.', tem.length ? Math.min(...tem).toFixed(1) + ' / ' + Math.max(...tem).toFixed(1) + ' ºC' : '–'],
+    ];
+    $('res').innerHTML = filas.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
+  }
+
+  function carga(texto) {
+    const d = leer(texto);
+    if (d.length < 2) { alert('No he encontrado datos. Revisa que cada línea tenga números separados por comas.'); return; }
+    D = d; F = fases(D); i = 0; $('barra').max = D.length - 1; resumen(); muestra();
+    $('zona').querySelector('p').innerHTML = `<b>${D.length} medidas cargadas.</b> Pulsa «Repetir el vuelo» o arrastra la barra.`;
+  }
+
+  // ---------- vuelo de ejemplo: un dron sube el CanSat a 40 m y lo suelta ----------
+  function ejemplo() {
+    const l = ['t,temp,hum,alt'];
+    let alt = 0;
+    for (let t = 0; t <= 75; t++) {
+      if (t < 5) alt = 0; else if (t < 25) alt = (t - 5) * 2; else if (t < 28) alt = 40; else alt = Math.max(0, 40 - (t - 28) * 3.6);
+      const ruido = (Math.sin(t * 2.3) + Math.cos(t * 1.7)) * 0.15;
+      const tem = 19.5 - alt * 0.02 + ruido * .2, hum = 58 + alt * 0.08 + ruido;
+      l.push([t, tem.toFixed(1), hum.toFixed(1), Math.round((alt + ruido) * 100)].join(','));
+    }
+    carga(l.join('\n'));
+  }
+
+  $('ejemplo').onclick = ejemplo;
+  $('cargar').onclick = () => carga($('pegar').value);
+  $('archivo').onchange = e => { const f = e.target.files[0]; if (f) f.text().then(carga); };
+  const z = $('zona');
+  ['dragover', 'dragenter'].forEach(ev => z.addEventListener(ev, e => { e.preventDefault(); z.classList.add('encima'); }));
+  ['dragleave', 'drop'].forEach(ev => z.addEventListener(ev, () => z.classList.remove('encima')));
+  z.addEventListener('drop', e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) f.text().then(carga); });
+  $('barra').oninput = e => { i = +e.target.value; muestra(); };
+  $('play').onclick = () => {
+    if (timer) { clearInterval(timer); timer = null; $('play').textContent = '▶ Repetir el vuelo'; muestra(); return; }
+    if (!D.length) ejemplo();
+    if (i >= D.length - 1) i = 0;
+    $('play').textContent = '⏸ Pausa';
+    timer = setInterval(() => { if (i >= D.length - 1) { $('play').click(); return; } i++; muestra(); }, 1000 / +$('vel').value);
+    muestra();
+  };
+  addEventListener('resize', dibuja);
+  dibuja();
+})();
+</script>
+</body>
+</html>

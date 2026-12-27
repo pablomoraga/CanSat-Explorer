@@ -459,3 +459,77 @@ def fig_bateria(lang='es'):
             + cable('M115 78C115 10 450 0 458 44', '#3b4048', 9)
             + rotulo(250, 30, t['cable_usb'], 270, 44, 150)
             + '</svg>')
+
+
+# ---------------------------------------------------------------- estación de tierra
+def oled(p, lineas=('ESTACION CAN1', 'Temp 18 C', 'Hum  61 %', 'Alt  31 m', 'Datos 42')):
+    """Módulo OLED 0,96" I2C. Coordenadas: 0..200 × 0..190; pines arriba en x = 55, 85, 115, 145 (GND VCC SCL SDA)."""
+    s = [f'<g filter="url(#{p}sombra)">',
+         f'<rect x="0" y="0" width="200" height="190" rx="10" fill="url(#{p}azulpcb)" stroke="#0c2b55" stroke-width="2"/>']
+    for x in (14, 186):
+        for y in (14, 176):
+            s.append(f'<circle cx="{x}" cy="{y}" r="7" fill="#0c2b55" stroke="#d9a93a" stroke-width="2"/>')
+    for i, t in enumerate(('GND', 'VCC', 'SCL', 'SDA')):
+        x = 55 + i * 30
+        s.append(f'<rect x="{x - 9}" y="4" width="18" height="18" rx="2" fill="#15171a"/><rect x="{x - 3}" y="-14" width="6" height="22" fill="#d9a93a"/>'
+                 f'<text x="{x}" y="36" text-anchor="middle" {FONT} font-size="11" font-weight="800" fill="#fff">{t}</text>')
+    s.append('<rect x="10" y="44" width="180" height="112" rx="4" fill="#0a0b0d" stroke="#2a2d33" stroke-width="2"/>'
+             '<rect x="18" y="52" width="164" height="94" fill="#000"/>')
+    for i, t in enumerate(lineas):
+        col = '#ffe27a' if i == 0 else '#7fd6ff'
+        s.append(f'<text x="24" y="{68 + i * 18}" {MONO} font-size="13" font-weight="700" fill="{col}">{t}</text>')
+    s.append('<path d="M18 74h164" stroke="#ffe27a" stroke-width="1" opacity=".5"/><rect x="60" y="160" width="80" height="12" rx="2" fill="#15171a"/></g>')
+    return ''.join(s)
+
+
+def portatil(p):
+    """Portátil con MicroBlocks (gráfica) y el panel web. Coordenadas: 0..380 × 0..270."""
+    s = [f'<g filter="url(#{p}sombra)">',
+         '<rect x="20" y="0" width="340" height="220" rx="12" fill="#1d2430" stroke="#0b1a3a" stroke-width="3"/>',
+         '<rect x="32" y="12" width="316" height="196" rx="3" fill="#ECEFF1"/>',
+         # ventana de MicroBlocks con la gráfica
+         '<rect x="32" y="12" width="316" height="18" fill="#263238"/><rect x="38" y="16" width="10" height="10" rx="2" fill="#ffb300"/>',
+         f'<text x="56" y="25" {FONT} font-size="10" font-weight="700" fill="#cfd8dc">MicroBlocks</text>',
+         '<rect x="40" y="38" width="150" height="160" rx="4" fill="#fff" stroke="#b0bec5"/>',
+         '<path d="M50 186V48M50 186h132" stroke="#90a4ae"/>',
+         '<path d="M52 180C70 178 80 60 96 56s40 40 60 80 20 44 24 44" fill="none" stroke="#2f7bff" stroke-width="2.5"/>',
+         '<path d="M52 120C80 118 110 112 130 108s40-4 50-4" fill="none" stroke="#e8483a" stroke-width="2.5"/>',
+         '<path d="M52 90C80 92 110 100 130 96s40-8 50-6" fill="none" stroke="#2f9e55" stroke-width="2.5"/>',
+         # panel web
+         '<rect x="198" y="38" width="144" height="160" rx="4" fill="#0f1a2e"/>',
+         f'<text x="206" y="54" {FONT} font-size="9" font-weight="800" fill="#7fd6ff">PANEL DE LA MISIÓN</text>']
+    for i, (t, v, c) in enumerate((('ALTURA', '31 m', '#2f7bff'), ('TEMP.', '18 ºC', '#e8483a'), ('BAJADA', '4,1 m/s', '#ffb300'))):
+        y = 62 + i * 30
+        s.append(f'<rect x="206" y="{y}" width="128" height="24" rx="4" fill="#16243d" stroke="{c}"/>'
+                 f'<text x="212" y="{y + 16}" {FONT} font-size="9" font-weight="700" fill="#9fb3d1">{t}</text>'
+                 f'<text x="328" y="{y + 17}" text-anchor="end" {MONO} font-size="12" font-weight="800" fill="{c}">{v}</text>')
+    s.append('<path d="M208 188C230 186 240 160 254 158s30 18 46 26 30 4 36 4" fill="none" stroke="#2f7bff" stroke-width="2"/>')
+    s.append('<path d="M0 222h380l-18 22H18z" fill="#c4ccd6" stroke="#0b1a3a" stroke-width="3"/><rect x="160" y="226" width="60" height="6" rx="3" fill="#9aa3ad"/></g>')
+    return ''.join(s)
+
+
+def fig_estacion(lang='es'):
+    p = 'et-'
+    bx, by, be = 300, 150, .8
+    s = [f'<svg viewBox="0 0 1000 560" role="img" aria-label="Estación de tierra: placa receptora con pantalla OLED en su conector I2C, conectada por USB al portátil con MicroBlocks y el panel web">',
+         defs(p), f'<g transform="translate({bx} {by}) scale({be})">{placa_trasera(p)}</g>',
+         f'<g transform="translate(30 200)">{oled(p)}</g>']
+    # cables OLED -> conector I2C de la placa (SCL, SDA, 3V3, GND en y = 73, 97, 121, 145)
+    pin_y = {'SCL': 73, 'SDA': 97, '3V3': 121, 'GND': 145}
+    for i, (pin, dest, col) in enumerate((('GND', 'GND', '#2b2d33'), ('VCC', '3V3', '#e0342b'), ('SCL', 'SCL', '#2f7be0'), ('SDA', 'SDA', '#2f9e55'))):
+        x0, y0 = 30 + 55 + i * 30, 200 - 14
+        x1, y1 = bx + 62 * be, by + pin_y[dest] * be
+        s.append(cable(f'M{x0} {y0}C{x0} {120 - i * 14} {x1 - 60 - i * 6} {y1} {x1} {y1}', col, 6))
+    # USB-C de la placa al portátil
+    ux, uy = bx + 167 * be, by - 4
+    s.append(cable(f'M{ux} {uy}C{ux} 40 620 40 640 300', '#3b4048', 9))
+    s.append(f'<g transform="translate(600 210)">{portatil(p)}</g>')
+    s.append(f'<g {FONT} font-weight="800" fill="#0b1a3a" font-size="19">'
+             f'<text x="130" y="430" text-anchor="middle">Pantalla OLED 0,96"</text>'
+             f'<text x="430" y="460" text-anchor="middle">Placa receptora (por detrás)</text>'
+             f'<text x="790" y="520" text-anchor="middle">Ordenador: MicroBlocks + panel web</text></g>'
+             f'<g {FONT} font-size="14" fill="#4a5a75"><text x="130" y="452" text-anchor="middle">al conector I2C de la placa</text>'
+             f'<text x="430" y="482" text-anchor="middle">crea la WiFi CAN1 y recibe los datos</text>'
+             f'<text x="790" y="542" text-anchor="middle">gráfica en directo y repetición del vuelo</text></g>')
+    s.append('</svg>')
+    return ''.join(s)

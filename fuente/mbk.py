@@ -190,7 +190,12 @@ def _fill(spec, types, args, color):
     lines = [[]]
     cblocks = []
     for pi, part in enumerate(parts):
-        if part == '...': break
+        if part == '...':
+            # bloques con huecos variables (une, añade al gráfico, di…): el resto de argumentos, seguidos
+            while ai < len(args):
+                typ = types[ai] if ai < len(types) else (types[-1] if types else '')
+                lines[-1].append(_arg(args[ai], typ)); ai += 1
+            break
         nslots = part.count('_')
         if pi > 0 and ai >= len(args): break
         text = tr(part)

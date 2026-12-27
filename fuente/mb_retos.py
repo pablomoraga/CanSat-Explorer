@@ -147,3 +147,68 @@ forever {{
 }}""", 'Reto 12 · Estación de tierra (receptor)'),
     ],
 }
+
+
+# Programa final (página «El programa final del CanSat» y «La estación de tierra») ---------------------
+FINAL_CANSAT = """whenStarted
+wifiConnect 'CAN1' 'mision2027'
+wifiRadio_setGroup 1
+'[file:delete]' 'vuelo.csv'
+'[file:appendLine]' 't,temp,hum,alt' 'vuelo.csv'
+scroll_text 'PULSA A'
+waitUntil (buttonA)
+bmx280_setBaseAltitude 0
+resetTimer
+repeat 600 {
+  t = ((timer) / 1000)
+  temp = (temperature_DHT22 1)
+  hum = (humidity_DHT22 1)
+  alt = (bmx280_altitudeCentimeters)
+  wifiRadio_sendPair 'T' temp
+  wifiRadio_sendPair 'H' hum
+  wifiRadio_sendPair 'A' alt
+  '[file:appendLine]' ('[data:join]' t ',' temp ',' hum ',' alt) 'vuelo.csv'
+  waitMillis 1000
+}
+'[file:close]' 'vuelo.csv'
+---
+whenStarted
+waitUntil (buttonA)
+waitMillis 5000
+waitUntil ((absoluteValue (ms_accel 'z')) > 25)
+forever {
+  'play tone' 'nt;a' 1 300
+  waitMillis 3000
+}"""
+
+FINAL_TIERRA = """whenStarted
+OLEDInit_I2C 'OLED_0.96in' '3C' '-' false
+OLEDclear
+OLEDwrite 'ESTACION CAN1' 0 0 false
+wifiCreateHotspot 'CAN1' 'mision2027'
+wifiRadio_setGroup 1
+recibidos = 0
+forever {
+  if (wifiRadio_messageReceived) {
+    nombre = (wifiRadio_receivedString)
+    if (nombre == 'T') {
+      temperatura = (wifiRadio_receivedInteger)
+    }
+    if (nombre == 'H') {
+      humedad = (wifiRadio_receivedInteger)
+    }
+    if (nombre == 'A') {
+      altura = ((wifiRadio_receivedInteger) / 100)
+      recibidos += 1
+      graphIt temperatura humedad altura
+      sendBroadcast 'pantalla'
+    }
+  }
+}
+---
+whenBroadcastReceived 'pantalla'
+OLEDfillRect 0 14 128 50 true
+OLEDwrite ('[data:join]' 'Temp ' temperatura ' C') 0 16 false
+OLEDwrite ('[data:join]' 'Hum  ' humedad ' %') 0 28 false
+OLEDwrite ('[data:join]' 'Alt  ' altura ' m') 0 40 false
+OLEDwrite ('[data:join]' 'Datos ' recibidos) 0 52 false"""
