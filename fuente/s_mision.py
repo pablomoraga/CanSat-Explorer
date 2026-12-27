@@ -99,7 +99,7 @@ PAGINAS = [
         'titulo': 'La estructura',
         'desc': 'Cómo meter todo dentro del bote para que aguante el aterrizaje.',
         'html': f'''
-<p>La estructura protege la electrónica y la mantiene en su sitio. Puede ser una lata limpia, un bote de plástico o un tubo de cartón grueso. Si tenéis impresora 3D, también podéis diseñar vuestro propio bote.</p>
+<p>La estructura protege la electrónica y la mantiene en su sitio. Puede ser una lata limpia, un bote de plástico o un tubo de cartón grueso. Si tenéis impresora 3D, podéis imprimir uno de los modelos de esta página o diseñar vuestra propia lata.</p>
 <figure>{CORTE_SVG}<figcaption>Cómo colocar las piezas dentro del bote.</figcaption></figure>
 <h2>Consejos de ingeniería</h2>
 <ul>
@@ -110,6 +110,20 @@ PAGINAS = [
 <li><b>Anclaje fuerte.</b> El paracaídas tira mucho al abrirse. Átalo a algo que atraviese la estructura, no solo pegado con cinta.</li>
 <li><b>Ponle nombre.</b> Escribe el nombre del equipo y del colegio por fuera.</li>
 </ul>
+<h2>Opción con impresora 3D: los modelos de Pablo Moraga</h2>
+<p>Si en el centro hay impresora 3D, podéis imprimir uno de estos cuerpos de CanSat diseñados por Pablo Moraga con Tinkercad para el proyecto Democratizando CanSat. Son cilindros perforados (el aire llega a los sensores), con tapas roscadas o de clic y un anclaje para las cuerdas del paracaídas en la tapa de arriba.</p>
+<div class="modelos">
+<div class="modelo"><img src="../modelos/captura01.png" alt="Cuerpo perforado verde de la estructura 1" loading="lazy">
+<h3>Estructura 1</h3><p>Cuerpo perforado con hueco para el botón de la batería, tapas roscadas y tapa superior con sitio para una antena GPS y las cuerdas del paracaídas.</p>
+<p class="descargas"><a href="../modelos/estructuracansat.stl" download>Cuerpo</a> <a href="../modelos/tapacansatgps.stl" download>Tapa superior GPS</a> <a href="../modelos/tapacansatgps_2.stl" download>Tapa GPS (Keyestudio)</a> <a href="../modelos/tapacansatplana.stl" download>Tapa inferior</a></p></div>
+<div class="modelo"><img src="../modelos/cansat_25_a.png" alt="Cuerpo perforado amarillo de la estructura 2" loading="lazy">
+<h3>Estructura 2</h3><p>Como la anterior, con alojamiento para una batería recargable de formato 9 V y un microinterruptor en la tapa inferior.</p>
+<p class="descargas"><a href="../modelos/cansat_25.stl" download>Cuerpo</a> <a href="../modelos/cansat_25_tapa9v.stl" download>Tapa inferior 9 V</a> <a href="../modelos/cansat_25_tapagps.stl" download>Tapa superior</a></p></div>
+<div class="modelo"><img src="../modelos/latacansat.png" alt="Cuerpo perforado azul de la estructura 3" loading="lazy">
+<h3>Estructura 3</h3><p>Tapa inferior de cierre rápido con pestañas, sitio para batería de 9 V y microinterruptor. La tapa superior cierra con rosca y lleva el GPS y las cuerdas del paracaídas.</p>
+<p class="descargas"><a href="../modelos/latacansat.stl" download>Cuerpo</a> <a href="../modelos/tapaclic_9v_mpu5060.stl" download>Tapa inferior de clic</a> <a href="../modelos/taparosca_gps_led.stl" download>Tapa superior de rosca</a></p></div>
+</div>
+<p class="hint">Modelos de Pablo Moraga, publicados también en <a href="https://democratizandocansat.es/html/estructura-3d-pablo-moraga.html" target="_blank" rel="noopener">Democratizando CanSat</a>. Están pensados para la placa y la batería del proyecto original: comprobad que la micro:STEAMakers, los sensores y vuestra batería caben antes de imprimir. ¿Queréis diseñar vuestra propia lata? Mirad <a href="../cansat/lata-layerling.html">Crea tu lata con layerling</a>.</p>
 <div class="caja aviso"><h3>Latas metálicas y WiFi</h3><p>El metal frena las ondas WiFi. Si usáis una lata de aluminio, comprobad el alcance con la lata cerrada. Un bote de plástico o cartón da menos problemas.</p></div>
 <h2>Pesar y medir</h2>
 <p>Pesa el CanSat completo con la báscula de cocina y anótalo en el diario. Si pesa más de 350 g, busca qué pieza se puede aligerar.</p>
@@ -231,6 +245,38 @@ PAGINAS = [
 '''
     },
 ]
+
+
+PAGINAS.append({
+    'slug': 'lata-layerling',
+    'titulo': 'Crea tu lata con layerling',
+    'desc': 'Diseña e imprime en 3D el cuerpo de tu CanSat con layerling, en el navegador.',
+    'html': '''
+<p><b>layerling</b> es un programa gratuito de diseño 3D que funciona en el navegador, sin cuenta y sin instalar nada. Si habéis usado Tinkercad, os sentiréis como en casa: se arrastran formas, se convierten en huecos y se agrupan. Además trae roscas, tapas que encajan y una comprobación antes de imprimir.</p>
+<p><a class="btn" href="https://my-layerling.netlify.app" target="_blank" rel="noopener">Abrir layerling</a></p>
+<div class="caja aviso"><h3>Versión en desarrollo</h3><p>Estamos añadiendo a layerling opciones para crear latas CanSat directamente. Mientras tanto, podéis diseñarla con las formas de siempre siguiendo estos pasos. Esta página se actualizará cuando estén listas.</p></div>
+<h2>Las medidas que debe cumplir</h2>
+<div class="tabla"><table>
+<tr><th>Medida</th><th>Valor</th><th>Por qué</th></tr>
+<tr><td>Diámetro exterior</td><td>66 mm como máximo (lata de refresco)</td><td>Es la regla del desafío; para Primaria se admite hasta unos 90 mm si usáis la shield</td></tr>
+<tr><td>Altura</td><td>115 mm como máximo</td><td>Sin contar el paracaídas</td></tr>
+<tr><td>Grosor de pared</td><td>2 mm</td><td>Resistente y ligero</td></tr>
+<tr><td>Hueco interior</td><td>Que quepan la placa (52 × 42 mm), los sensores y la batería</td><td>Mídelo con un calibre antes de diseñar</td></tr>
+</table></div>
+<h2>Paso a paso</h2>
+<ol class="pasos">
+<li>Abre layerling y pulsa <b>Crear nuevo diseño 3D</b>.</li>
+<li>Arrastra un <b>cilindro</b> al plano de trabajo y escribe sus medidas: 66 mm de diámetro y 115 mm de alto.</li>
+<li>Arrastra otro cilindro de 62 mm de diámetro, conviértelo en <b>orificio</b>, súbelo 2 mm y agrúpalo con el primero: ya tienes un vaso con paredes de 2 mm.</li>
+<li>Añade agujeros pequeños en la pared, junto a donde irán el DHT22 y el BMP280, para que les llegue el aire.</li>
+<li>Haz un hueco frente al botón A y al USB de la placa, para poder pulsarlo y cargar sin abrir la lata.</li>
+<li>Diseña una <b>tapa</b> que encaje (layerling tiene tapas de rosca y de clic) con una anilla o un agujero para atar el paracaídas.</li>
+<li>Usa la <b>comprobación de impresión</b> para encontrar paredes demasiado finas y exporta el archivo <b>STL</b> o <b>3MF</b> para tu impresora.</li>
+</ol>
+<div class="caja ciencia"><h3>Ingeniería de verdad</h3><p>Pesad la lata impresa. Cada gramo cuenta: si el CanSat completo pasa de 350 g, probad con más agujeros o con menos relleno en la impresora.</p></div>
+<p class="hint">Si preferís empezar de un diseño ya hecho, tenéis los <a href="../cansat/estructura.html">modelos de Pablo Moraga</a> en la página de la estructura.</p>
+'''
+})
 
 SECCION = {
     'id': 'mision', 'num': '05', 'titulo': 'La misión', 'corto': 'Misión',
