@@ -194,11 +194,11 @@ def ficha_practica(p):
     if p.get('material'):
         h.append(f'<div class="caja mat"><h3>{ICO["caja"]} {T["necesitas"]}</h3><ul class="nec">' +
                  ''.join(f'<li>{mini_para(x)}<span>{x}</span></li>' for x in p['material']) + '</ul></div>')
-    if p.get('sim'):
-        h.append(p['sim'])
     if p.get('antes'):
         h.append(p['antes'])
     h.append(f'<h2>{T["pasos"]}</h2><ol class="pasos">' + ''.join(f'<li>{x}</li>' for x in p['pasos']) + '</ol>')
+    if p.get('sim'):
+        h.append(p['sim'])
     if p.get('pistas'):
         h.append(f'<details class="ayuda"><summary>{ICO["pista"]} {T["pistas"]}</summary><ul>' +
                  ''.join(f'<li>{x}</li>' for x in p['pistas']) + '</ul></details>')

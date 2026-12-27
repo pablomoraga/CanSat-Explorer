@@ -533,3 +533,23 @@ def fig_estacion(lang='es'):
              f'<text x="790" y="542" text-anchor="middle">gráfica en directo y repetición del vuelo</text></g>')
     s.append('</svg>')
     return ''.join(s)
+
+
+# ---------------------------------------------------------------- placa para los simuladores
+def placa_sim(p='sim-'):
+    """Placa frontal con los 25 LED encendibles (clase sim-led, orden fila*5+columna) y botones A y B pulsables."""
+    s = [f'<svg viewBox="-12 -12 354 374" class="sim-placa" role="img" aria-label="Placa micro:STEAMakers simulada">',
+         defs(p), placa_frontal(p, conector=False)]
+    for f in range(5):
+        for c in range(5):
+            x, y = 96 + c * 30, 113 + f * 28.5
+            s.append(f'<g class="sim-led"><rect x="{x - 5}" y="{y - 5}" width="28" height="28" rx="8" class="halo"/>'
+                     f'<rect x="{x}" y="{y}" width="18" height="18" rx="2.5" fill="#fff6f0" class="cuerpo"/>'
+                     f'<circle cx="{x + 9}" cy="{y + 9}" r="6" class="luz"/><circle cx="{x + 7}" cy="{y + 7}" r="2" fill="#fff" opacity=".8"/></g>')
+    for x, b in ((42, 'A'), (288, 'B')):
+        s.append(f'<g class="sim-btn" data-b="{b}" tabindex="0" role="button" aria-label="Botón {b}">'
+                 f'<circle cx="{x}" cy="30" r="24" fill="transparent"/><circle cx="{x}" cy="30" r="12" class="pulsa"/></g>')
+    s.append('<g class="sim-zumb" transform="translate(290 220)" opacity="0"><path d="M-6-6h5l7-7v26l-7-7h-5z" fill="#ffd54a"/>'
+             '<path d="M10-8q6 8 0 16M14-12q10 12 0 24" stroke="#ffd54a" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>')
+    s.append('</svg>')
+    return ''.join(s)

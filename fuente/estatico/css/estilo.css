@@ -417,3 +417,44 @@ pre.prompt code{background:none;color:inherit;padding:0;white-space:inherit}
 .anv-res b{display:block;font:800 1.35rem system-ui;color:var(--ink);margin:2px 0}
 .anv-res span{font-size:.8rem;color:var(--muted)}
 @media (max-width:640px){.anv canvas{height:300px}}
+/* simuladores de los retos */
+.sim{margin:26px 0;border:2px solid #1767c2;border-radius:18px;padding:14px 16px;background:linear-gradient(180deg,#f2f7ff,#fff)}
+.sim h2{margin:0 0 4px;color:#1767c2}
+.sim-intro{margin:0 0 10px}
+.sim-cuerpo{display:grid;grid-template-columns:minmax(200px,300px) 1fr;gap:16px;align-items:start}
+@media (max-width:700px){.sim-cuerpo{grid-template-columns:1fr}.sim-izq{max-width:280px;margin:auto}}
+.sim-placa{width:100%;height:auto;display:block;transition:transform .2s}
+.sim-placa.cae{animation:sim-cae .9s cubic-bezier(.55,0,1,.45)}
+@keyframes sim-cae{0%{transform:translateY(0)}55%{transform:translateY(40px)}62%{transform:translateY(34px) rotate(-2deg)}70%{transform:translateY(40px)}100%{transform:translateY(0)}}
+.sim-led{opacity:0;transition:opacity .05s}
+.sim-led.on{opacity:1}
+.sim-led .halo{fill:#ff3b30;opacity:.38}.sim-led .cuerpo{stroke:#ff3b30;stroke-width:2}.sim-led .luz{fill:#ff3b30}
+.sim-btn{cursor:pointer;outline:none}
+.sim-btn .pulsa{fill:transparent;stroke:transparent;stroke-width:3}
+.sim-btn:hover .pulsa,.sim-btn:focus .pulsa{stroke:#ffd54a}
+.sim-btn.on .pulsa{fill:rgba(255,213,74,.5)}
+.sim-ctrl{display:flex;flex-direction:column;gap:8px}
+.sim-rango,.sim-campo{display:flex;align-items:center;gap:8px;font-weight:600;flex-wrap:wrap}
+.sim-rango input{flex:1;min-width:120px;accent-color:#1767c2}
+.sim-rango output{font:800 1.05rem var(--mono);min-width:2.2em;text-align:right}
+.sim-campo input{font:700 14px var(--mono);padding:6px 8px;border:2px solid #f39c12;border-radius:999px;background:#fff;text-align:center}
+.sim-botones{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.sim-botones button{font:700 14px system-ui;padding:8px 14px;border-radius:10px;border:1.5px solid var(--ink);background:#fff;cursor:pointer}
+.sim-botones .sim-run{background:#2f9e55;border-color:#2f9e55;color:#fff}
+.sim-botones .sim-stop{background:#fff;color:#c62828;border-color:#c62828}
+.sim-chk{font-size:.88rem;color:var(--muted);margin-left:auto}
+.sim-estado{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:#141d33;color:#e8eef8;font:13px/1.5 var(--mono);min-height:2.6em}
+.sim-estado b{color:#ffd54a}
+.sim-nota{margin:10px 0 0;font-size:.8rem;color:var(--muted)}
+.sim-ventana{margin-top:12px;border:1.5px solid #b0bec5;border-radius:8px;overflow:hidden;background:#fff}
+.sim-barra{background:#263238;color:#cfd8dc;font:700 12px system-ui;padding:4px 10px}
+.sim-graf{display:block;width:100%;height:170px}
+.sim-leyenda{font:700 12px system-ui;padding:4px 10px;display:flex;gap:14px}
+.sim-editores{display:flex;gap:22px;flex-wrap:wrap}
+.sim-editores>div{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.sim-editor{display:grid;grid-template-columns:repeat(5,26px);gap:4px;background:#141619;padding:8px;border-radius:8px}
+.sim-editor button{width:26px;height:26px;border-radius:5px;border:1px solid #9aa3ae;background:#eef1f4;cursor:pointer;padding:0}
+.sim-editor button.on{background:#ff3b30;border-color:#ff8a80;box-shadow:0 0 8px #ff3b30}
+.sim-codigo{font:12px var(--mono);color:var(--muted)}
+.sim.encendida .sim-run{opacity:.8}
+.sim-val{white-space:nowrap;font-weight:700}

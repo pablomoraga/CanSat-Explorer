@@ -422,3 +422,14 @@ def _aplica_soluciones():
 
 
 _aplica_soluciones()
+
+
+# Simuladores de los primeros retos -------------------------------------------------------------------
+def _aplica_simuladores():
+    from simuladores import SIMS, SCRIPT
+    for p in P:
+        if p['slug'] in SIMS:
+            p['sim'] = SIMS[p['slug']] + SCRIPT
+
+
+_aplica_simuladores()
