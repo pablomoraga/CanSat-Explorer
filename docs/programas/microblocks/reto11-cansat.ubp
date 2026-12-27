@@ -1,0 +1,301 @@
+module main
+author 'Pablo Moraga'
+version 1 0 
+description 'Reto 11 · CanSat'
+
+script 50 50 {
+whenStarted
+wifiConnect 'CAN1' 'mision2027'
+wifiRadio_setGroup 1
+scroll_text 'OK'
+}
+
+script 470 50 {
+whenButtonPressed 'A'
+wifiRadio_sendString 'HOLA TIERRA'
+}
+
+
+module 'LED Display' Output
+author MicroBlocks
+version 1 9
+choices led_imageMenu heart 'small heart' yes no happy sad confused angry asleep surprised silly fabulous meh 't-shirt' 'roller skate' duck house tortoise butterfly 'stick figure' ghost sword giraffe skull umbrella snake rabbit cow 'quarter note' 'eight note' pitchfork target triangle 'left triangle' 'chess board' diamond 'small diamond' square 'small square' scissors
+description 'Display primitives for the 5x5 LED display on the BBC micro:bit, Calliope mini and M5Atom Matrix. Boards with TFT displays (such as the Citilab ED1 or the M5Stack family) support these primitives with a simulated "fat pixel" display.'
+variables _stop_scrolling_text
+
+  spec ' ' '[display:mbDisplay]' 'display _' 'microbitDisplay' 15237440
+  spec ' ' 'led_displayImage' 'display image _ : x _ y _' 'menu.led_imageMenu num num' 'happy' 1 1
+  spec ' ' '[display:mbDisplayOff]' 'clear display'
+  space
+  spec ' ' '[display:mbPlot]' 'plot x _ y _' 'num num' 3 3
+  spec ' ' '[display:mbUnplot]' 'unplot x _ y _' 'num num' 3 3
+  space
+  spec ' ' 'displayCharacter' 'display character _' 'str' 'A'
+  spec ' ' 'scroll_text' 'scroll text _ : pausing _ ms' 'str num' 'HELLO ROSA!' 100
+  spec ' ' 'stopScrollingText' 'stop scrolling'
+  space
+  spec 'r' '_led_image' 'led image _' 'microbitDisplay' 15237440
+  spec 'r' '_led_namedImage' '_led_namedImage _' 'menu.led_imageMenu' 'happy'
+  spec 'r' '_led_imageData' '_led_imageData'
+  advanced
+  spec ' ' 'set display color' 'set display color _' 'color'
+
+to '_led_image' twentyFiveBitInt {
+  comment 'An LED image is a 25-bit integer'
+  return twentyFiveBitInt
+}
+
+to '_led_imageData' {
+  return 'heart:4685802,small heart:145728,yes:2269696,no:18157905,happy:15237440,sad:18284864,confused:22348096,angry:23036241,asleep:459616,surprised:4526090,silly:25984017,fabulous:15008639,meh:2236443,t-shirt:15154043,roller skate:11534104,duck:489702,house:10976708,tortoise:359872,butterfly:29332475,stick figure:18158564,ghost:23068334,sword:4657284,giraffe:10946627,skull:15171246,umbrella:6460398,snake:469859,rabbit:16104613,cow:4685361,quarter note:7573636,eight note:7590276,pitchfork:4357813,target:4681156,triangle:1026176,left triangle:32805985,chess board:11184810,diamond:4539716,small diamond:141440,square:33080895,small square:469440,scissors:20287859,'
+}
+
+to '_led_namedImage' name {
+  local 'data' ('_led_imageData')
+  local 'i' ('[data:find]' name data)
+  if (i == -1) {
+    comment 'Name not found'
+    return 0
+  }
+  local 'start' (('[data:find]' ':' data i) + 1)
+  local 'end' (('[data:find]' ',' data i) - 1)
+  return ('[data:convertType]' ('[data:copyFromTo]' data start end) 'number')
+}
+
+to 'set display color' color {
+  callCustomCommand '[display:mbSetColor]' ('[data:makeList]' color)
+}
+
+to displayCharacter s {
+  s = ('[data:join]' '' s)
+  if ((size s) == 0) {
+    '[display:mbDisplayOff]'
+    return 0
+  }
+  '[display:mbDrawShape]' ('[display:mbShapeForLetter]' (at 1 s))
+}
+
+to led_displayImage imageName optionalX optionalY {
+  local 'image' imageName
+  if (isType image 'string') {
+    image = ('_led_namedImage' imageName)
+  }
+  '[display:mbDrawShape]' image (argOrDefault 2 1) (argOrDefault 3 1)
+}
+
+to scroll_text text optionalDelay {
+  text = ('[data:join]' '' text)
+  local 'delay' 100
+  if ((pushArgCount) > 1) {
+    delay = optionalDelay
+  }
+  _stop_scrolling_text = (booleanConstant false)
+  if ('Pico:ed' == (boardType)) {
+    for position (((size text) * 6) + 18) {
+      if _stop_scrolling_text {return 0}
+      '[display:mbDisplayOff]'
+      '[tft:text]' text (17 - position) 0 (colorSwatch 125 125 125 255) 1 true
+      waitMillis (delay / 2)
+    }
+  } else {
+    for position (((size text) * 6) + 6) {
+      if _stop_scrolling_text {return 0}
+      for i (size text) {
+        '[display:mbDrawShape]' ('[display:mbShapeForLetter]' ('[data:unicodeAt]' i text)) (((i * 6) + 2) - position) 1
+      }
+      waitMillis delay
+    }
+  }
+}
+
+to stopScrollingText {
+  _stop_scrolling_text = (booleanConstant true)
+  waitMillis 10
+  '[display:mbDisplayOff]'
+}
+
+
+module WiFi Comm
+author MicroBlocks
+version 1 8 
+tags communication network 
+description 'Connect to a WiFi network. Used in conjunction with other network libraries, such as HTTP client, HTTP server or Web Thing.
+'
+
+  spec ' ' 'wifiConnect' 'wifi connect to _ password _ : IP _ gateway _ subnet _' 'str str auto auto auto' 'Network_Name' '' '192.168.1.42' '192.168.1.1' '255.255.255.0'
+  spec ' ' 'wifiCreateHotspot' 'wifi create hotspot _ password _' 'str str' 'Network_Name' 'Network_Password'
+  space
+  spec 'r' 'getIPAddress' 'IP address'
+  spec 'r' '[net:myMAC]' 'MAC address'
+  space
+  spec ' ' '[net:allowWiFiAndBLE]' 'allow WiFi while using BLE _' 'bool' true
+
+to getIPAddress {
+  return ('[net:myIPAddress]')
+}
+
+to wifiConnect ssid password fixedIP gatewayIP subnetIP {
+  if (not ('[net:hasWiFi]')) {return}
+  '[net:stopWiFi]'
+  if ((pushArgCount) < 5) {
+    '[net:startWiFi]' ssid password
+  } else {
+    '[net:startWiFi]' ssid password false fixedIP gatewayIP subnetIP
+  }
+  local 'startMSecs' (millisOp)
+  repeatUntil (('[net:myIPAddress]') != '0.0.0.0') {
+    comment 'Timeout after N seconds'
+    if (((millisOp) - startMSecs) > 30000) {
+      sayIt 'Could not connect'
+      return 0
+    }
+    comment 'Slow blink while trying to connect'
+    setUserLED true
+    waitMillis 300
+    setUserLED false
+    waitMillis 300
+  }
+  repeat 6 {
+    comment 'Quick blinks when connected'
+    setUserLED true
+    waitMillis 50
+    setUserLED false
+    waitMillis 50
+  }
+  sayIt 'My IP address is:' ('[net:myIPAddress]')
+}
+
+to wifiCreateHotspot ssid password {
+  if (not ('[net:hasWiFi]')) {return}
+  if ((size password) < 8) {
+    sayIt 'Password must be at least 8 characters'
+    return 0
+  }
+  '[net:startWiFi]' ssid password true
+  if ('Connected' != ('[net:wifiStatus]')) {
+    sayIt 'Could not create hotspot'
+    return 0
+  }
+  repeat 6 {
+    comment 'Quick blinks when connected'
+    setUserLED true
+    waitMillis 50
+    setUserLED false
+    waitMillis 50
+  }
+  sayIt 'My IP address is:' ('[net:myIPAddress]')
+}
+
+
+module 'WiFi Radio' Comm
+author MicroBlocks
+version 1 3 
+depends WiFi 
+tags radio communication messaging network 
+description 'This library supports easy message exchange among WiFi-enabled boards on the same network.
+
+A message can contain a string, a number, or both. Messages are received by all boards in the same radio group as the sender.
+
+This library is similar to the Radio library, but messages are sent via UDP over WiFi instead of the Nordic radio system. Since UDP supports larger packets, this library can send longer strings.
+
+This library can only communicate with other boards that support WiFi; it cannot interoperate with Nordic-based boards like the micro:bit.
+'
+variables _wifiRadio_broadcastAddr _wifiRadio_group _wifiRadio_lastNumber _wifiRadio_lastString 
+
+  spec ' ' 'wifiRadio_sendNumber' 'wifi send number _' 'num' 123
+  spec ' ' 'wifiRadio_sendString' 'wifi send string _' 'str' 'Hello!'
+  spec ' ' 'wifiRadio_sendPair' 'wifi send pair _ = _' 'str num' 'light' 10
+  space
+  spec 'r' 'wifiRadio_messageReceived' 'wifi message received?'
+  spec 'r' 'wifiRadio_receivedInteger' 'wifi last number'
+  spec 'r' 'wifiRadio_receivedString' 'wifi last string'
+  space
+  spec ' ' 'wifiRadio_setGroup' 'wifi set group _ (0-255)' 'num' 0
+  space
+  spec ' ' '_wifiRadio_init' '_wifiRadio_init'
+
+to '_wifiRadio_init' {
+  comment 'Open WiFi Radio UDP port if necessary.'
+  if (_wifiRadio_broadcastAddr == 0) {
+    if ((getIPAddress) == '0.0.0.0') {
+      sayIt 'Connect to WiFi to use WiFi Radio.'
+    } else {
+      '[net:udpStart]' 34567
+      _wifiRadio_group = 0
+      local 'myIPAddr' (getIPAddress)
+      for i ('[data:range]' (size myIPAddr) 1) {
+        if ((at i (getIPAddress)) == '.') {
+          _wifiRadio_broadcastAddr = ('[data:join]' ('[data:copyFromTo]' myIPAddr 1 i) '255')
+          return 0
+        }
+      }
+    }
+  }
+}
+
+to wifiRadio_messageReceived {
+  '_wifiRadio_init'
+  local 'msg' ('[net:udpReceivePacket]' true)
+  if ((size msg) < 8) {
+    return (booleanConstant false)
+  }
+  if (not (and ((at 1 msg) == 77) (and ((at 2 msg) == 66) ((at 3 msg) == 82)))) {
+    return (booleanConstant false)
+  }
+  if ((at 4 msg) != _wifiRadio_group) {
+    return (booleanConstant false)
+  }
+  _wifiRadio_lastNumber = ((at 5 msg) | (((at 6 msg) << 8) | (((at 7 msg) << 16) | ((at 8 msg) << 24))))
+  local 'highByte' (at 8 msg)
+  if (and (64 <= highByte) (highByte <= 127)) {
+    _wifiRadio_lastNumber = 'out of range number (positve)'
+  }
+  if (and (128 <= highByte) (highByte <= 191)) {
+    _wifiRadio_lastNumber = 'out of range number (negative)'
+  }
+  _wifiRadio_lastString = ('[data:join]' '' ('[data:copyFromTo]' msg 9))
+  return (booleanConstant true)
+}
+
+to wifiRadio_receivedInteger {
+  return _wifiRadio_lastNumber
+}
+
+to wifiRadio_receivedString {
+  if (_wifiRadio_lastString == 0) {_wifiRadio_lastString = ''}
+  return _wifiRadio_lastString
+}
+
+to wifiRadio_sendNumber n {
+  wifiRadio_sendPair '' n
+}
+
+to wifiRadio_sendPair s n {
+  '_wifiRadio_init'
+  local 'msg' ('[data:newByteArray]' 8)
+  comment 'MicroBlocks WiFi Radio message format:
+  tag: ''MBR'' (3 bytes)
+  group (1 byte)
+  number, LSB (4 bytes)
+  utf8 string datat (variable length)'
+  atPut 1 msg 77
+  atPut 2 msg 66
+  atPut 3 msg 82
+  atPut 4 msg _wifiRadio_group
+  atPut 5 msg (n & 255)
+  atPut 6 msg ((n >> 8) & 255)
+  atPut 7 msg ((n >> 16) & 255)
+  atPut 8 msg ((n >> 24) & 255)
+  msg = ('[data:join]' msg ('[data:asByteArray]' s))
+  comment 'Broadcast msg to the WiFi Radio port number on all boards on the WiFi network.'
+  '[net:udpSendPacket]' msg _wifiRadio_broadcastAddr 34567
+}
+
+to wifiRadio_sendString s {
+  wifiRadio_sendPair s 0
+}
+
+to wifiRadio_setGroup n {
+  '_wifiRadio_init'
+  _wifiRadio_group = n
+}
+

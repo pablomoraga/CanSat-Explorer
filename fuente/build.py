@@ -299,6 +299,8 @@ def main():
             total += 1
     escribir(os.path.join(SALIDA, 'admin', 'index.html'), pagina_admin())
     escribir(os.path.join(SALIDA, '.nojekyll'), '')
+    import mb_panel
+    mb_panel.escribe(SALIDA)
     print(f'OK: {total} páginas + {len(SECCIONES)} índices + portada en {SALIDA}')
 
 

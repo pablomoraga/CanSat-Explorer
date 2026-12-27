@@ -407,3 +407,18 @@ SECCION = {
              '<div class="caja prof"><h3>Ruta recomendada</h3><p>1 a 5: solo con la placa (sin cables). 6 y 7: experimentos con sensores de la placa. 8 y 9: sensores externos. 10 a 12: lo que necesita el CanSat para volar.</p></div>',
     'paginas': P,
 }
+
+
+# Soluciones en texto de MicroBlocks: bloques, imagen arrastrable, .ubp y «Abrir en MicroBlocks» ---------
+def _aplica_soluciones():
+    from mb_retos import SOLUCIONES
+    from mb_panel import panel
+    for p in P:
+        partes = SOLUCIONES.get(p['slug'])
+        if not partes:
+            continue
+        p['solucion'] = ''.join((f'<h3>{sub}</h3>' if sub else '') + panel(nombre, src, desc)
+                                for sub, nombre, src, desc in partes)
+
+
+_aplica_soluciones()
