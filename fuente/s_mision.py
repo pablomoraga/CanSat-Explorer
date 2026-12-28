@@ -1,39 +1,7 @@
+from ilustraciones import fig_corte, fig_paracaidas
 from html import escape  # noqa: E402
 from bloques import chip, programa, guion, hat, cmd, c_blk, rep, bool_, s, n, m, v
 from s_programas import AL_EMPEZAR, espera, por_siempre, T_DHT, H_DHT, ALT
-
-CORTE_SVG = '''<svg viewBox="0 0 520 340" role="img" aria-label="Corte de la lata: arriba la anilla del paracaídas, el DHT22 junto a un agujero, la placa en el centro sujeta con goma EVA, la batería abajo y una esponja en la base">
-<g font-family="system-ui,sans-serif" font-size="13" fill="#141d33">
-<path d="M150 50h140v250a12 12 0 0 1-12 12H162a12 12 0 0 1-12-12z" fill="#f4f6fa" stroke="#141d33" stroke-width="2.5"/>
-<ellipse cx="220" cy="50" rx="70" ry="10" fill="#dfe4ec" stroke="#141d33" stroke-width="2"/>
-<path d="M220 40V14" stroke="#141d33" stroke-width="2"/><circle cx="220" cy="10" r="6" fill="none" stroke="#141d33" stroke-width="2.5"/>
-<rect x="166" y="70" width="34" height="40" rx="3" fill="#fff" stroke="#141d33" stroke-width="2"/>
-<g fill="#141d33"><circle cx="152" cy="80" r="3"/><circle cx="152" cy="92" r="3"/><circle cx="152" cy="104" r="3"/></g>
-<rect x="170" y="125" width="100" height="80" rx="8" fill="#141d33"/>
-<rect x="160" y="120" width="10" height="90" fill="#e0a82e" opacity=".8"/><rect x="270" y="120" width="10" height="90" fill="#e0a82e" opacity=".8"/>
-<rect x="232" y="76" width="40" height="26" rx="3" fill="#7a57b8"/>
-<rect x="172" y="220" width="96" height="50" rx="6" fill="#4e9e3a"/>
-<rect x="156" y="280" width="128" height="22" rx="6" fill="#ffd166" opacity=".9"/>
-<g stroke="#9aa6b8" stroke-width="1.4" stroke-dasharray="4 3" fill="none">
-<path d="M228 12H330"/><path d="M146 92H70"/><path d="M200 90H120"/><path d="M272 90H330"/><path d="M270 165H330"/><path d="M165 165H120"/><path d="M268 245H330"/><path d="M284 291H330"/>
-</g>
-<text x="336" y="16" font-weight="700">Anilla del paracaídas</text><text x="336" y="32" font-size="11" fill="#5a6478">atravesando la tapa, bien sujeta</text>
-<text x="8" y="86" font-weight="700">Agujeros</text><text x="8" y="100" font-size="11" fill="#5a6478">para que entre el aire</text>
-<text x="336" y="94" font-weight="700">BMP280</text>
-<text x="40" y="128" font-weight="700">DHT22</text><text x="40" y="142" font-size="11" fill="#5a6478">junto a los agujeros</text>
-<text x="336" y="160" font-weight="700">Placa</text><text x="336" y="174" font-size="11" fill="#5a6478">sujeta con goma EVA</text>
-<text x="40" y="170" font-weight="700">Goma EVA</text>
-<text x="336" y="242" font-weight="700">Batería</text><text x="336" y="256" font-size="11" fill="#5a6478">abajo: el peso, cuanto más bajo, mejor</text>
-<text x="336" y="296" font-weight="700">Esponja</text><text x="336" y="310" font-size="11" fill="#5a6478">amortigua el aterrizaje</text>
-</g></svg>'''
-
-PARA_SVG = '''<svg viewBox="0 0 560 220" role="img" aria-label="Cómo fabricar un paracaídas: recortar un hexágono, hacer un agujero en el centro, atar seis cuerdas iguales a las puntas y unirlas en un nudo">
-<g font-family="system-ui,sans-serif" font-size="13" fill="#141d33">
-<g transform="translate(20 20)"><polygon points="60,0 112,30 112,90 60,120 8,90 8,30" fill="#ffb199" stroke="#141d33" stroke-width="2"/><text x="60" y="150" text-anchor="middle" font-weight="700">1 · Recorta</text><text x="60" y="166" text-anchor="middle" font-size="11" fill="#5a6478">un hexágono</text></g>
-<g transform="translate(160 20)"><polygon points="60,0 112,30 112,90 60,120 8,90 8,30" fill="#ffb199" stroke="#141d33" stroke-width="2"/><circle cx="60" cy="60" r="7" fill="#fff" stroke="#141d33" stroke-width="2"/><text x="60" y="150" text-anchor="middle" font-weight="700">2 · Agujero</text><text x="60" y="166" text-anchor="middle" font-size="11" fill="#5a6478">pequeño en el centro</text></g>
-<g transform="translate(300 20)"><polygon points="60,0 112,30 112,90 60,120 8,90 8,30" fill="#ffb199" stroke="#141d33" stroke-width="2"/><g fill="#141d33"><circle cx="60" cy="4" r="4"/><circle cx="108" cy="32" r="4"/><circle cx="108" cy="88" r="4"/><circle cx="60" cy="116" r="4"/><circle cx="12" cy="88" r="4"/><circle cx="12" cy="32" r="4"/></g><text x="60" y="150" text-anchor="middle" font-weight="700">3 · Refuerza</text><text x="60" y="166" text-anchor="middle" font-size="11" fill="#5a6478">las puntas con cinta</text></g>
-<g transform="translate(440 10)"><path d="M0 40C0 15 25 2 50 2s50 13 50 38z" fill="#ffb199" stroke="#141d33" stroke-width="2"/><path d="M2 40L50 120M98 40L50 120M30 40L50 120M70 40L50 120" stroke="#141d33" stroke-width="1.5"/><circle cx="50" cy="124" r="5" fill="none" stroke="#141d33" stroke-width="2"/><text x="50" y="160" text-anchor="middle" font-weight="700">4 · Ata</text><text x="50" y="176" text-anchor="middle" font-size="11" fill="#5a6478">cuerdas iguales</text></g>
-</g></svg>'''
 
 from mb_panel import panel as _panel  # noqa: E402
 from mb_retos import FINAL_CANSAT as _FC, FINAL_TIERRA as _FT  # noqa: E402
@@ -60,7 +28,6 @@ Lo que debe mostrar:
 
 Estilo: aspecto de centro de control espacial, fondo azul oscuro, letras claras, números en tipografía monoespaciada, todo en español y que funcione bien en pantallas pequeñas. Comenta el código en español para que el profesorado pueda entenderlo y cambiarlo."""
 
-
 PAGINAS = [
     {
         'slug': 'estructura',
@@ -68,7 +35,7 @@ PAGINAS = [
         'desc': 'Cómo meter todo dentro del bote para que aguante el aterrizaje.',
         'html': f'''
 <p>La estructura protege la electrónica y la mantiene en su sitio. Puede ser una lata limpia, un bote de plástico o un tubo de cartón grueso. Si tenéis impresora 3D, podéis imprimir uno de los modelos de esta página o diseñar vuestra propia lata.</p>
-<figure>{CORTE_SVG}<figcaption>Cómo colocar las piezas dentro del bote.</figcaption></figure>
+<figure>{fig_corte()}<figcaption>Cómo colocar las piezas dentro del bote.</figcaption></figure>
 <h2>Consejos de ingeniería</h2>
 <ul>
 <li><b>Lo pesado, abajo.</b> La batería en el fondo hace que el CanSat baje derecho y no dé vueltas.</li>
@@ -103,7 +70,7 @@ PAGINAS = [
         'desc': 'Fabrica un paracaídas y descubre experimentando qué tamaño necesitas.',
         'html': f'''
 <p>El paracaídas frena la caída porque empuja mucho aire. Cuanto <b>más grande</b>, más aire empuja y <b>más despacio</b> baja. Pero si es enorme, el viento se lo llevará lejos. ¡Hay que encontrar el tamaño justo!</p>
-<figure>{PARA_SVG}</figure>
+<figure>{fig_paracaidas()}</figure>
 <h2>Fabrícalo</h2>
 <ol class="pasos">
 <li>Usa una bolsa de plástico resistente o tela de nailon ligera. Dibuja un hexágono con la ayuda de un círculo y un compás.</li>
@@ -239,7 +206,6 @@ PAGINAS = [
 '''
     },
 ]
-
 
 PAGINAS.append({
     'slug': 'lata-layerling',

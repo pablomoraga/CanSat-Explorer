@@ -1,39 +1,7 @@
+from ilustraciones import fig_corte, fig_paracaidas
 from html import escape  # noqa: E402
 from bloques import chip, programa, guion, hat, cmd, c_blk, rep, bool_, s, n, m, v  # noqa: F401
 from s_programas import AL_EMPEZAR, espera, por_siempre, T_DHT, H_DHT, ALT  # noqa: F401
-
-CORTE_SVG = '''<svg viewBox="0 0 520 340" role="img" aria-label="Cross-section of the can: the parachute ring on top, the DHT22 next to a hole, the board in the middle held with EVA foam, the battery at the bottom and a sponge at the base">
-<g font-family="system-ui,sans-serif" font-size="13" fill="#141d33">
-<path d="M150 50h140v250a12 12 0 0 1-12 12H162a12 12 0 0 1-12-12z" fill="#f4f6fa" stroke="#141d33" stroke-width="2.5"/>
-<ellipse cx="220" cy="50" rx="70" ry="10" fill="#dfe4ec" stroke="#141d33" stroke-width="2"/>
-<path d="M220 40V14" stroke="#141d33" stroke-width="2"/><circle cx="220" cy="10" r="6" fill="none" stroke="#141d33" stroke-width="2.5"/>
-<rect x="166" y="70" width="34" height="40" rx="3" fill="#fff" stroke="#141d33" stroke-width="2"/>
-<g fill="#141d33"><circle cx="152" cy="80" r="3"/><circle cx="152" cy="92" r="3"/><circle cx="152" cy="104" r="3"/></g>
-<rect x="170" y="125" width="100" height="80" rx="8" fill="#141d33"/>
-<rect x="160" y="120" width="10" height="90" fill="#e0a82e" opacity=".8"/><rect x="270" y="120" width="10" height="90" fill="#e0a82e" opacity=".8"/>
-<rect x="232" y="76" width="40" height="26" rx="3" fill="#7a57b8"/>
-<rect x="172" y="220" width="96" height="50" rx="6" fill="#4e9e3a"/>
-<rect x="156" y="280" width="128" height="22" rx="6" fill="#ffd166" opacity=".9"/>
-<g stroke="#9aa6b8" stroke-width="1.4" stroke-dasharray="4 3" fill="none">
-<path d="M228 12H330"/><path d="M146 92H70"/><path d="M200 90H120"/><path d="M272 90H330"/><path d="M270 165H330"/><path d="M165 165H120"/><path d="M268 245H330"/><path d="M284 291H330"/>
-</g>
-<text x="336" y="16" font-weight="700">Parachute ring</text><text x="336" y="32" font-size="11" fill="#5a6478">through the lid, firmly fixed</text>
-<text x="8" y="86" font-weight="700">Holes</text><text x="8" y="100" font-size="11" fill="#5a6478">to let the air in</text>
-<text x="336" y="94" font-weight="700">BMP280</text>
-<text x="40" y="128" font-weight="700">DHT22</text><text x="40" y="142" font-size="11" fill="#5a6478">next to the holes</text>
-<text x="336" y="160" font-weight="700">Board</text><text x="336" y="174" font-size="11" fill="#5a6478">held with EVA foam</text>
-<text x="40" y="170" font-weight="700">EVA foam</text>
-<text x="336" y="242" font-weight="700">Battery</text><text x="336" y="256" font-size="11" fill="#5a6478">at the bottom: weight as low as possible</text>
-<text x="336" y="296" font-weight="700">Sponge</text><text x="336" y="310" font-size="11" fill="#5a6478">cushions the landing</text>
-</g></svg>'''
-
-PARA_SVG = '''<svg viewBox="0 0 560 220" role="img" aria-label="How to make a parachute: cut out a hexagon, make a hole in the centre, tie six equal lines to the corners and join them in a knot">
-<g font-family="system-ui,sans-serif" font-size="13" fill="#141d33">
-<g transform="translate(20 20)"><polygon points="60,0 112,30 112,90 60,120 8,90 8,30" fill="#ffb199" stroke="#141d33" stroke-width="2"/><text x="60" y="150" text-anchor="middle" font-weight="700">1 · Cut out</text><text x="60" y="166" text-anchor="middle" font-size="11" fill="#5a6478">a hexagon</text></g>
-<g transform="translate(160 20)"><polygon points="60,0 112,30 112,90 60,120 8,90 8,30" fill="#ffb199" stroke="#141d33" stroke-width="2"/><circle cx="60" cy="60" r="7" fill="#fff" stroke="#141d33" stroke-width="2"/><text x="60" y="150" text-anchor="middle" font-weight="700">2 · Hole</text><text x="60" y="166" text-anchor="middle" font-size="11" fill="#5a6478">small, in the centre</text></g>
-<g transform="translate(300 20)"><polygon points="60,0 112,30 112,90 60,120 8,90 8,30" fill="#ffb199" stroke="#141d33" stroke-width="2"/><g fill="#141d33"><circle cx="60" cy="4" r="4"/><circle cx="108" cy="32" r="4"/><circle cx="108" cy="88" r="4"/><circle cx="60" cy="116" r="4"/><circle cx="12" cy="88" r="4"/><circle cx="12" cy="32" r="4"/></g><text x="60" y="150" text-anchor="middle" font-weight="700">3 · Reinforce</text><text x="60" y="166" text-anchor="middle" font-size="11" fill="#5a6478">the corners with tape</text></g>
-<g transform="translate(440 10)"><path d="M0 40C0 15 25 2 50 2s50 13 50 38z" fill="#ffb199" stroke="#141d33" stroke-width="2"/><path d="M2 40L50 120M98 40L50 120M30 40L50 120M70 40L50 120" stroke="#141d33" stroke-width="1.5"/><circle cx="50" cy="124" r="5" fill="none" stroke="#141d33" stroke-width="2"/><text x="50" y="160" text-anchor="middle" font-weight="700">4 · Tie</text><text x="50" y="176" text-anchor="middle" font-size="11" fill="#5a6478">equal lines</text></g>
-</g></svg>'''
 
 from mb_panel import panel as _panel  # noqa: E402
 from mb_retos import FINAL_CANSAT as _FC, FINAL_TIERRA as _FT  # noqa: E402
@@ -60,7 +28,6 @@ What it must show:
 
 Style: the look of a space mission control centre, dark blue background, light text, numbers in a monospaced font, everything in English and working well on small screens. Comment the code in English so teachers can understand and change it."""
 
-
 PAGINAS = [
     {
         'slug': 'estructura',
@@ -68,7 +35,7 @@ PAGINAS = [
         'desc': 'How to fit everything inside the container so it survives the landing.',
         'html': f'''
 <p>The structure protects the electronics and keeps it in place. It can be a clean can, a plastic tub or a thick cardboard tube. If you have a 3D printer, you can print one of the models on this page or design your own can.</p>
-<figure>{CORTE_SVG}<figcaption>How to place the parts inside the container.</figcaption></figure>
+<figure>{fig_corte()}<figcaption>How to place the parts inside the container.</figcaption></figure>
 <h2>Engineering tips</h2>
 <ul>
 <li><b>Heavy things at the bottom.</b> The battery at the bottom makes the CanSat fall straight without spinning.</li>
@@ -103,7 +70,7 @@ PAGINAS = [
         'desc': 'Make a parachute and find out by experimenting what size you need.',
         'html': f'''
 <p>The parachute slows the fall because it pushes against a lot of air. The <b>bigger</b> it is, the more air it pushes and the <b>slower</b> it falls. But if it is huge, the wind will carry it far away. You have to find just the right size!</p>
-<figure>{PARA_SVG}</figure>
+<figure>{fig_paracaidas()}</figure>
 <h2>Make it</h2>
 <ol class="pasos">
 <li>Use a strong plastic bag or light nylon fabric. Draw a hexagon with the help of a circle and a compass.</li>
@@ -239,7 +206,6 @@ PAGINAS = [
 '''
     },
 ]
-
 
 PAGINAS.append({
     'slug': 'lata-layerling',

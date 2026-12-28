@@ -555,3 +555,243 @@ def placa_sim(p='sim-'):
              '<path d="M10-8q6 8 0 16M14-12q10 12 0 24" stroke="#ffd54a" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>')
     s.append('</svg>')
     return ''.join(s)
+
+
+# ---------------------------------------------------------------- corte de la lata (página «La estructura»)
+def _perfs(cx, r, ry, y0, y1, ventana, color='#0b2350'):
+    """Agujeros del cuerpo impreso, escorzados según el ángulo del cilindro."""
+    import math
+    s = []
+    fila = 0
+    y = y0
+    while y < y1:
+        for k in range(-6, 7):
+            phi = math.radians(k * 13 + (6.5 if fila % 2 else 0))
+            if abs(phi) > math.radians(80):
+                continue
+            x = cx + r * math.sin(phi)
+            yy = y + ry * math.cos(phi)
+            x0, x1, v0, v1 = ventana
+            if x0 - 6 < x < x1 + 6 and v0 - 6 < yy < v1 + 6:
+                continue
+            c = math.cos(phi)
+            s.append(f'<ellipse cx="{x:.1f}" cy="{yy:.1f}" rx="{5.5 * c:.2f}" ry="5.5" fill="{color}"/>'
+                     f'<ellipse cx="{x + .8 * c:.1f}" cy="{yy + 1.2:.1f}" rx="{4 * c:.2f}" ry="3.6" fill="#000" opacity=".35"/>')
+        fila += 1
+        y += 21
+    return ''.join(s)
+
+
+def fig_corte(p='cz'):
+    """La lata cortada por delante: todo lo que va dentro y dónde."""
+    import math
+    CX, R, RY = 410, 150, 26
+    TOP, BOT = 112, 600
+    VX0, VX1, VY0, VY1 = 292, 528, 150, 580
+    k = math.sqrt(1 - ((VX1 - CX) / R) ** 2) * RY
+    s = [f'<svg viewBox="0 0 820 660" role="img" aria-label="{tt("Corte de la lata: arriba la tapa de rosca con la argolla del paracaídas; dentro, el DHT22 y el BMP280 junto a los agujeros, la placa metida en la shield sujeta con goma EVA, la batería abajo y una esponja en la base", "Cutaway of the can: on top the screw lid with the parachute eyebolt; inside, the DHT22 and the BMP280 next to the holes, the board plugged into the shield held with EVA foam, the battery at the bottom and a sponge at the base")}">',
+         defs(p),
+         f'''<defs>
+<linearGradient id="{p}pla" x1="0" x2="1"><stop offset="0" stop-color="#0f3c86"/><stop offset=".22" stop-color="#3f86e6"/><stop offset=".32" stop-color="#8cc0ff"/><stop offset=".42" stop-color="#3a80df"/><stop offset=".85" stop-color="#1b56b3"/><stop offset="1" stop-color="#0d3274"/></linearGradient>
+<linearGradient id="{p}fondo" x1="0" x2="1"><stop offset="0" stop-color="#0f2f66"/><stop offset=".5" stop-color="#1d4e9c"/><stop offset="1" stop-color="#0c2858"/></linearGradient>
+<linearGradient id="{p}tapa" x1="0" x2="1"><stop offset="0" stop-color="#1c1f24"/><stop offset=".3" stop-color="#5b626d"/><stop offset=".4" stop-color="#3b4049"/><stop offset="1" stop-color="#15171b"/></linearGradient>
+<pattern id="{p}capas" width="8" height="3" patternUnits="userSpaceOnUse"><rect width="8" height="1.2" fill="#fff" opacity=".10"/></pattern>
+<pattern id="{p}esponja" width="14" height="12" patternUnits="userSpaceOnUse"><rect width="14" height="12" fill="#f6c94a"/><circle cx="3" cy="3" r="1.8" fill="#d79f1d"/><circle cx="10" cy="8" r="2.3" fill="#d79f1d"/><circle cx="9" cy="2" r="1" fill="#c48a12"/><circle cx="4" cy="9.5" r="1.2" fill="#c48a12"/></pattern>
+<pattern id="{p}eva" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#ffd34d"/><circle cx="3" cy="4" r=".9" fill="#e0ac22"/><circle cx="8" cy="8" r=".8" fill="#e0ac22"/></pattern>
+<clipPath id="{p}cil"><path d="M{CX - R} {TOP}V{BOT}A{R} {RY} 0 0 0 {CX + R} {BOT}V{TOP}z"/></clipPath>
+</defs>''']
+    # sombra en el suelo
+    s.append(f'<ellipse cx="{CX}" cy="{BOT + 30}" rx="{R + 40}" ry="20" fill="#0b1a3a" opacity=".18"/>')
+    # cordones hacia el paracaídas
+    for x in (300, 370, 450, 520):
+        s.append(f'<path d="M{CX} 54L{x} -2" stroke="#2b2f36" stroke-width="1.6" opacity=".85"/>')
+    # cuerpo impreso: superficie exterior
+    s.append(f'<g clip-path="url(#{p}cil)"><rect x="{CX - R}" y="{TOP - 30}" width="{2 * R}" height="{BOT - TOP + 60}" fill="url(#{p}pla)"/>'
+             f'<rect x="{CX - R}" y="{TOP - 30}" width="{2 * R}" height="{BOT - TOP + 60}" fill="url(#{p}capas)"/>'
+             + _perfs(CX, R, RY, TOP + 12, BOT - 6, (VX0, VX1, VY0, VY1 + k)) + '</g>')
+    # ventana del corte: pared del fondo por dentro
+    ventana = f'M{VX0} {VY0 + k:.1f}A{R} {RY} 0 0 0 {VX1} {VY0 + k:.1f}V{VY1 + k:.1f}A{R} {RY} 0 0 1 {VX0} {VY1 + k:.1f}z'
+    s.append(f'<path d="{ventana}" fill="url(#{p}fondo)"/>')
+    s.append(f'<clipPath id="{p}ven"><path d="{ventana}"/></clipPath><g clip-path="url(#{p}ven)">')
+    # agujeros vistos por dentro (entra luz)
+    for fila in range(int((VY1 - VY0) / 21) + 1):
+        for c in range(-3, 4):
+            x = CX + c * 34 + (17 if fila % 2 else 0)
+            y = VY0 + 20 + fila * 21
+            if VX0 + 6 < x < VX1 - 6:
+                s.append(f'<ellipse cx="{x}" cy="{y}" rx="4.5" ry="4.2" fill="#bfe0ff" opacity=".55"/>')
+    s.append('<rect x="0" y="0" width="820" height="660" fill="url(#' + p + 'capas)" opacity=".6"/>')
+    # sensores junto a los agujeros
+    dx, dy, kd = 302, 160, .45
+    bx, by, kb = 452, 172, .45
+    s.append(f'<g transform="translate({dx} {dy}) scale({kd})">{dht22(p)}</g>')
+    s.append(f'<g transform="translate({bx} {by}) scale({kb})">{bmp280(p)}</g>')
+    # placa metida en la shield, con goma EVA a los lados
+    km, ox, oy = .5, CX - 353 * .25, 300
+    s.append(f'<rect x="{VX0}" y="{oy + 10}" width="{ox - VX0 + 4}" height="190" rx="4" fill="url(#{p}eva)" stroke="#c9901a"/>'
+             f'<rect x="{ox + 353 * km - 4}" y="{oy + 10}" width="{VX1 - (ox + 353 * km) + 4}" height="190" rx="4" fill="url(#{p}eva)" stroke="#c9901a"/>')
+    s.append(f'<g transform="translate({ox} {oy}) scale({km})">{montaje(p)}</g>')
+
+    def sh(xy):
+        return ox + km * .36 * (xy[0] - 260), oy + km * .36 * (xy[1] - 150)
+    # cables del DHT22 a la fila 1 y del BMP280 al conector IIC
+    for col, xp, color in (('V', 36, '#e0342b'), ('S', 60, '#f6b93c'), ('G', 84, '#2b2d33')):
+        x0, y0 = dx + xp * kd, dy + 205 * kd
+        x1, y1 = sh(pos_izq(1, col))
+        s.append(cable(f'M{x0:.1f} {y0:.1f}C{x0:.1f} {y0 + 40:.1f} {x1 - 30:.1f} {y1 - 10:.1f} {x1:.1f} {y1:.1f}', color, 2.4))
+    for j, (t, color) in enumerate((('V2', '#e0342b'), ('G', '#2b2d33'), ('19', '#2f7be0'), ('20', '#2f9e55'))):
+        x0, y0 = bx + (20 + 20 * j) * kb, by + 145 * kb
+        x1, y1 = sh(pos_iic(t))
+        s.append(cable(f'M{x0:.1f} {y0:.1f}C{x0:.1f} {y0 + 40:.1f} {x1 + 25:.1f} {y1 - 20:.1f} {x1:.1f} {y1:.1f}', color, 2.4))
+    # batería tumbada con su cinta de velcro, y cable corto al USB de la shield
+    s.append(f'<g transform="translate({CX + 50} 508) rotate(90) scale(.5)">{bateria(p)}</g>'
+             + ''.join(f'<rect x="{x}" y="503" width="12" height="62" rx="2" fill="#2b2f36" opacity=".9"/><path d="M{x + 2} 506v56M{x + 6} 506v56M{x + 10} 506v56" stroke="#4a505a" stroke-width="1"/>'
+                       for x in (CX - 36, CX + 22)))
+    ux, uy = sh((570, 1335))
+    s.append(cable(f'M{CX - 50} 536C{CX - 70} 540 {ux - 30} {uy + 20} {ux:.1f} {uy:.1f}', '#3a3f47', 3))
+    # esponja en la base
+    s.append(f'<rect x="{VX0}" y="562" width="{VX1 - VX0}" height="60" fill="url(#{p}esponja)"/></g>')
+    # canto del corte (grosor de la pared) y esponja del borde
+    s.append(f'<path d="{ventana}" fill="none" stroke="#7fb4ff" stroke-width="5"/><path d="{ventana}" fill="none" stroke="#0b2350" stroke-width="1"/>')
+    # tapa de rosca y argolla
+    s.append(f'<path d="M{CX - R - 4} {TOP - 26}V{TOP + 2}A{R + 4} {RY + 1} 0 0 0 {CX + R + 4} {TOP + 2}V{TOP - 26}z" fill="url(#{p}tapa)"/>'
+             + ''.join(f'<path d="M{CX + (R + 4) * math.sin(math.radians(a)):.1f} {TOP - 24 + RY * math.cos(math.radians(a)):.1f}v24" stroke="#000" stroke-width="2" opacity=".35"/>'
+                       for a in range(-80, 81, 8))
+             + f'<ellipse cx="{CX}" cy="{TOP - 26}" rx="{R + 4}" ry="{RY + 1}" fill="#3d434c" stroke="#15171b" stroke-width="2"/>'
+             f'<ellipse cx="{CX - 20}" cy="{TOP - 30}" rx="{R - 40}" ry="{RY - 10}" fill="#4d545e"/>'
+             f'<ellipse cx="{CX}" cy="{TOP - 30}" rx="22" ry="7" fill="#9aa3ad" stroke="#3a414b" stroke-width="1.5"/>'
+             f'<path d="M{CX - 4} {TOP - 32}V64h8V{TOP - 32}z" fill="url(#{p}plata)" stroke="#3a414b"/>'
+             f'<ellipse cx="{CX}" cy="54" rx="13" ry="11" fill="none" stroke="#3a414b" stroke-width="7"/><ellipse cx="{CX}" cy="54" rx="13" ry="11" fill="none" stroke="#c4ccd6" stroke-width="4"/>')
+    # contorno exterior
+    s.append(f'<path d="M{CX - R} {TOP}V{BOT}A{R} {RY} 0 0 0 {CX + R} {BOT}V{TOP}" fill="none" stroke="#0b1a3a" stroke-width="2.5"/>')
+    # rótulos
+    s.append(rotulo(240, 40, tt('Argolla del paracaídas', 'Parachute eyebolt'), CX - 12, 54, 200))
+    s.append(rotulo(240, 100, tt('Tapa de rosca', 'Screw lid'), CX - R - 2, 96, 140))
+    s.append(rotulo(240, 182, tt('Agujeros: entra el aire', 'Holes: air gets in'), CX - R + 8, 230, 200))
+    s.append(rotulo(240, 250, tt('DHT22 junto a los agujeros', 'DHT22 next to the holes'), dx + 20, dy + 40, 220))
+    s.append(rotulo(240, 330, tt('Goma EVA', 'EVA foam'), VX0 + 10, 360, 120))
+    s.append(rotulo(240, 540, tt('Batería abajo', 'Battery at the bottom'), CX - 30, 538, 180))
+    s.append(rotulo(590, 150, 'BMP280', bx + 50, by + 20, 110, lado='der'))
+    s.append(rotulo(590, 300, tt('Placa metida en la shield', 'Board in the shield'), ox + 150, oy + 40, 215, lado='der'))
+    s.append(rotulo(590, 420, tt('Cables dupont', 'Dupont wires'), bx + 22, by + 105, 140, lado='der'))
+    s.append(rotulo(590, 600, tt('Esponja: amortigua', 'Sponge: cushions'), CX + 60, 590, 175, lado='der'))
+    s.append('</svg>')
+    return ''.join(s)
+
+
+# ---------------------------------------------------------------- pasos del paracaídas (página «El paracaídas»)
+def _hexagono(cx, cy, r, rot=0):
+    import math
+    return [(cx + r * math.cos(math.radians(60 * k + rot)), cy + r * math.sin(math.radians(60 * k + rot))) for k in range(6)]
+
+
+def _tijeras(p):
+    """Tijeras abiertas; la punta en (0, 0) y los mangos hacia +x."""
+    return (f'<g filter="url(#{p}sombra)">'
+            f'<path d="M0 0L52 -7L56 -1L4 2z" fill="url(#{p}plata)" stroke="#5f6874" stroke-width="1"/>'
+            f'<path d="M0 0L52 9L55 3L3 -1z" fill="url(#{p}plata)" stroke="#5f6874" stroke-width="1"/>'
+            '<circle cx="53" cy="1" r="3.2" fill="#8f9aa8" stroke="#3a414b"/>'
+            '<path d="M56 -3C66 -10 72 -20 84 -20c10 0 14 10 6 16-6 5-18 3-34 4z" fill="#e0342b" stroke="#8a1a14" stroke-width="1.5"/>'
+            '<ellipse cx="80" cy="-11" rx="7" ry="4.5" fill="#2f6b4f"/>'
+            '<path d="M56 5C66 12 72 24 84 24c10 0 14-10 6-16-6-5-18-3-34-4z" fill="#e0342b" stroke="#8a1a14" stroke-width="1.5"/>'
+            '<ellipse cx="80" cy="15" rx="7" ry="4.5" fill="#2f6b4f"/></g>')
+
+
+def fig_paracaidas(p='pz'):
+    import math
+    import os
+    import sys
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'arte'))
+    import cansat_vuelo as CV
+    W = 225
+    s = [f'<svg viewBox="0 0 900 330" role="img" aria-label="{tt("Cómo fabricar el paracaídas: recortar un hexágono de tela, hacer un agujero pequeño en el centro, reforzar las seis puntas con cinta y atar seis cordones iguales que se unen en una argolla", "How to make the parachute: cut a fabric hexagon, make a small hole in the centre, reinforce the six corners with tape and tie six equal lines that meet at a ring")}">',
+         defs(p),
+         f'''<defs>{CV.defs(p)}
+<pattern id="{p}rip" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#ff6a1f"/><path d="M0 .5H8M.5 0V8" stroke="#d94f0c" stroke-width=".9" opacity=".7"/></pattern>
+<pattern id="{p}mat" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#2f6b4f"/><path d="M0 .5H20M.5 0V20" stroke="#8fc4a6" stroke-width=".7" opacity=".55"/></pattern>
+<radialGradient id="{p}arruga" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></radialGradient>
+<linearGradient id="{p}cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5aa0ea"/><stop offset="1" stop-color="#cfe6fb"/></linearGradient>
+</defs>''']
+
+    def tarjeta(i, cielo=False):
+        x = i * W + 10
+        return f'<rect x="{x}" y="8" width="{W - 20}" height="226" rx="16" fill="url(#{p}{"cielo" if cielo else "mat"})" stroke="#0b1a3a" stroke-opacity=".25" stroke-width="2"/>'
+
+    def pie(i, t1, t2):
+        cx = i * W + W / 2
+        return (f'<text x="{cx}" y="266" text-anchor="middle" {FONT} font-size="17" font-weight="800" fill="#0b1a3a">{t1}</text>'
+                f'<text x="{cx}" y="290" text-anchor="middle" {FONT} font-size="13.5" fill="#4a5a75">{t2}</text>')
+
+    def tela(pts, extra=''):
+        d = 'M' + 'L'.join(f'{x:.1f} {y:.1f}' for x, y in pts) + 'z'
+        return (f'<g filter="url(#{p}sombra)"><path d="{d}" fill="url(#{p}rip)" stroke="#b8440c" stroke-width="1.2"/>'
+                f'<path d="{d}" fill="url(#{p}arruga)"/>{extra}</g>')
+
+    # 1 · Recorta: tela cuadrada con el hexágono marcado y las tijeras
+    cx, cy = 112, 120
+    cuad = [(cx - 78, cy - 74), (cx + 76, cy - 80), (cx + 80, cy + 76), (cx - 74, cy + 80)]
+    hx = _hexagono(cx, cy, 64, 0)
+    marca = 'M' + 'L'.join(f'{x:.1f} {y:.1f}' for x, y in hx) + 'z'
+    s.append(tarjeta(0) + tela(cuad, f'<path d="{marca}" fill="none" stroke="#14161a" stroke-width="2" stroke-dasharray="7 5"/>'
+                               f'<circle cx="{cx}" cy="{cy}" r="2.5" fill="#14161a"/>')
+             + f'<g transform="translate({hx[0][0] - 4:.1f} {hx[0][1] + 6:.1f}) rotate(28) scale(.48)">{_tijeras(p)}</g>')
+    s.append(pie(0, tt('1 · Recorta', '1 · Cut out'), tt('un hexágono de tela', 'a fabric hexagon')))
+    # 2 · Agujero en el centro, del tamaño de una moneda
+    cx = W + 112
+    hx = _hexagono(cx, cy, 78, 0)
+    def pliegues(cx, hx):
+        return ''.join(f'<path d="M{cx} {cy}L{x:.1f} {y:.1f}" stroke="#fff" stroke-width="3" opacity=".18"/>' for x, y in hx)
+    s.append(tarjeta(1) + tela(hx, pliegues(cx, hx) + f'<circle cx="{cx}" cy="{cy}" r="9" fill="url(#{p}mat)" stroke="#8f3a0a" stroke-width="2"/>')
+             + f'<g transform="translate({cx + 62} {cy + 82})"><circle r="13" fill="url(#{p}oro)" stroke="#8a6416" stroke-width="2"/><circle r="9" fill="none" stroke="#8a6416" stroke-width="1"/></g>')
+    s.append(pie(1, tt('2 · Agujero', '2 · Hole'), tt('pequeño, en el centro', 'small, in the centre')))
+    # 3 · Refuerza las puntas con cinta y hazles un agujerito
+    cx = 2 * W + 112
+    hx = _hexagono(cx, cy, 78, 0)
+    cintas = ''.join(f'<g transform="translate({x:.1f} {y:.1f}) rotate({60 * k + 45})"><rect x="-13" y="-13" width="26" height="26" rx="2" fill="#f3ead0" opacity=".88" stroke="#c9b98a"/>'
+                     f'<circle cx="0" cy="0" r="4" fill="url(#{p}mat)" stroke="#5a4a20" stroke-width="1.5"/></g>'
+                     for k, (x, y) in enumerate(_hexagono(cx, cy, 66, 0)))
+    s.append(tarjeta(2) + tela(hx, pliegues(cx, hx) + f'<circle cx="{cx}" cy="{cy}" r="9" fill="url(#{p}mat)" stroke="#8f3a0a" stroke-width="2"/>' + cintas)
+             + f'<g transform="translate({cx + 70} {cy + 88})" filter="url(#{p}sombra)"><circle r="18" fill="#efe3bf" stroke="#b9a670" stroke-width="2"/><circle r="10" fill="url(#{p}mat)" stroke="#b9a670" stroke-width="2"/></g>')
+    s.append(pie(2, tt('3 · Refuerza', '3 · Reinforce'), tt('las puntas con cinta', 'the corners with tape')))
+    # 4 · Ata seis cordones iguales: el paracaídas hinchado con la lata
+    cx, yc, R, HD, E = 3 * W + 112, 68, 74, 34, .2
+
+    def q(t, phi):
+        t, phi = math.radians(t), math.radians(phi)
+        return cx + R * math.sin(t) * math.sin(phi), yc - HD * math.cos(t) - E * R * math.sin(t) * math.cos(phi)
+    nudo = (cx, 160)
+    s.append(tarjeta(3, cielo=True))
+    gajos = []
+    for k in range(6):
+        f0, f1 = k * 60 - 30, k * 60 + 30
+        fm = math.radians(k * 60)
+        frente = math.cos(fm) > -0.01
+        sem0 = [q(t, f0) for t in range(0, 91, 10)]
+        sem1 = [q(t, f1) for t in range(90, -1, -10)]
+        a, b = sem0[-1], sem1[0]
+        ctrl = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 9)
+        d = ('M' + 'L'.join(f'{x:.1f} {y:.1f}' for x, y in sem0) + f'Q{ctrl[0]:.1f} {ctrl[1]:.1f} {b[0]:.1f} {b[1]:.1f}'
+             + 'L' + 'L'.join(f'{x:.1f} {y:.1f}' for x, y in sem1[1:]) + 'z')
+        luz = .55 + .45 * max(0, math.cos(fm - math.radians(-40)))
+        gajos.append((math.cos(fm), d, luz, frente))
+    for c, d, luz, frente in sorted(gajos):
+        if not frente:
+            s.append(f'<path d="{d}" fill="#7a2c0a"/>')
+    for f in (150, 210):
+        x, y = q(90, f)
+        s.append(f'<path d="M{x:.1f} {y:.1f}L{nudo[0]} {nudo[1]}" stroke="#2b2f36" stroke-width="1.1" opacity=".55"/>')
+    for c, d, luz, frente in sorted(gajos):
+        if frente:
+            s.append(f'<path d="{d}" fill="url(#{p}rip)" stroke="#a63c08" stroke-width="1.2"/>'
+                     f'<path d="{d}" fill="#000" opacity="{(1 - luz) * .55:.2f}"/><path d="{d}" fill="#fff" opacity="{max(0, luz - .8) * .9:.2f}"/>')
+    s.append(f'<ellipse cx="{cx}" cy="{yc - HD - 1}" rx="5" ry="1.6" fill="#5a2a10"/>')
+    for f in (-30, 30, 90, 270):
+        x, y = q(90, f)
+        s.append(f'<path d="M{x:.1f} {y:.1f}L{nudo[0]} {nudo[1]}" stroke="#2b2f36" stroke-width="1.2" opacity=".9"/>'
+                 f'<rect x="{x - 4:.1f}" y="{y - 4:.1f}" width="8" height="8" rx="1" fill="#f3ead0" opacity=".9" transform="rotate(45 {x:.1f} {y:.1f})"/>')
+    s.append(f'<circle cx="{nudo[0]}" cy="{nudo[1]}" r="4" fill="none" stroke="#8f9aa8" stroke-width="2.5"/>'
+             f'<path d="M{nudo[0]} {nudo[1] + 4}V174" stroke="#1d2b4f" stroke-width="2"/>'
+             f'<g transform="translate({nudo[0]} 176) scale(.62)">{CV._lata(p)}</g>')
+    s.append(pie(3, tt('4 · Ata', '4 · Tie'), tt('seis cordones iguales', 'six equal lines')))
+    s.append('</svg>')
+    return ''.join(s)
