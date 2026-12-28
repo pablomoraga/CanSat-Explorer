@@ -164,3 +164,18 @@
   try { guardada = sessionStorage.getItem(SK); } catch (e) { /* nada */ }
   if (guardada) abre(guardada).catch(function () { /* nada */ });
 })();
+
+// Móvil: los dibujos anchos mantienen un tamaño legible y se desplazan de lado
+(function () {
+  var en = document.documentElement.lang === 'en';
+  document.querySelectorAll('main figure').forEach(function (f) {
+    var s = f.querySelector(':scope > svg[viewBox]');
+    if (!s || !s.viewBox || s.viewBox.baseVal.width < 560) return;
+    if (s.closest('.an, .anim') || f.querySelector('.mb-png')) return;
+    var w = document.createElement('div');
+    w.className = 'fig-desliza';
+    w.setAttribute('data-aviso', en ? '↔ Swipe to see the whole drawing' : '↔ Desliza para ver el dibujo entero');
+    s.parentNode.insertBefore(w, s);
+    w.appendChild(s);
+  });
+})();
