@@ -237,7 +237,7 @@ PAGINAS.append({
 <li>Arrastra un <b>cilindro</b> al plano de trabajo y escribe sus medidas: 66 mm de diámetro y 115 mm de alto.</li>
 <li>Arrastra otro cilindro de 62 mm de diámetro, conviértelo en <b>orificio</b>, súbelo 2 mm y agrúpalo con el primero: ya tienes un vaso con paredes de 2 mm.</li>
 <li>Añade agujeros pequeños en la pared, junto a donde irán el DHT22 y el BMP280, para que les llegue el aire.</li>
-<li>Haz un hueco frente al botón A y al USB de la placa, para poder pulsarlo y cargar sin abrir la lata.</li>
+<li>Haz un hueco frente al botón A y al micro USB de la shield, para poder pulsar el botón y enchufar la batería sin abrir la lata.</li>
 <li>Diseña una <b>tapa</b> que encaje (layerling tiene tapas de rosca y de clic) con una anilla o un agujero para atar el paracaídas.</li>
 <li>Usa la <b>comprobación de impresión</b> para encontrar paredes demasiado finas y exporta el archivo <b>STL</b> o <b>3MF</b> para tu impresora.</li>
 </ol>

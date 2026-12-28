@@ -13,7 +13,7 @@ _CATS = [
         ('dht22', 'Sensor DHT22 (AM2302) en módulo de 3 patas', '1', 'Temperatura y humedad del aire exterior, lejos del calor del chip. Va al pin 1.'),
         ('bmp280', 'Módulo BMP280 (o BME280) de 3,3 V', '1', 'Presión y, a partir de ella, la altura. Va al conector IIC.'),
         ('cables', 'Cables dupont hembra-hembra de 10-20 cm', '8', '3 para el DHT22 y 4 para el BMP280, más uno de repuesto.'),
-        ('bateria', 'Batería USB pequeña con pulsador + cable corto', '1', '2000-2600 mAh. Mejor si no se apaga sola con poco consumo.'),
+        ('bateria', 'Batería USB pequeña con pulsador + cable corto USB a micro USB', '1', '2000-2600 mAh. Va al micro USB de la shield. Mejor si no se apaga sola con poco consumo.'),
         ('gps', 'Opcional: módulo GPS Keyestudio KS0319 (NEO-7M)', '1', 'Latitud y longitud. Va a la fila del pin 9 con 3 cables más. Solo funciona al aire libre.'),
         ('microsd', 'Opcional: tarjeta microSD de 32 GB o menos (FAT32)', '1', 'Segunda caja negra en la ranura de la placa. Solo con MicroPython.'),
         ('lora', 'Ampliación: módulo LoRa SX1276 / RFM95 de 868 MHz con antena', '1 + 1', 'Para enviar a kilómetros. Uno en el CanSat y otro en tierra. 6 cables más.'),
@@ -172,7 +172,7 @@ PAGINAS = [
 <p>Mientras programas, la placa recibe energía por el cable USB del ordenador. Pero el CanSat vuela solo: necesita su propia <b>batería</b>.</p>
 <h2>La opción más sencilla: una batería USB pequeña</h2>
 <figure>{fig_bateria()}</figure>
-<p>Una batería externa (power bank) de las de cargar el móvil, pequeña y ligera, se conecta al USB de la placa con un cable corto. Es segura, se recarga y no necesita cables especiales.</p>
+<p>Una batería externa (power bank) de las de cargar el móvil, pequeña y ligera, se conecta al <b>micro USB de la shield</b> con un cable corto (USB a micro USB). La shield reparte la energía a la placa y a los sensores; el USB-C de la placa queda libre para programar. Es segura, se recarga y no necesita cables especiales.</p>
 <ul>
 <li>Busca una de <b>2000 a 2600 mAh</b>: suelen pesar entre 50 y 70 g.</li>
 <li>Algunas se apagan solas si el aparato gasta poco. Pruébala 20 minutos antes del lanzamiento.</li>

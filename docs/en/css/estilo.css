@@ -118,6 +118,7 @@ th{background:#eef1f6;font:700 13px var(--mono)}
 .tabla{overflow:auto}
 kbd,code{font:13.5px var(--mono);background:#eef1f6;border:1px solid var(--line);border-radius:5px;padding:1px 5px}
 pre.code{font:13px/1.5 var(--mono);background:#0f172a;color:#e2e8f0;padding:14px 16px;border-radius:12px;overflow:auto}
+pre.code code{font:inherit;background:none;border:0;border-radius:0;padding:0;color:inherit}
 figure{margin:16px 0}
 figure svg{max-width:100%;height:auto;display:block}
 figcaption{font-size:.86rem;color:var(--muted);margin-top:6px}

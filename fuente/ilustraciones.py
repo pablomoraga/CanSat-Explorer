@@ -289,7 +289,7 @@ TEXTOS = {
         'leyenda': [('#1b1c1f', 'G · tierra (−)'), ('#e0342b', 'V · voltaje (+)'), ('#f6d43c', 'S · señal'), ('#2f9e55', 'SDA / SCL · datos I2C')],
         'aria_dht': 'Módulo DHT22: caja blanca con rejilla y tres patas: +, OUT y −',
         'aria_bmp': 'Módulo BMP280: placa morada pequeña con el sensor metálico y seis patas',
-        'aria_bat': 'Batería USB conectada a la placa',
+        'aria_bat': 'Batería USB conectada al micro USB de la shield, que alimenta la placa y los sensores', 'usb_shield': 'Micro USB de la shield (5 V)',
         'sensor': 'Sensor', 'rejilla': 'Rejilla: el aire entra por aquí', 'agujero': 'Agujerito: mide la presión', 'cable_usb': 'Cable USB corto',
     },
     'en': {
@@ -306,7 +306,7 @@ TEXTOS = {
         'leyenda': [('#1b1c1f', 'G · ground (−)'), ('#e0342b', 'V · voltage (+)'), ('#f6d43c', 'S · signal'), ('#2f9e55', 'SDA / SCL · I2C data')],
         'aria_dht': 'DHT22 module: white grilled case with three pins: +, OUT and −',
         'aria_bmp': 'BMP280 module: small purple board with the metal sensor and six pins',
-        'aria_bat': 'USB battery connected to the board',
+        'aria_bat': 'USB battery connected to the shield micro USB, which powers the board and the sensors', 'usb_shield': 'Shield micro USB (5 V)',
         'sensor': 'Sensor', 'rejilla': 'Grille: the air gets in here', 'agujero': 'Tiny hole: measures pressure', 'cable_usb': 'Short USB cable',
     },
 }
@@ -454,11 +454,13 @@ def fig_bmp280(lang=LANG):
 def fig_bateria(lang=LANG):
     t = TEXTOS[lang]
     p = 'bt-'
-    return (f'<svg viewBox="0 -10 640 330" role="img" aria-label="{t["aria_bat"]}">' + defs(p)
-            + f'<g transform="translate(60 90)">{bateria(p)}</g>'
+    # el micro USB de la shield (foto 570, 1340) queda en (421, 312) con este montaje
+    return (f'<svg viewBox="0 -10 640 390" role="img" aria-label="{t["aria_bat"]}">' + defs(p)
             + f'<g transform="translate(360 82) scale(.55)">{montaje(p)}</g>'
-            + cable('M115 78C115 10 450 0 458 44', '#3b4048', 9)
-            + rotulo(250, 30, t['cable_usb'], 270, 44, 150)
+            + f'<g transform="translate(60 90)">{bateria(p)}</g>'
+            + cable('M115 78C115 0 290 10 300 170C310 330 421 380 421 318', '#3b4048', 9)
+            + rotulo(250, 30, t['cable_usb'], 222, 40, 150)
+            + rotulo(630, 360, t['usb_shield'], 430, 322, 220)
             + '</svg>')
 
 

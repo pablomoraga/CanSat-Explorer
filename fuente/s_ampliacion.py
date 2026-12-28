@@ -238,13 +238,13 @@ CONEXIONADO = {
 <h2>{t('4 · microSD (opcional, con MicroPython)', '4 · microSD (optional, with MicroPython)')}</h2>
 <p>{t('No lleva cables: va en la ranura de atrás de la placa y ocupa los pines 13 a 16. Lo explicamos en <a href="../placa/microsd.html">La tarjeta microSD</a>.', 'It needs no wires: it goes in the slot on the back of the board and uses pins 13 to 16. See <a href="../placa/microsd.html">The microSD card</a>.')}</p>
 <h2>{t('5 · El montaje final', '5 · The final assembly')}</h2>
-<figure>{fig_final()}<figcaption>{t('El CanSat Explorer completo: DHT22, BMP280 y GPS. Falta solo la batería, que se enchufa al USB de la placa al final.', 'The complete CanSat Explorer: DHT22, BMP280 and GPS. Only the battery is missing; it plugs into the board’s USB at the end.')}</figcaption></figure>
+<figure>{fig_final()}<figcaption>{t('El CanSat Explorer completo: DHT22, BMP280 y GPS. Falta solo la batería, que se enchufa al final al micro USB de la shield.', 'The complete CanSat Explorer: DHT22, BMP280 and GPS. Only the battery is missing; it plugs into the shield’s micro USB at the end.')}</figcaption></figure>
 <div class="tabla"><table><tr><th>{t('Pieza', 'Part')}</th><th>{t('Dónde', 'Where')}</th><th>{t('Pines de la placa', 'Board pins')}</th></tr>
 <tr><td>DHT22</td><td>{t('Fila 1 (G · V · S)', 'Row 1 (G · V · S)')}</td><td>P1</td></tr>
 <tr><td>BMP280</td><td>{t('Conector IIC', 'IIC header')}</td><td>P19 (SCL) · P20 (SDA)</td></tr>
 <tr><td>GPS</td><td>{t('Fila 9 (G · V · S)', 'Row 9 (G · V · S)')}</td><td>P9</td></tr>
 <tr><td>microSD</td><td>{t('Ranura de la placa', 'Board slot')}</td><td>P13 · P14 · P15 · P16</td></tr>
-<tr><td>{t('Batería', 'Battery')}</td><td>{t('USB de la placa', 'Board USB')}</td><td>—</td></tr>
+<tr><td>{t('Batería', 'Battery')}</td><td>{t('Micro USB de la shield', 'Shield micro USB')}</td><td>—</td></tr>
 <tr><td>{t('Libres', 'Free')}</td><td colspan="2">P2 · P7 · P8 · P10 · P12</td></tr></table></div>
 <div class="caja aviso"><h3>{t('Antes de enchufar la batería', 'Before plugging in the battery')}</h3><ol>
 <li>{t('Puentes V1 y V2 en 3V3.', 'Jumpers V1 and V2 on 3V3.')}</li>
@@ -286,7 +286,7 @@ FUENTES = {
 {_fuente(t('Código del firmware de MicroBlocks', 'MicroBlocks firmware source code'), MB_SRC, t('Equipo de MicroBlocks', 'MicroBlocks team'), 'MPL 2.0', t('Comprobar los pines del puerto serie (P9 y P11) y que no hay controlador de microSD.', 'Checking the serial port pins (P9 and P11) and that there is no microSD driver.'))}
 {_fuente(t('Biblioteca micro:STEAMakers de MicroBlocks', 'micro:STEAMakers library for MicroBlocks'), MB_SRC, 'Joan Guillén', 'MPL 2.0', t('Bloques de la pantalla, los sensores y la energía de la placa.', 'Blocks for the board’s display, sensors and energy.'))}
 {_fuente('MicroPython', 'https://micropython.org/', 'Damien George', 'MIT', t('Versiones opcionales de los programas; tarjeta SD y puerto serie del ESP32.', 'Optional program versions; ESP32 SD card and serial port.'))}
-{_fuente('Claude', 'https://claude.ai/', 'Anthropic', '—', t('Ayuda para programar la web y el panel de la misión (con su prompt publicado).', 'Help programming the website and the mission dashboard (with its published prompt).'))}
+{_fuente('Lilita One', 'https://fonts.google.com/specimen/Lilita+One', 'Juan Montoreano', 'SIL OFL 1.1', t('La letra del título del logo, convertida a trazos.', 'The lettering of the logo title, converted to outlines.'))}
 </table></div>
 
 <h2>{t('Agradecimientos', 'Thanks')}</h2>
@@ -322,7 +322,7 @@ FICHA = t(
 <tr><td><b>Chip</b></td><td>ESP32-WROOM-32: dos núcleos a 240 MHz, 520 KB de memoria RAM y 4 MB de memoria para programas y archivos</td></tr>
 <tr><td><b>Comunicación</b></td><td>WiFi 2,4 GHz y Bluetooth 4.2 / BLE; USB-C para programarla</td></tr>
 <tr><td><b>Buses</b></td><td>I2C (P19 y P20, más el conector de atrás), SPI (P13 a P16, el de la microSD) y puerto serie (en MicroBlocks, P9 y P11)</td></tr>
-<tr><td><b>Alimentación</b></td><td>5 V por USB-C; trabaja a 3,3 V. Con la shield, también 7-9 V por el jack</td></tr>
+<tr><td><b>Alimentación</b></td><td>5 V por USB-C; trabaja a 3,3 V. En el CanSat, la batería va a la shield: micro USB de 5 V o jack de 7-9 V</td></tr>
 <tr><td><b>Formato</b></td><td>El de la micro:bit: encaja en sus shields y accesorios</td></tr>
 </table></div>
 <p class="hint">Para saber más: la <a href="https://fgcoca.github.io/ESP32-micro-STEAMakers/" target="_blank" rel="noopener">documentación de Federico Coca</a> (pines, shields, actividades y guía de MicroBlocks) y el <a href="https://docs.innovadidactic.com/_media/es/manuals/manual_esp32_micro_steamakers.pdf" target="_blank" rel="noopener">manual del fabricante</a>.</p>
@@ -332,7 +332,7 @@ FICHA = t(
 <tr><td><b>Chip</b></td><td>ESP32-WROOM-32: two cores at 240 MHz, 520 KB of RAM and 4 MB of memory for programs and files</td></tr>
 <tr><td><b>Communication</b></td><td>2.4 GHz WiFi and Bluetooth 4.2 / BLE; USB-C for programming</td></tr>
 <tr><td><b>Buses</b></td><td>I2C (P19 and P20, plus the header on the back), SPI (P13 to P16, the microSD one) and serial port (in MicroBlocks, P9 and P11)</td></tr>
-<tr><td><b>Power</b></td><td>5 V over USB-C; works at 3.3 V. With the shield, also 7-9 V through the jack</td></tr>
+<tr><td><b>Power</b></td><td>5 V over USB-C; works at 3.3 V. In the CanSat, the battery goes to the shield: 5 V micro USB or 7-9 V jack</td></tr>
 <tr><td><b>Form factor</b></td><td>The micro:bit one: it fits its shields and accessories</td></tr>
 </table></div>
 <p class="hint">To learn more: <a href="https://fgcoca.github.io/ESP32-micro-STEAMakers/" target="_blank" rel="noopener">Federico Coca’s documentation</a> (pins, shields, activities and MicroBlocks guide, in Spanish) and the <a href="https://docs.innovadidactic.com/_media/es/manuals/manual_esp32_micro_steamakers.pdf" target="_blank" rel="noopener">manufacturer’s manual</a>.</p>

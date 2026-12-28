@@ -237,7 +237,7 @@ PAGINAS.append({
 <li>Drag a <b>cylinder</b> onto the workplane and type its size: 66 mm across and 115 mm tall.</li>
 <li>Drag another cylinder 62 mm across, turn it into a <b>hole</b>, raise it 2 mm and group it with the first: now you have a cup with 2 mm walls.</li>
 <li>Add small holes in the wall, next to where the DHT22 and BMP280 will go, so the air reaches them.</li>
-<li>Make a gap in front of button A and the board's USB, so you can press it and charge without opening the can.</li>
+<li>Make a gap in front of button A and the shield’s micro USB, so you can press the button and plug in the battery without opening the can.</li>
 <li>Design a <b>lid</b> that fits (layerling has screw-on and snap-on lids) with a ring or a hole to tie the parachute to.</li>
 <li>Use the <b>print check</b> to find walls that are too thin and export the <b>STL</b> or <b>3MF</b> file for your printer.</li>
 </ol>

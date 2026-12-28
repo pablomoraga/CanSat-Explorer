@@ -13,7 +13,7 @@ _CATS = [
         ('dht22', 'DHT22 (AM2302) sensor on a 3-pin module', '1', 'Temperature and humidity of the outside air, away from the chip\'s heat. Goes to pin 1.'),
         ('bmp280', 'BMP280 (or BME280) 3.3 V module', '1', 'Pressure and, from it, altitude. Goes to the IIC header.'),
         ('cables', 'Female-female dupont wires, 10-20 cm', '8', '3 for the DHT22 and 4 for the BMP280, plus a spare.'),
-        ('bateria', 'Small USB battery with push button + short cable', '1', '2000-2600 mAh. Better if it does not switch itself off at low current.'),
+        ('bateria', 'Small USB battery with push button + short USB to micro USB cable', '1', '2000-2600 mAh. Goes to the shield’s micro USB. Better if it does not switch itself off at low current.'),
         ('gps', 'Optional: Keyestudio KS0319 GPS module (NEO-7M)', '1', 'Latitude and longitude. Goes to the pin 9 row with 3 more wires. Only works outdoors.'),
         ('microsd', 'Optional: microSD card of 32 GB or less (FAT32)', '1', 'Second black box in the board slot. MicroPython only.'),
         ('lora', 'Extension: 868 MHz SX1276 / RFM95 LoRa module with antenna', '1 + 1', 'To send kilometres away. One in the CanSat and one on the ground. 6 more wires.'),
@@ -172,7 +172,7 @@ PAGINAS = [
 <p>While you are programming, the board gets power through the computer's USB cable. But the CanSat flies on its own: it needs its own <b>battery</b>.</p>
 <h2>The simplest option: a small USB battery</h2>
 <figure>{fig_bateria()}</figure>
-<p>A small, light power bank of the kind used to charge phones connects to the board's USB with a short cable. It is safe, rechargeable and needs no special wiring.</p>
+<p>A small, light power bank of the kind used to charge phones connects to the <b>shield’s micro USB</b> with a short cable (USB to micro USB). The shield shares the power with the board and the sensors; the board’s USB-C stays free for programming. It is safe, rechargeable and needs no special wiring.</p>
 <ul>
 <li>Look for one of <b>2000 to 2600 mAh</b>: they usually weigh between 50 and 70 g.</li>
 <li>Some switch off by themselves if the device draws little current. Test it for 20 minutes before the launch.</li>

@@ -11,9 +11,12 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cansat_vuelo as CV  # noqa: E402
+import letra_logo as LL  # noqa: E402
 
 CX, CY, R = 200, 262, 150
 SX, SY = 318, 286   # sol, a la derecha y bajo, para que no lo tape la cúpula
+DY = 26             # la cinta del título baja sobre la insignia
+COHETE = 'translate(120 226) rotate(38) scale(1.35)'   # más grande y dentro del círculo
 
 DEFS = f'''<defs>
 <linearGradient id="g-aro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f6fd0"/><stop offset=".5" stop-color="#173c82"/><stop offset="1" stop-color="#0b1a3a"/></linearGradient>
@@ -80,7 +83,7 @@ def humo(x0, y0, x1, y1, n=9):
 
 
 def cohete():
-    return ('<g transform="translate(128 150) rotate(38)" filter="url(#f-sombra)">'
+    return (f'<g transform="{COHETE}" filter="url(#f-sombra)">'
             '<path d="M-7 30Q0 62 7 30z" fill="url(#g-fuego)"/>'
             '<path d="M-11 12L-24 32Q-25 37-19 35L-10 29z" fill="url(#g-aleta)" stroke="#0b1a3a" stroke-width="2" stroke-linejoin="round"/>'
             '<path d="M11 12L24 32Q25 37 19 35L10 29z" fill="url(#g-aleta)" stroke="#0b1a3a" stroke-width="2" stroke-linejoin="round"/>'
@@ -257,10 +260,10 @@ def insignia():
                  for x, y in ((80, 366), (98, 372), (318, 360), (336, 366))),
          # bruma baja sobre el horizonte (perspectiva aérea)
          '<rect x="40" y="320" width="330" height="50" fill="url(#g-bruma)"/>',
-         f'<g filter="url(#f-humo)">{humo(72, 336, 112, 178, 12)}</g>',
+         f'<g filter="url(#f-humo)">{humo(58, 352, 84, 276, 9)}</g>',
          # estela de velocidad y copia desenfocada del cohete (desenfoque de movimiento)
-         '<g opacity=".55"><path d="M96 168L60 214M110 176L78 222M84 160L52 202" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".8"/></g>',
-         f'<g opacity=".5" filter="url(#f-mov)" transform="translate(-12 14)">{cohete()}</g>',
+         '<g opacity=".55"><path d="M92 236L66 270M106 246L82 280M80 228L58 258" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".8"/></g>',
+         f'<g opacity=".45" filter="url(#f-mov)" transform="translate(-10 12)">{cohete()}</g>',
          cohete(),
          f'<g transform="translate(212 310) rotate(5) scale(.7)" filter="url(#f-sombra)">{_cansat_quieto()}</g>',
          # viñeta interior: da volumen de cúpula a la insignia
@@ -272,22 +275,54 @@ def insignia():
     return ''.join(s)
 
 
+def _bezier(t, p0, p1, p2):
+    x = (1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * p1[0] + t * t * p2[0]
+    y = (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * p1[1] + t * t * p2[1]
+    dx = 2 * (1 - t) * (p1[0] - p0[0]) + 2 * t * (p2[0] - p1[0])
+    dy = 2 * (1 - t) * (p1[1] - p0[1]) + 2 * t * (p2[1] - p1[1])
+    return x, y, math.degrees(math.atan2(dy, dx))
+
+
+def titulo(tam=38, p0=(50, 98), p1=(200, 46), p2=(350, 98)):
+    """Cada letra de Lilita One colocada sobre la curva de la cinta (medida por longitud de arco)."""
+    k = tam / LL.UPM
+    texto = [(c, '#fff') for c in 'CanSat '] + [(c, '#ffb347') for c in 'Explorer']
+    ancho = sum(LL.GLIFOS[c][0] for c, _ in texto) * k
+    # tabla de longitud de arco de la curva
+    pts = [_bezier(i / 400, p0, p1, p2) for i in range(401)]
+    acum = [0.0]
+    for a, b in zip(pts, pts[1:]):
+        acum.append(acum[-1] + math.hypot(b[0] - a[0], b[1] - a[1]))
+    s = (acum[-1] - ancho) / 2
+    trazos, rellenos = [], []
+    for c, col in texto:
+        adv = LL.GLIFOS[c][0] * k
+        centro = s + adv / 2
+        i = min(range(401), key=lambda n: abs(acum[n] - centro))
+        x, y, ang = pts[i]
+        d = LL.GLIFOS[c][1]
+        if d:
+            tr = f'translate({x:.1f} {y:.1f}) rotate({ang:.1f}) scale({k:.4f} {-k:.4f}) translate({-LL.GLIFOS[c][0] / 2:.0f} 0)'
+            trazos.append(f'<path transform="{tr}" d="{d}"/>')
+            rellenos.append(f'<path transform="{tr}" d="{d}" fill="{col}"/>')
+        s += adv
+    return ('<g stroke="#0b1a3a" stroke-width="{0}" stroke-linejoin="round" fill="#0b1a3a">'.format(6.5 / k) + ''.join(trazos) + '</g>'
+            + '<g>' + ''.join(rellenos) + '</g>')
+
+
 def cinta():
-    return ('<g filter="url(#f-sombra)">'
+    return (f'<g transform="translate(0 {DY})"><g filter="url(#f-sombra)">'
             # puntas plegadas
             '<path d="M48 100L18 108 34 128 18 148 64 140z" fill="url(#g-banda-p)" stroke="#0b1a3a" stroke-width="2.4" stroke-linejoin="round"/>'
             '<path d="M352 100L382 108 366 128 382 148 336 140z" fill="url(#g-banda-p)" stroke="#0b1a3a" stroke-width="2.4" stroke-linejoin="round"/>'
             # banda curva
             '<path d="M46 78Q200 22 354 78L352 136Q200 82 48 136z" fill="url(#g-banda)" stroke="#0b1a3a" stroke-width="3" stroke-linejoin="round"/>'
             '<path d="M58 86Q200 36 342 86" stroke="#fff" stroke-width="2.5" opacity=".35" fill="none"/>'
-            '</g>'
-            '<text font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="33" font-weight="900" letter-spacing=".3" '
-            'fill="#fff" stroke="#0b1a3a" stroke-width="5" stroke-linejoin="round" paint-order="stroke">'
-            '<textPath href="#p-titulo" startOffset="50%" text-anchor="middle" dy="0">CanSat <tspan fill="#ffb347">Explorer</tspan></textPath></text>')
+            '</g>' + titulo() + '</g>')
 
 
 def logo():
-    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 440" role="img" '
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 30 400 410" role="img" '
             'aria-label="CanSat Explorer: una lata CanSat baja colgada de su paracaídas mientras un cohete cruza el cielo">'
             + DEFS + insignia() + cinta() + '</svg>')
 
