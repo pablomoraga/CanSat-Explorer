@@ -11,14 +11,16 @@ import urllib.parse
 from html import escape as e
 
 import mbk
+from idioma import EN, LANG, t
 
 SITE_URL = 'https://pablomoraga.github.io/CanSat-Explorer/'
 AQUI = os.path.dirname(os.path.abspath(__file__))
-PNG_DIR = os.path.join(AQUI, 'estatico', 'img', 'microblocks')
+PNG_DIR = os.path.join(AQUI, 'estatico', 'img', 'microblocks', 'en') if EN else os.path.join(AQUI, 'estatico', 'img', 'microblocks')
+IMG = 'img/microblocks/en/' if EN else 'img/microblocks/'
 UBP = {}      # nombre -> texto del .ubp
 PNG = {}      # nombre -> {html, text} (trabajos pendientes para el renderizador)
 
-NOMBRE_LIB = {'microSTEAMakers': 'micro:STEAMakers', 'LED Display': 'Pantalla LED', 'Tone': 'Tonos',
+NOMBRE_LIB = {'microSTEAMakers': 'micro:STEAMakers'} if EN else {'microSTEAMakers': 'micro:STEAMakers', 'LED Display': 'Pantalla LED', 'Tone': 'Tonos',
               'Files': 'Archivos', 'WiFi Radio': 'WiFi Radio', 'WiFi': 'WiFi'}
 
 
@@ -51,22 +53,25 @@ def panel(nombre, src, desc, prefijo='../'):
     png = os.path.join(PNG_DIR, nombre + '.png')
     if os.path.exists(png):
         w, h = _png_size(png)
-        vista = (f'<figure class="mb-png"><img src="{prefijo}img/microblocks/{nombre}.png" width="{w // 2}" height="{h // 2}" '
-                 f'alt="Programa de MicroBlocks: {e(desc)}" draggable="true" loading="lazy">'
-                 '<figcaption><b>Arrastra esta imagen</b> al área de programación de MicroBlocks y aparecerán los bloques '
-                 '(también puedes guardarla y soltarla después).</figcaption></figure>')
+        vista = (f'<figure class="mb-png"><img src="{prefijo}{IMG}{nombre}.png" width="{w // 2}" height="{h // 2}" '
+                 f'alt="{t("Programa de MicroBlocks", "MicroBlocks program")}: {e(desc)}" draggable="true" loading="lazy">'
+                 + t('<figcaption><b>Arrastra esta imagen</b> al área de programación de MicroBlocks y aparecerán los bloques '
+                     '(también puedes guardarla y soltarla después).</figcaption></figure>',
+                     '<figcaption><b>Drag this picture</b> onto the MicroBlocks scripting area and the blocks will appear '
+                     '(you can also save it and drop it in later).</figcaption></figure>'))
     else:
         vista = f'<div class="mb-solo">{html}</div>'
     lib_txt = ''
     if libs:
-        lib_txt = ('<p class="ext"><b>Bibliotecas:</b> ' + ', '.join(f'<span class="lib">{e(NOMBRE_LIB.get(l, l))}</span>' for l in libs)
-                   + '. Al abrir el proyecto se cargan solas.</p>')
-    abrir = ('https://microblocks.fun/run/microblocks.html?lang=es&project='
-             + urllib.parse.quote(SITE_URL + 'programas/microblocks/' + nombre + '.ubp', safe=''))
-    png_btn = (f' <a class="btn-sec" href="{prefijo}img/microblocks/{nombre}.png" download>⬇ Guardar la imagen</a>'
+        lib_txt = (t('<p class="ext"><b>Bibliotecas:</b> ', '<p class="ext"><b>Libraries:</b> ')
+                   + ', '.join(f'<span class="lib">{e(NOMBRE_LIB.get(l, l))}</span>' for l in libs)
+                   + t('. Al abrir el proyecto se cargan solas.</p>', '. They load by themselves when you open the project.</p>'))
+    abrir = (f'https://microblocks.fun/run/microblocks.html?lang={LANG}&project='
+             + urllib.parse.quote(SITE_URL + ('en/' if EN else '') + 'programas/microblocks/' + nombre + '.ubp', safe=''))
+    png_btn = (f' <a class="btn-sec" href="{prefijo}{IMG}{nombre}.png" download>⬇ {t("Guardar la imagen", "Save the picture")}</a>'
                if os.path.exists(png) else '')
-    return (f'{vista}{lib_txt}<p class="acciones"><a class="btn-sec" href="{e(abrir)}" target="_blank" rel="noopener">↗ Abrir en MicroBlocks</a> '
-            f'<a class="btn-sec" href="{prefijo}programas/microblocks/{nombre}.ubp" download>⬇ Descargar .ubp</a>{png_btn}</p>')
+    return (f'{vista}{lib_txt}<p class="acciones"><a class="btn-sec" href="{e(abrir)}" target="_blank" rel="noopener">↗ {t("Abrir en MicroBlocks", "Open in MicroBlocks")}</a> '
+            f'<a class="btn-sec" href="{prefijo}programas/microblocks/{nombre}.ubp" download>⬇ {t("Descargar .ubp", "Download .ubp")}</a>{png_btn}</p>')
 
 
 def escribe(docs):
@@ -79,5 +84,5 @@ def escribe(docs):
             f.write(texto)
     sal = os.path.join(AQUI, '_salida')
     os.makedirs(sal, exist_ok=True)
-    with open(os.path.join(sal, 'microblocks-pendientes.json'), 'w', encoding='utf-8') as f:
+    with open(os.path.join(sal, 'microblocks-pendientes-en.json' if EN else 'microblocks-pendientes.json'), 'w', encoding='utf-8') as f:
         json.dump([dict(id=k, **v) for k, v in PNG.items()], f, ensure_ascii=False)

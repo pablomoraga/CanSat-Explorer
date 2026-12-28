@@ -1,3 +1,4 @@
+from idioma import LANG, t as tt
 """Ilustraciones de los componentes reales (dibujos vectoriales originales hechos a partir de fotos).
 
 Cada componente es una función que devuelve SVG en sus propias coordenadas (las de la foto de
@@ -311,7 +312,7 @@ TEXTOS = {
 }
 
 
-def fig_placa(lang='es'):
+def fig_placa(lang=LANG):
     t = TEXTOS[lang]
     p = 'pl-'
     return (f'<svg viewBox="0 0 1000 520" role="img" aria-label="{t["aria_placa"]}">' + defs(p)
@@ -339,7 +340,7 @@ def _shield_en(p, x, y, esc, **kw):
     return f'<g transform="translate({x} {y}) scale({esc}) translate(-260 -150)">{shield(p, **kw)}</g>'
 
 
-def fig_shield(lang='es'):
+def fig_shield(lang=LANG):
     t = TEXTOS[lang]
     p = 'sh-'
     e = 0.34
@@ -369,7 +370,7 @@ def montaje(p, leds=None, color='#ff3b30'):
             f'<g transform="translate({(750 - 260) * e - 124} -72) scale(.75)">{placa_frontal(p, conector=False, leds=leds, color=color)}</g>')
 
 
-def fig_conexiones(lang='es'):
+def fig_conexiones(lang=LANG):
     t = TEXTOS[lang]
     p = 'cx-'
     e = 0.36
@@ -415,7 +416,7 @@ def _pata(x, y, texto, color):
             f'<text x="{x}" y="{y + 45}" text-anchor="middle" font-size="13" font-weight="800" fill="#0b1a3a">{texto}</text></g>')
 
 
-def fig_dht22(lang='es'):
+def fig_dht22(lang=LANG):
     t = TEXTOS[lang]
     p = 'dh-'
     # patas del módulo (escala 1.2, origen 220,20): x = 220 + 1.2·(36|60|84), punta en y = 20 + 1.2·208
@@ -430,7 +431,7 @@ def fig_dht22(lang='es'):
             + '</svg>')
 
 
-def fig_bmp280(lang='es'):
+def fig_bmp280(lang=LANG):
     t = TEXTOS[lang]
     p = 'bm-'
     # escala 1.3, origen 230,30: patas en x = 230 + 1.3·(20 + 20k), punta en y = 30 + 1.3·146
@@ -450,7 +451,7 @@ def fig_bmp280(lang='es'):
     return ''.join(s)
 
 
-def fig_bateria(lang='es'):
+def fig_bateria(lang=LANG):
     t = TEXTOS[lang]
     p = 'bt-'
     return (f'<svg viewBox="0 -10 640 330" role="img" aria-label="{t["aria_bat"]}">' + defs(p)
@@ -462,8 +463,9 @@ def fig_bateria(lang='es'):
 
 
 # ---------------------------------------------------------------- estación de tierra
-def oled(p, lineas=('ESTACION CAN1', 'Temp 18 C', 'Hum  61 %', 'Alt  31 m', 'Datos 42')):
+def oled(p, lineas=None):
     """Módulo OLED 0,96" I2C. Coordenadas: 0..200 × 0..190; pines arriba en x = 55, 85, 115, 145 (GND VCC SCL SDA)."""
+    lineas = lineas or (tt('ESTACION CAN1', 'STATION CAN1'), 'Temp 18 C', 'Hum  61 %', 'Alt  31 m', tt('Datos 42', 'Data 42'))
     s = [f'<g filter="url(#{p}sombra)">',
          f'<rect x="0" y="0" width="200" height="190" rx="10" fill="url(#{p}azulpcb)" stroke="#0c2b55" stroke-width="2"/>']
     for x in (14, 186):
@@ -497,8 +499,8 @@ def portatil(p):
          '<path d="M52 90C80 92 110 100 130 96s40-8 50-6" fill="none" stroke="#2f9e55" stroke-width="2.5"/>',
          # panel web
          '<rect x="198" y="38" width="144" height="160" rx="4" fill="#0f1a2e"/>',
-         f'<text x="206" y="54" {FONT} font-size="9" font-weight="800" fill="#7fd6ff">PANEL DE LA MISIÓN</text>']
-    for i, (t, v, c) in enumerate((('ALTURA', '31 m', '#2f7bff'), ('TEMP.', '18 ºC', '#e8483a'), ('BAJADA', '4,1 m/s', '#ffb300'))):
+         f'<text x="206" y="54" {FONT} font-size="9" font-weight="800" fill="#7fd6ff">{tt("PANEL DE LA MISIÓN", "MISSION PANEL")}</text>']
+    for i, (t, v, c) in enumerate(((tt('ALTURA', 'ALTITUDE'), '31 m', '#2f7bff'), ('TEMP.', '18 ºC', '#e8483a'), (tt('BAJADA', 'DESCENT'), tt('4,1 m/s', '4.1 m/s'), '#ffb300'))):
         y = 62 + i * 30
         s.append(f'<rect x="206" y="{y}" width="128" height="24" rx="4" fill="#16243d" stroke="{c}"/>'
                  f'<text x="212" y="{y + 16}" {FONT} font-size="9" font-weight="700" fill="#9fb3d1">{t}</text>'
@@ -508,10 +510,10 @@ def portatil(p):
     return ''.join(s)
 
 
-def fig_estacion(lang='es'):
+def fig_estacion(lang=LANG):
     p = 'et-'
     bx, by, be = 300, 150, .8
-    s = [f'<svg viewBox="0 0 1000 560" role="img" aria-label="Estación de tierra: placa receptora con pantalla OLED en su conector I2C, conectada por USB al portátil con MicroBlocks y el panel web">',
+    s = [f'<svg viewBox="0 0 1000 560" role="img" aria-label="' + tt('Estación de tierra: placa receptora con pantalla OLED en su conector I2C, conectada por USB al portátil con MicroBlocks y el panel web', 'Ground station: receiver board with an OLED display on its I2C connector, plugged by USB into the laptop running MicroBlocks and the web panel') + '">',
          defs(p), f'<g transform="translate({bx} {by}) scale({be})">{placa_trasera(p)}</g>',
          f'<g transform="translate(30 200)">{oled(p)}</g>']
     # cables OLED -> conector I2C de la placa (SCL, SDA, 3V3, GND en y = 73, 97, 121, 145)
@@ -525,12 +527,12 @@ def fig_estacion(lang='es'):
     s.append(cable(f'M{ux} {uy}C{ux} 40 620 40 640 300', '#3b4048', 9))
     s.append(f'<g transform="translate(600 210)">{portatil(p)}</g>')
     s.append(f'<g {FONT} font-weight="800" fill="#0b1a3a" font-size="19">'
-             f'<text x="130" y="430" text-anchor="middle">Pantalla OLED 0,96"</text>'
-             f'<text x="430" y="460" text-anchor="middle">Placa receptora (por detrás)</text>'
-             f'<text x="790" y="520" text-anchor="middle">Ordenador: MicroBlocks + panel web</text></g>'
-             f'<g {FONT} font-size="14" fill="#4a5a75"><text x="130" y="452" text-anchor="middle">al conector I2C de la placa</text>'
-             f'<text x="430" y="482" text-anchor="middle">crea la WiFi CAN1 y recibe los datos</text>'
-             f'<text x="790" y="542" text-anchor="middle">gráfica en directo y repetición del vuelo</text></g>')
+             f'<text x="130" y="430" text-anchor="middle">{tt("Pantalla OLED 0,96", "0.96 OLED display")}"</text>'
+             f'<text x="430" y="460" text-anchor="middle">{tt("Placa receptora (por detrás)", "Receiver board (back)")}</text>'
+             f'<text x="790" y="520" text-anchor="middle">{tt("Ordenador: MicroBlocks + panel web", "Computer: MicroBlocks + web panel")}</text></g>'
+             f'<g {FONT} font-size="14" fill="#4a5a75"><text x="130" y="452" text-anchor="middle">{tt("al conector I2C de la placa", "to the board's I2C connector")}</text>'
+             f'<text x="430" y="482" text-anchor="middle">{tt("crea la WiFi CAN1 y recibe los datos", "creates the CAN1 WiFi and receives the data")}</text>'
+             f'<text x="790" y="542" text-anchor="middle">{tt("gráfica en directo y repetición del vuelo", "live graph and flight replay")}</text></g>')
     s.append('</svg>')
     return ''.join(s)
 
@@ -538,7 +540,7 @@ def fig_estacion(lang='es'):
 # ---------------------------------------------------------------- placa para los simuladores
 def placa_sim(p='sim-'):
     """Placa frontal con los 25 LED encendibles (clase sim-led, orden fila*5+columna) y botones A y B pulsables."""
-    s = [f'<svg viewBox="-12 -12 354 374" class="sim-placa" role="img" aria-label="Placa micro:STEAMakers simulada">',
+    s = [f'<svg viewBox="-12 -12 354 374" class="sim-placa" role="img" aria-label="' + tt('Placa micro:STEAMakers simulada', 'Simulated micro:STEAMakers board') + '">',
          defs(p), placa_frontal(p, conector=False)]
     for f in range(5):
         for c in range(5):
@@ -547,7 +549,7 @@ def placa_sim(p='sim-'):
                      f'<rect x="{x}" y="{y}" width="18" height="18" rx="2.5" fill="#fff6f0" class="cuerpo"/>'
                      f'<circle cx="{x + 9}" cy="{y + 9}" r="6" class="luz"/><circle cx="{x + 7}" cy="{y + 7}" r="2" fill="#fff" opacity=".8"/></g>')
     for x, b in ((42, 'A'), (288, 'B')):
-        s.append(f'<g class="sim-btn" data-b="{b}" tabindex="0" role="button" aria-label="Botón {b}">'
+        s.append(f'<g class="sim-btn" data-b="{b}" tabindex="0" role="button" aria-label="{tt("Botón", "Button")} {b}">'
                  f'<circle cx="{x}" cy="30" r="24" fill="transparent"/><circle cx="{x}" cy="30" r="12" class="pulsa"/></g>')
     s.append('<g class="sim-zumb" transform="translate(290 220)" opacity="0"><path d="M-6-6h5l7-7v26l-7-7h-5z" fill="#ffd54a"/>'
              '<path d="M10-8q6 8 0 16M14-12q10 12 0 24" stroke="#ffd54a" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>')

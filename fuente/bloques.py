@@ -6,6 +6,39 @@ Uso:
 """
 from html import escape
 
+from idioma import EN
+
+# En inglés, los textos de los bloques dibujados en HTML se cambian por los de MicroBlocks en inglés
+_EN = {
+    'anima el texto': 'scroll text', 'al empezar': 'when started', 'por siempre': 'forever', 'ms temperatura ºC': 'ms temperature ºC',
+    'ms luz': 'ms light', 'milisegundos': 'millisecs', 'espera': 'wait', 'cuando se pulse el botón A': 'when button A pressed',
+    'cuando se pulse el botón B': 'when button B pressed', 'cuando se pulse el botón': 'when button', 'añade al gráfico': 'graph',
+    'toca la nota': 'play note', 'en la octava': 'octave', 'durante': 'for', 'temperatura (ºC) del DHT22 en pin 1': 'temperature (Celsius) DHT22 pin 1',
+    'temperatura (ºC) del DHT22 en pin': 'temperature (Celsius) DHT22 pin', 'humedad del DHT22 en pin': 'humidity DHT22 pin',
+    'presión del bmx280': 'bmx280 pressure', 'ms humedad %': 'ms humidity %', 'ms aceleración z m/s²': 'ms accel z m/s2', 'ms aceleración': 'ms accel', 'm/s²': 'm/s2',
+    'espera hasta que': 'wait until', 'bmx280 establecer altitud de referencia 0 metros': 'bmx280 set base altitude 0 meters',
+    'bmx280 establecer altitud de referencia': 'bmx280 set base altitude', 'metros': 'meters',
+    'bmx280 altitud (cm)': 'bmx280 altitude (cm)', 'bmp280 conectado': 'bmp280 connected', 'último texto recibido por wifi': 'wifi last string',
+    'último número recibido por wifi': 'wifi last number', 'veces': '', 'valor absoluto de': 'abs', 'une': 'join',
+    'toca la nota … en la octava … durante … ms': 'play note … octave … for … ms', 'toca la nota do en la octava 0 durante 100 ms': 'play note C octave 0 for 100 ms',
+    'temperatura del bmx280': 'bmx280 temperature', 'si … si no': 'if … else', 'si no': 'else', 'si': 'if', 'repite 10 veces': 'repeat 10',
+    'repite': 'repeat', 'pantalla': 'display', 'muestra carácter': 'display character', 'ms sonido': 'ms sound', 'ms limpia la pantalla': 'ms clear display',
+    'ms enciende x': 'ms plot x', 'humedad del DHT22 en pin 1': 'humidity DHT22 pin 1', 'espera 900 milisegundos': 'wait 900 millisecs',
+    'envía par … = … por wifi': 'wifi send pair … = …', 'envía par T = … por wifi': 'wifi send pair T = …', 'envía par A = … por wifi': 'wifi send pair A = …',
+    'envía par': 'wifi send pair', 'por wifi': '', 'en': 'by', 'el valor': 'to', 'di': 'say', 'cuando …': 'when …', 'cuando': 'when', 'cronómetro': 'timer',
+    'con': 'color', 'botón A': 'button A', 'botón': 'button', 'borra archivo vuelo.csv': 'delete file vuelo.csv', 'aumenta cuenta en -1': 'change count by -1',
+    'aumenta': 'change', 'asigna a cuenta el valor 9': 'set count to 9', 'asigna a': 'set', 'al recibir …': 'when … received', 'al recibir': 'when received',
+    'bloques': 'blocks', 'do': 'C', 're': 'D', 'mi': 'E', 'fa': 'F', 'sol': 'G', 'la': 'A', 'resta': 'minus', 'ms': 'ms',
+    'reinicia el cronómetro': 'reset timer', 'no': 'not', 'o': 'or', 'pausa': 'pause', 'muestra': 'display', 'borra la pantalla': 'clear display',
+    'escribe la línea': 'append line', 'en el archivo': 'to file', 'abre el archivo': 'open file', 'cierra el archivo': 'close file',
+}
+
+_LIB = {'Pantalla LED': 'LED Display', 'Tonos': 'Tone', 'Archivos': 'Files', 'Temperatura y humedad (DHT11, DHT22)': 'Temperature Humidity (DHT11, DHT22)'}
+
+
+def _tx(texto):
+    return _EN.get(texto, texto) if EN else texto
+
 # Colores aproximados de las categorías de MicroBlocks
 COL = {
     'ctl': '#D18C25',   # Control
@@ -29,6 +62,9 @@ NOMBRE_CAT = {
     'ms': 'micro:STEAMakers', 'sen': 'Sensores', 'wifi': 'WiFi Radio',
     'fil': 'Archivos', 'snd': 'Tonos',
 }
+if EN:
+    NOMBRE_CAT.update({'out': 'Output', 'in': 'Input', 'pin': 'Pins', 'op': 'Operators', 'dat': 'Data',
+                       'led': 'LED Display', 'sen': 'Sensors', 'fil': 'Files', 'snd': 'Tone'})
 
 
 class Input:
@@ -48,7 +84,7 @@ def s(v):
 
 def m(v):
     """Menú desplegable."""
-    return Input(f'<span class="mb-menu">{escape(str(v))} ▾</span>')
+    return Input(f'<span class="mb-menu">{escape(_tx(str(v)) if str(v) in ("do", "re", "mi", "fa", "sol", "la") else str(v))} ▾</span>')
 
 
 def col(color):
@@ -82,8 +118,8 @@ def _parts(parts):
     for p in parts:
         if isinstance(p, Input):
             out.append(p.html)
-        else:
-            out.append(f'<span class="mb-t">{escape(str(p))}</span>')
+        elif _tx(str(p)):
+            out.append(f'<span class="mb-t">{escape(_tx(str(p)))}</span>')
     return ''.join(out)
 
 
@@ -140,15 +176,17 @@ def programa(*guiones, libs=None):
     cuerpo = ''.join(guiones)
     cats = ''.join(f'<span class="mb-cat" style="--c:{COL[c]}">{NOMBRE_CAT[c]}</span>' for c in _cats_usadas(cuerpo))
     html = ('<div class="mb-win"><div class="mb-bar"><span class="mb-logo"></span><span class="mb-ico">⚙</span><span class="mb-ico">🌐</span>'
-            '<span class="mb-ico">▤</span><span class="mb-fill"></span><span class="mb-usb" title="Placa conectada"></span>'
-            '<span class="mb-stop" title="Parar"></span><span class="mb-go" title="Empezar"></span></div>'
+            '<span class="mb-ico">▤</span><span class="mb-fill"></span>'
+            + ('<span class="mb-usb" title="Board connected"></span><span class="mb-stop" title="Stop"></span><span class="mb-go" title="Start"></span></div>' if EN else
+               '<span class="mb-usb" title="Placa conectada"></span><span class="mb-stop" title="Parar"></span><span class="mb-go" title="Empezar"></span></div>')
+            + 
             f'<div class="mb-body"><div class="mb-side">{cats}</div><div class="mb-prog">{cuerpo}</div></div></div>')
     if libs:
-        html += ('<p class="ext"><b>Bibliotecas:</b> ' + ', '.join(f'<span class="lib">{escape(l)}</span>' for l in libs)
-                 + '. Añádelas con el botón <b>+</b> de la paleta.</p>')
+        html += (('<p class="ext"><b>Libraries:</b> ' if EN else '<p class="ext"><b>Bibliotecas:</b> ') + ', '.join(f'<span class="lib">{escape(_LIB.get(l, l) if EN else l)}</span>' for l in libs)
+                 + ('. Add them with the <b>+</b> button in the palette.</p>' if EN else '. Añádelas con el botón <b>+</b> de la paleta.</p>'))
     return html
 
 
 def chip(cat, text):
     """Bloque pequeño dentro de un párrafo."""
-    return f'<span class="bq" style="--c:{COL[cat]}" title="MicroBlocks · {NOMBRE_CAT[cat]}">{escape(text)}</span>'
+    return f'<span class="bq" style="--c:{COL[cat]}" title="MicroBlocks · {NOMBRE_CAT[cat]}">{escape(_tx(text))}</span>'

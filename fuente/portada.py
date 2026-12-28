@@ -3,7 +3,12 @@ from html import escape
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'arte'))
 from hero import hero as _hero  # noqa: E402
+from idioma import EN as _EN  # noqa: E402
 HERO_SVG = _hero()
+if _EN:
+    HERO_SVG = (HERO_SVG.replace('ESTACIÓN DE TIERRA', 'GROUND STATION').replace(
+        'Un CanSat baja en paracaídas sobre campos y un pueblo y envía la temperatura y la altura a una estación de tierra con una placa con pantalla OLED y un portátil',
+        'A CanSat comes down by parachute over fields and a village, sending temperature and altitude to a ground station with an OLED board and a laptop'))
 
 
 def portada_html(secciones, n_prog):

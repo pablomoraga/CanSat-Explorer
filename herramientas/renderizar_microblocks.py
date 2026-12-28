@@ -4,13 +4,14 @@ MicroBlocks lee el trozo de texto «script» de un PNG cuando se suelta en el ed
 (cargando las bibliotecas de la línea «depends»), igual que hace con las imágenes que exporta él mismo.
 
 Uso: python fuente/build.py ; python herramientas/renderizar_microblocks.py ; abrir http://localhost:8792/ ;
-     cuando termine, volver a construir la web. Opción --todo para regenerarlas todas."""
+     cuando termine, volver a construir la web. Opción --todo para regenerarlas todas y --en para las de la versión inglesa."""
 import base64, json, os, re, struct, sys, zlib
 from http.server import HTTPServer, SimpleHTTPRequestHandler
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PEND = os.path.join(ROOT, 'fuente', '_salida', 'microblocks-pendientes.json')
-DEST = os.path.join(ROOT, 'fuente', 'estatico', 'img', 'microblocks')
+EN = '--en' in sys.argv   # imágenes con los nombres de los bloques en inglés
+PEND = os.path.join(ROOT, 'fuente', '_salida', 'microblocks-pendientes-en.json' if EN else 'microblocks-pendientes.json')
+DEST = os.path.join(ROOT, 'fuente', 'estatico', 'img', 'microblocks', *(['en'] if EN else []))
 CSS_FILE = os.path.join(ROOT, 'fuente', 'estatico', 'css', 'estilo.css')
 
 def css_bloques():

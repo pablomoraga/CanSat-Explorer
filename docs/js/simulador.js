@@ -4,6 +4,8 @@
    Cada reto ejecuta el mismo programa que su solución; los valores de los bloques se pueden cambiar. */
 (function () {
   'use strict';
+  var EN = document.documentElement.lang === 'en';
+  var L = function (es, en) { return EN ? en : es; };
 
   // ------------------------------------------------------------ letras de 5 filas (diseño propio)
   var F = {
@@ -159,9 +161,9 @@
     var r = RETOS[this.raiz.dataset.reto];
     if (r && r.tareas) r.tareas.forEach(function (t) { t(this, id).catch(function () { }); }, this);
   };
-  Sim.prototype.para = function () { this.vivo++; this.borra(); this.raiz.classList.remove('encendida'); this.estado('Placa parada.'); };
+  Sim.prototype.para = function () { this.vivo++; this.borra(); this.raiz.classList.remove('encendida'); this.estado(L('Placa parada.', 'Board stopped.')); };
   Sim.prototype.evento = function (b) {
-    if (!this.raiz.classList.contains('encendida')) { this.estado('Primero pulsa <b>▶ Ejecutar</b>.'); return; }
+    if (!this.raiz.classList.contains('encendida')) { this.estado(L('Primero pulsa <b>▶ Ejecutar</b>.', 'First press <b>▶ Run</b>.')); return; }
     var r = RETOS[this.raiz.dataset.reto];
     if (r && r.boton) r.boton(this, b, this.vivo).catch(function () { });
   };
@@ -183,8 +185,8 @@
   var RETOS = {
     'hola-espacio': {
       empezar: function (s, id) {
-        s.estado('Al empezar → <b>anima el texto</b> «' + s.val('texto') + '»');
-        return s.anima(s.val('texto') || ' ', id).then(function () { s.estado('Programa terminado. La pantalla se queda apagada.'); });
+        s.estado(L('Al empezar → <b>anima el texto</b> «', 'When started → <b>scroll text</b> “') + s.val('texto') + L('»', '”'));
+        return s.anima(s.val('texto') || ' ', id).then(function () { s.estado(L('Programa terminado. La pantalla se queda apagada.', 'Program finished. The display stays off.')); });
       }
     },
     'cuenta-atras': {
@@ -192,22 +194,22 @@
         var n = Math.round(s.num('desde')), ms = Math.max(50, s.num('espera')), cuenta = n, veces = Math.min(99, Math.max(0, Math.round(s.num('veces'))));
         var paso = function (i) {
           if (i >= veces) {
-            s.estado('Fin de la repetición → <b>anima el texto</b> «' + s.val('final') + '»');
-            return s.anima(s.val('final'), id).then(function () { s.estado('¡Despegue! Programa terminado.'); });
+            s.estado(L('Fin de la repetición → <b>anima el texto</b> «', 'End of the repeat → <b>scroll text</b> “') + s.val('final') + L('»', '”'));
+            return s.anima(s.val('final'), id).then(function () { s.estado(L('¡Despegue! Programa terminado.', 'Lift-off! Program finished.')); });
           }
           s.caracter(cuenta); s.tono('c', 0, 100);
-          s.estado('Vuelta ' + (i + 1) + ' de ' + veces + ': cuenta = <b>' + cuenta + '</b>');
+          s.estado(L('Vuelta ', 'Loop ') + (i + 1) + L(' de ', ' of ') + veces + L(': cuenta = <b>', ': count = <b>') + cuenta + '</b>');
           return s.espera(ms, id).then(function () { cuenta -= 1; return paso(i + 1); });
         };
         return paso(0);
       }
     },
     'botones-de-mando': {
-      empezar: function (s) { s.estado('Esperando a que pulses el botón <b>A</b> o el <b>B</b> (en la placa o con el teclado).'); return Promise.resolve(); },
+      empezar: function (s) { s.estado(L('Esperando a que pulses el botón <b>A</b> o el <b>B</b> (en la placa o con el teclado).', 'Waiting for you to press button <b>A</b> or <b>B</b> (on the board or with the keyboard).')); return Promise.resolve(); },
       boton: function (s, b) {
         s.mascara(editorMascara(s.raiz, b));
         if (b === 'A') s.tono('g', 1, 200); else s.tono('c', 0, 200);
-        s.estado('Al pulsar el botón <b>' + b + '</b> → muestra su dibujo y pita.');
+        s.estado(L('Al pulsar el botón <b>', 'When button <b>') + b + L('</b> → muestra su dibujo y pita.', '</b> is pressed → show its picture and beep.'));
         return Promise.resolve();
       }
     },
@@ -215,7 +217,7 @@
       empezar: function (s, id) {
         var vuelta = function () {
           var t = Math.round(sensor(s, 'temp', 0.6));
-          s.estado('temperatura (ºC) = <b>' + t + '</b> → anima el texto «' + t + 'C»');
+          s.estado(L('temperatura (ºC) = <b>', 'temperature (°C) = <b>') + t + L('</b> → anima el texto «', '</b> → scroll text “') + t + 'C»');
           return s.anima(t + 'C', id).then(function () { return s.espera(1000, id); }).then(vuelta);
         };
         return vuelta();
@@ -226,7 +228,7 @@
         var vuelta = function () {
           var t = sensor(s, 'temp', 0.3), h = sensor(s, 'hum', 1);
           s.graf.add([t, h]);
-          s.estado('añade al gráfico: temperatura <b style="color:#1f77d0">' + t.toFixed(1) + '</b> y humedad <b style="color:#e8483a">' + h.toFixed(0) + '</b>');
+          s.estado(L('añade al gráfico: temperatura <b style="color:#1f77d0">', 'graph: temperature <b style="color:#1f77d0">') + t.toFixed(1) + L('</b> y humedad <b style="color:#e8483a">', '</b> and humidity <b style="color:#e8483a">') + h.toFixed(0) + '</b>');
           return s.espera(500, id).then(vuelta);
         };
         return vuelta();
@@ -237,7 +239,7 @@
         var vuelta = function () {
           var l = Math.round(sensor(s, 'luz', 2)), u = s.num('umbral'), oscuro = l < u;
           s.mascara(oscuro ? 6693254 : 22511061);
-          s.estado('luz = <b>' + l + '</b> · ¿' + l + ' &lt; ' + u + '? <b>' + (oscuro ? 'sí' : 'no') + '</b> → ' + (oscuro ? 'luna 🌙' : 'si no: sol ☀️'));
+          s.estado(L('luz = <b>', 'light = <b>') + l + L('</b> · ¿', '</b> · ') + l + ' &lt; ' + u + '? <b>' + (oscuro ? L('sí', 'yes') : 'no') + '</b> → ' + (oscuro ? L('luna 🌙', 'moon 🌙') : L('si no: sol ☀️', 'else: sun ☀️')));
           return s.espera(200, id).then(vuelta);
         };
         return vuelta();
@@ -247,15 +249,15 @@
       tareas: [
         function (s, id) {   // guion 1: la gráfica
           var vuelta = function () { s.graf.add([acel(s)]); return s.espera(50, id).then(vuelta); };
-          s.estado('Placa en reposo: el acelerómetro marca unos 10 (la gravedad). Pulsa <b>Soltar la placa</b>.');
+          s.estado(L('Placa en reposo: el acelerómetro marca unos 10 (la gravedad). Pulsa <b>Soltar la placa</b>.', 'Board at rest: the accelerometer reads about 10 (gravity). Press <b>Drop the board</b>.'));
           return vuelta();
         },
         function (s, id) {   // guion 2: si |aceleración z| > umbral → TOCADO
           var vuelta = function () {
             var z = acel(s);
             if (Math.abs(z) > s.num('umbral')) {
-              s.estado('|aceleración z| = <b>' + Math.abs(z).toFixed(0) + '</b> &gt; ' + s.num('umbral') + ' → ¡aterrizaje! <b>TOCADO</b>');
-              return s.anima('TOCADO', id).then(function () { s.tono('a', 1, 500); return s.espera(500, id); }).then(vuelta);
+              s.estado(L('|aceleración z| = <b>', '|acceleration z| = <b>') + Math.abs(z).toFixed(0) + '</b> &gt; ' + s.num('umbral') + L(' → ¡aterrizaje! <b>TOCADO</b>', ' → landing! <b>LANDED</b>'));
+              return s.anima(L('TOCADO', 'LANDED'), id).then(function () { s.tono('a', 1, 500); return s.espera(500, id); }).then(vuelta);
             }
             return s.espera(20, id).then(vuelta);
           };
@@ -290,7 +292,7 @@
     raiz.querySelector('.sim-stop').addEventListener('click', function () { s.para(); });
     raiz.querySelectorAll('.sim-editor').forEach(function (ed) {
       var n = +ed.dataset.mask, h = '';
-      for (var i = 0; i < 25; i++) h += '<button type="button" aria-label="Luz ' + (i + 1) + '"' + (n >> i & 1 ? ' class="on"' : '') + '></button>';
+      for (var i = 0; i < 25; i++) h += L('<button type="button" aria-label="Luz ', '<button type="button" aria-label="LED ') + (i + 1) + '"' + (n >> i & 1 ? ' class="on"' : '') + '></button>';
       ed.innerHTML = h;
       ed.addEventListener('click', function (e) {
         if (e.target.tagName !== 'BUTTON') return;

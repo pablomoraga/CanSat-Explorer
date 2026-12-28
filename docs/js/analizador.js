@@ -4,6 +4,8 @@
    compara vuelos y exporta la gráfica a PNG y los datos con fases a CSV. Todo en el navegador. */
 (function () {
   'use strict';
+  var EN = document.documentElement.lang === 'en';
+  var LG = function (es, en) { return EN ? en : es; };
   var R = document.getElementById('anv');
   if (!R) return;
   var $ = function (s) { return R.querySelector(s); };
@@ -12,11 +14,11 @@
   var COLORES = ['#1767c2', '#e8483a', '#2f9e55', '#8e44ad', '#ef8a00', '#00897b'];
   var VUELO_COL = ['#1767c2', '#e8483a', '#2f9e55', '#8e44ad', '#ef8a00'];
   var FASES = [
-    { n: 'En el suelo', c: 'rgba(110,120,140,.10)', t: '#5a6478' },
-    { n: 'Subida', c: 'rgba(23,103,194,.10)', t: '#1767c2' },
-    { n: 'Arriba', c: 'rgba(142,68,173,.12)', t: '#8e44ad' },
-    { n: 'Bajada', c: 'rgba(239,138,0,.14)', t: '#c46a00' },
-    { n: 'Aterrizado', c: 'rgba(47,158,85,.11)', t: '#2f9e55' }
+    { n: LG('En el suelo', 'On the ground'), c: 'rgba(110,120,140,.10)', t: '#5a6478' },
+    { n: LG('Subida', 'Climb'), c: 'rgba(23,103,194,.10)', t: '#1767c2' },
+    { n: LG('Arriba', 'At the top'), c: 'rgba(142,68,173,.12)', t: '#8e44ad' },
+    { n: LG('Bajada', 'Descent'), c: 'rgba(239,138,0,.14)', t: '#c46a00' },
+    { n: LG('Aterrizado', 'Landed'), c: 'rgba(47,158,85,.11)', t: '#2f9e55' }
   ];
 
   // Estado
@@ -33,7 +35,7 @@
     if (x === null || x === undefined || isNaN(x)) return '–';
     var s = x.toFixed(d === undefined ? 1 : d);
     if (/^-0(\.0*)?$/.test(s)) s = s.slice(1);   // sin «-0,0»
-    return s.replace('.', ',');
+    return EN ? s : s.replace('.', ',');
   };
   var mediana = function (a) { var b = a.slice().sort(function (x, y) { return x - y; }); return b.length ? b[b.length >> 1] : NaN; };
 
@@ -139,11 +141,11 @@
     return d;
   }
   function nombreBonito(c) {
-    if (/^tem/.test(c)) return 'Temperatura';
-    if (/^hum/.test(c)) return 'Humedad';
-    if (/^(alt|altura|altitud)/.test(c)) return 'Altura';
-    if (/^pres/.test(c)) return 'Presión';
-    if (/^(luz|light)/.test(c)) return 'Luz';
+    if (/^tem/.test(c)) return LG('Temperatura', 'Temperature');
+    if (/^hum/.test(c)) return LG('Humedad', 'Humidity');
+    if (/^(alt|altura|altitud)/.test(c)) return LG('Altura', 'Altitude');
+    if (/^pres/.test(c)) return LG('Presión', 'Pressure');
+    if (/^(luz|light)/.test(c)) return LG('Luz', 'Light');
     return c.charAt(0).toUpperCase() + c.slice(1);
   }
 
@@ -233,7 +235,7 @@
     var L = lienzo(), W = L.W, H = L.H;
     GEO = null;
     if (modo === 'comparar') return dibujaComparar(W, H);
-    if (!D) return vacio(W, H, 'Pega o abre un CSV, o pulsa «Datos de ejemplo».');
+    if (!D) return vacio(W, H, LG('Pega o abre un CSV, o pulsa «Datos de ejemplo».', 'Paste or open a CSV, or press an example.'));
     if (modo === 'xy') return dibujaXY(W, H);
     dibujaTiempo(W, H);
   }
@@ -293,10 +295,10 @@
     }
     g.strokeStyle = '#141d33'; g.lineWidth = 1.5;
     g.beginPath(); g.moveTo(m.l, m.t); g.lineTo(m.l, H - m.b); g.lineTo(W - m.r, H - m.b); g.stroke();
-    texto('tiempo (segundos)', W - m.r, H - 6, { alin: 'right' });
+    texto(LG('tiempo (segundos)', 'time (seconds)'), W - m.r, H - 6, { alin: 'right' });
     texto(ser[0].nombre + (ser[0].unidad ? ' (' + ser[0].unidad + ')' : ''), m.l, 14, { peso: '700', color: ser[0].color });
     if (ser[1]) texto(ser[1].nombre + (ser[1].unidad ? ' (' + ser[1].unidad + ')' : ''), W - m.r, 14, { alin: 'right', peso: '700', color: ser[1].color });
-    if (ser[2]) texto(ser.slice(2).map(function (s) { return s.nombre; }).join(', ') + ': escala propia', W / 2, 14, { alin: 'center', color: '#5a6478' });
+    if (ser[2]) texto(ser.slice(2).map(function (s) { return s.nombre; }).join(', ') + LG(': escala propia', ': own scale'), W / 2, 14, { alin: 'center', color: '#5a6478' });
     // líneas
     g.save(); g.beginPath(); g.rect(m.l, m.t - 4, W - m.l - m.r, H - m.t - m.b + 8); g.clip();
     ser.forEach(function (s, i) {
@@ -327,7 +329,7 @@
       if (ia >= 0) {
         var Ya = escalas[ia].Y, kM = D.info.kMax, xa2 = X(D.t[kM]), ya = Ya(D.alt.suave[kM]);
         g.fillStyle = '#141d33'; g.beginPath(); g.arc(xa2, ya, 5, 0, 7); g.fill();
-        texto('apogeo ' + fmt(D.info.apogeo) + ' m', xa2, ya - 10, { alin: 'center', peso: '800', color: '#141d33', tam: 12 });
+        texto(LG('apogeo ', 'apogee ') + fmt(D.info.apogeo) + ' m', xa2, ya - 10, { alin: 'center', peso: '800', color: '#141d33', tam: 12 });
       }
     }
     g.restore();
@@ -344,14 +346,14 @@
       var cx = X(D.t[kk]);
       g.strokeStyle = 'rgba(20,29,51,.55)'; g.setLineDash([4, 4]); g.lineWidth = 1;
       g.beginPath(); g.moveTo(cx, m.t); g.lineTo(cx, H - m.b); g.stroke(); g.setLineDash([]);
-      var lineas = [['t = ' + fmt(D.t[kk], 1) + ' s', '#141d33']];
+      var lineas = [[LG('t = ', 't = ') + fmt(D.t[kk], 1) + ' s', '#141d33']];
       ser.forEach(function (s, i) {
         var val = suave ? s.suave[kk] : s.bruto[kk];
         g.fillStyle = s.color; g.beginPath(); g.arc(cx, escalas[i].Y(val), 4.5, 0, 7); g.fill();
         lineas.push([s.nombre + ': ' + fmt(val, s.esAlt ? 1 : 1) + ' ' + s.unidad, s.color]);
       });
-      if (D.vel) lineas.push(['velocidad: ' + fmt(D.vel[kk], 1) + ' m/s', '#c46a00']);
-      if (D.fase) lineas.push(['fase: ' + FASES[D.fase[kk]].n, FASES[D.fase[kk]].t]);
+      if (D.vel) lineas.push([LG('velocidad: ', 'speed: ') + fmt(D.vel[kk], 1) + ' m/s', '#c46a00']);
+      if (D.fase) lineas.push([LG('fase: ', 'phase: ') + FASES[D.fase[kk]].n, FASES[D.fase[kk]].t]);
       caja(cx, raton.y, lineas, W, H);
     }
   }
@@ -367,7 +369,7 @@
 
   function dibujaXY(W, H) {
     var sx = D.series[+$('#anv-x').value], sy = D.series[+$('#anv-y').value];
-    if (!sx || !sy) return vacio(W, H, 'Elige qué va en cada eje.');
+    if (!sx || !sy) return vacio(W, H, LG('Elige qué va en cada eje.', 'Choose what goes on each axis.'));
     var m = { l: 60, r: 20, t: 30, b: 44 };
     var ks = []; for (var k = 0; k < D.n; k++) if (!D.fase || (D.fase[k] >= 1 && D.fase[k] <= 3) || !$('#anv-solovuelo').checked) ks.push(k);
     if (ks.length < 2) ks = D.t.map(function (_, j) { return j; });
@@ -397,24 +399,24 @@
       g.moveTo(X(rx[0]), Y(r.m * rx[0] + r.b)); g.lineTo(X(rx[1]), Y(r.m * rx[1] + r.b)); g.stroke(); g.setLineDash([]); g.restore();
     }
     if (D.fase) {
-      texto('● subida', m.l + 10, m.t + 14, { color: '#1767c2', peso: '700' });
-      texto('● arriba', m.l + 80, m.t + 14, { color: '#8e44ad', peso: '700' });
-      texto('● bajada', m.l + 146, m.t + 14, { color: '#ef8a00', peso: '700' });
+      texto(LG('● subida', '● climb'), m.l + 10, m.t + 14, { color: '#1767c2', peso: '700' });
+      texto(LG('● arriba', '● top'), m.l + 80, m.t + 14, { color: '#8e44ad', peso: '700' });
+      texto(LG('● bajada', '● descent'), m.l + 146, m.t + 14, { color: '#ef8a00', peso: '700' });
     }
-    if (r) texto('- - tendencia: ' + fmt(r.m, Math.abs(r.m) >= 10 ? 0 : (Math.abs(r.m) >= 1 ? 1 : 3)) + ' ' + (sy.unidad || '') + ' por cada ' + (sx.unidad || 'unidad'), W - m.r - 4, m.t + 14, { alin: 'right', color: '#141d33' });
+    if (r) texto(LG('- - tendencia: ', '- - trend: ') + fmt(r.m, Math.abs(r.m) >= 10 ? 0 : (Math.abs(r.m) >= 1 ? 1 : 3)) + ' ' + (sy.unidad || '') + LG(' por cada ', ' per ') + (sx.unidad || LG('unidad', 'unit')), W - m.r - 4, m.t + 14, { alin: 'right', color: '#141d33' });
     GEO = { xy: true, puntos: puntos };
     if (raton) {
       var mejor = null, dmin = 400;
       puntos.forEach(function (p) { var dd = (p.x - raton.x) * (p.x - raton.x) + (p.y - raton.y) * (p.y - raton.y); if (dd < dmin) { dmin = dd; mejor = p; } });
       if (mejor) {
         g.strokeStyle = '#141d33'; g.lineWidth = 2; g.beginPath(); g.arc(mejor.x, mejor.y, 7, 0, 7); g.stroke();
-        caja(mejor.x, mejor.y, [['t = ' + fmt(D.t[mejor.j], 1) + ' s', '#141d33'], [sx.nombre + ': ' + fmt(sx.suave[mejor.j]) + ' ' + sx.unidad, sx.color], [sy.nombre + ': ' + fmt(sy.suave[mejor.j]) + ' ' + sy.unidad, sy.color]], W, H);
+        caja(mejor.x, mejor.y, [[LG('t = ', 't = ') + fmt(D.t[mejor.j], 1) + ' s', '#141d33'], [sx.nombre + ': ' + fmt(sx.suave[mejor.j]) + ' ' + sx.unidad, sx.color], [sy.nombre + ': ' + fmt(sy.suave[mejor.j]) + ' ' + sy.unidad, sy.color]], W, H);
       }
     }
   }
 
   function dibujaComparar(W, H) {
-    if (!vuelos.length) return vacio(W, H, 'Guarda al menos un vuelo con «Añadir a la comparación».');
+    if (!vuelos.length) return vacio(W, H, LG('Guarda al menos un vuelo con «Añadir a la comparación».', 'Save at least one flight with “Add to comparison”.'));
     var m = { l: 58, r: 18, t: 34, b: 40 };
     // se alinean en el momento de la suelta (t = 0)
     var tr = vuelos.map(function (v) { return v.t.map(function (x) { return x - v.tSuelta; }); });
@@ -428,9 +430,9 @@
     for (var t = Math.ceil(rt[0] / pt) * pt; t <= rt[1]; t += pt) texto(fmt(t, 0) + ' s', X(t), H - m.b + 16, { alin: 'center', mono: true });
     g.strokeStyle = '#141d33'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(m.l, m.t); g.lineTo(m.l, H - m.b); g.lineTo(W - m.r, H - m.b); g.stroke();
     g.setLineDash([3, 4]); g.beginPath(); g.moveTo(X(0), m.t); g.lineTo(X(0), H - m.b); g.stroke(); g.setLineDash([]);
-    texto('suelta', X(0) + 4, H - m.b - 6, { peso: '700', color: '#141d33' });
-    texto('Altura (m)', m.l, 16, { peso: '700', color: '#141d33' });
-    texto('segundos desde la suelta', W - m.r, H - 6, { alin: 'right' });
+    texto(LG('suelta', 'release'), X(0) + 4, H - m.b - 6, { peso: '700', color: '#141d33' });
+    texto(LG('Altura (m)', 'Altitude (m)'), m.l, 16, { peso: '700', color: '#141d33' });
+    texto(LG('segundos desde la suelta', 'seconds since release'), W - m.r, H - 6, { alin: 'right' });
     var lx = m.l + 110;
     vuelos.forEach(function (vu, i) {
       g.strokeStyle = vu.color; g.lineWidth = 2.8; g.beginPath();
@@ -446,28 +448,28 @@
   function resumen() {
     var c = $('.anv-res'), i = D.info, h = [];
     var tarjeta = function (t, v, ex) { h.push('<div><small>' + t + '</small><b>' + v + '</b>' + (ex ? '<span>' + ex + '</span>' : '') + '</div>'); };
-    tarjeta('Medidas', D.n, 'durante ' + fmt(D.t[D.n - 1], 0) + ' s');
+    tarjeta(LG('Medidas', 'Readings'), D.n, LG('durante ', 'over ') + fmt(D.t[D.n - 1], 0) + ' s');
     if (D.alt) {
-      tarjeta('Apogeo', fmt(i.apogeo) + ' m', 'a los ' + fmt(i.tApogeo, 0) + ' s');
-      tarjeta('Velocidad de subida', fmt(i.vSube) + ' m/s', 'media en la subida');
-      tarjeta('Tiempo de bajada', isNaN(i.tBajada) ? '–' : fmt(i.tBajada, 0) + ' s', 'de la suelta al suelo');
-      tarjeta('Velocidad de bajada', fmt(i.vBaja) + ' m/s', isNaN(i.vBaja) ? '' : '= ' + fmt(i.vBaja * 3.6, 0) + ' km/h · máx. ' + fmt(i.vMaxBaja) + ' m/s');
+      tarjeta(LG('Apogeo', 'Apogee'), fmt(i.apogeo) + ' m', LG('a los ', 'at ') + fmt(i.tApogeo, 0) + ' s');
+      tarjeta(LG('Velocidad de subida', 'Climb speed'), fmt(i.vSube) + ' m/s', LG('media en la subida', 'average while climbing'));
+      tarjeta(LG('Tiempo de bajada', 'Descent time'), isNaN(i.tBajada) ? '–' : fmt(i.tBajada, 0) + ' s', LG('de la suelta al suelo', 'from release to ground'));
+      tarjeta(LG('Velocidad de bajada', 'Descent speed'), fmt(i.vBaja) + ' m/s', isNaN(i.vBaja) ? '' : LG('= ', '= ') + fmt(i.vBaja * 3.6, 0) + LG(' km/h · máx. ', ' km/h · max. ') + fmt(i.vMaxBaja) + ' m/s');
     }
     if (i.tMin !== undefined) {
-      tarjeta('Temperatura', fmt(i.tMin) + ' a ' + fmt(i.tMax) + ' ºC', 'mínima y máxima');
-      if (!isNaN(i.gradiente)) tarjeta('Temperatura y altura', (i.gradiente > 0 ? '+' : '') + fmt(i.gradiente, 2) + ' ºC', 'por cada 10 m que sube');
+      tarjeta(LG('Temperatura', 'Temperature'), fmt(i.tMin) + LG(' a ', ' to ') + fmt(i.tMax) + ' ºC', LG('mínima y máxima', 'minimum and maximum'));
+      if (!isNaN(i.gradiente)) tarjeta(LG('Temperatura y altura', 'Temperature and altitude'), (i.gradiente > 0 ? '+' : '') + fmt(i.gradiente, 2) + ' ºC', LG('por cada 10 m que sube', 'for every 10 m it climbs'));
     }
     var nr = 0; D.series.forEach(function (s) { s.raros.forEach(function (r) { if (r) nr++; }); });
-    tarjeta('Datos raros', nr, nr ? ($('#anv-limpia').checked ? 'corregidos' : 'marcados con un círculo rojo') : 'ninguno');
+    tarjeta(LG('Datos raros', 'Odd readings'), nr, nr ? ($('#anv-limpia').checked ? LG('corregidos', 'corrected') : LG('marcados con un círculo rojo', 'marked with a red circle')) : LG('ninguno', 'none'));
     c.innerHTML = h.join('');
     // veredicto de la bajada
     var vd = $('.anv-veredicto');
     if (D.alt && !isNaN(i.vBaja)) {
       var v = i.vBaja, txt, cls;
-      if (v < 2) { txt = 'Muy lento: el paracaídas frena mucho, pero el viento lo puede llevar lejos.'; cls = 'ok'; }
-      else if (v < 5) { txt = '¡Bajada suave! Por debajo de 5 m/s, el objetivo de CanSat Explorer.'; cls = 'ok'; }
-      else if (v < 8) { txt = 'Algo rápido: prueba un paracaídas más grande o con menos agujero central.'; cls = 'medio'; }
-      else { txt = 'Demasiado rápido para un vuelo corto. Los CanSat europeos, desde 1000 m, buscan 8–11 m/s.'; cls = 'mal'; }
+      if (v < 2) { txt = LG('Muy lento: el paracaídas frena mucho, pero el viento lo puede llevar lejos.', 'Very slow: the parachute brakes a lot, but the wind may carry it far away.'); cls = 'ok'; }
+      else if (v < 5) { txt = LG('¡Bajada suave! Por debajo de 5 m/s, el objetivo de CanSat Explorer.', 'Soft descent! Below 5 m/s, the CanSat Explorer target.'); cls = 'ok'; }
+      else if (v < 8) { txt = LG('Algo rápido: prueba un paracaídas más grande o con menos agujero central.', 'A bit fast: try a bigger parachute or a smaller spill hole.'); cls = 'medio'; }
+      else { txt = LG('Demasiado rápido para un vuelo corto. Los CanSat europeos, desde 1000 m, buscan 8–11 m/s.', 'Too fast for a short flight. European CanSats, dropped from 1000 m, aim for 8–11 m/s.'); cls = 'mal'; }
       vd.className = 'anv-veredicto ' + cls; vd.textContent = txt; vd.hidden = false;
     } else vd.hidden = true;
     $('#anv-sin-alt').hidden = !!D.alt;
@@ -483,7 +485,7 @@
     var antes = nuevo ? null : $$('.anv-series input').map(function (i) { return i.checked; });
     D = calcula(bruto, opciones());
     if (nuevo) zoom = null;
-    $('#anv-suav-n').textContent = $('#anv-suav').value === '1' ? 'sin suavizar' : 'media de ' + $('#anv-suav').value + ' medidas';
+    $('#anv-suav-n').textContent = $('#anv-suav').value === '1' ? LG('sin suavizar', 'no smoothing') : LG('media de ', 'average of ') + $('#anv-suav').value + LG(' medidas', ' readings');
     // casillas de series
     $('.anv-series').innerHTML = D.series.map(function (s, k) {
       var on = antes ? antes[k] : (s.esAlt || (k === D.series.indexOf(D.alt) + 1 && /^tem/.test(s.clave)) || (!D.alt && k < 2) || (D.alt && /^tem/.test(s.clave)));
@@ -506,14 +508,14 @@
   }
   function carga(txt, nombre) {
     var b = leer(txt);
-    if (!b || b.cols[0].length < 3) { aviso('No encuentro datos: cada línea debe tener números separados por comas.'); return; }
-    bruto = b; bruto.nombre = nombre || 'Vuelo ' + (vuelos.length + 1);
+    if (!b || b.cols[0].length < 3) { aviso(LG('No encuentro datos: cada línea debe tener números separados por comas.', 'No data found: each line must have numbers separated by commas.')); return; }
+    bruto = b; bruto.nombre = nombre || LG('Vuelo ', 'Flight ') + (vuelos.length + 1);
     // la caja negra guarda la altura en centímetros: se detecta sola, pero se puede cambiar
     var iA = buscaCol(b.cab, /^(alt|altura|altitud)/);
     var maxA = iA >= 0 ? Math.max.apply(null, b.cols[iA].filter(isFinite)) : 0;
     $('#anv-cm').checked = iA >= 0 && (b.cab[iA] === 'alt' || maxA > 300);
     $('#anv-nombre').value = bruto.nombre;
-    aviso(b.cols[0].length + ' medidas y ' + b.cab.length + ' columnas: ' + b.cab.join(', ') + '.');
+    aviso(b.cols[0].length + LG(' medidas y ', ' readings and ') + b.cab.length + LG(' columnas: ', ' columns: ') + b.cab.join(', ') + '.');
     if (modo === 'comparar') ponModo('tiempo');
     recalcula(true);
   }
@@ -553,9 +555,9 @@
   $$('.anv-modos button').forEach(function (b) { b.addEventListener('click', function () { ponModo(b.dataset.modo); }); });
   $('#anv-vertodo').addEventListener('click', function () { zoom = null; dibuja(); });
   $('#anv-png').addEventListener('click', function () {
-    var nombre = (bruto && bruto.nombre ? bruto.nombre : 'vuelo').replace(/[^\w\-áéíóúñ ]/gi, '').trim().replace(/\s+/g, '-');
+    var nombre = (bruto && bruto.nombre ? bruto.nombre : LG('vuelo', 'flight')).replace(/[^\w\-áéíóúñ ]/gi, '').trim().replace(/\s+/g, '-');
     var r = raton; raton = null; dibuja();
-    descarga('cansat-' + nombre + (modo === 'tiempo' ? '' : '-' + modo) + '.png', cv.toDataURL('image/png'));
+    descarga(LG('cansat-', 'cansat-') + nombre + (modo === 'tiempo' ? '' : '-' + modo) + '.png', cv.toDataURL('image/png'));
     raton = r;
   });
   $('#anv-csv').addEventListener('click', function () {
@@ -570,19 +572,19 @@
       if (D.fase) f.push(D.vel[k].toFixed(2), FASES[D.fase[k]].n);
       filas.push(f.join(','));
     }
-    descarga('cansat-' + (bruto.nombre || 'vuelo') + '-con-fases.csv', URL.createObjectURL(new Blob([filas.join('\n')], { type: 'text/csv' })));
+    descarga(LG('cansat-', 'cansat-') + (bruto.nombre || LG('vuelo', 'flight')) + LG('-con-fases.csv', '-with-phases.csv'), URL.createObjectURL(new Blob([filas.join('\n')], { type: 'text/csv' })));
   });
   $('#anv-guardar').addEventListener('click', function () {
-    if (!D || !D.alt) { aviso('Para comparar hace falta una columna de altura.'); return; }
-    var nombre = $('#anv-nombre').value.trim() || 'Vuelo ' + (vuelos.length + 1);
+    if (!D || !D.alt) { aviso(LG('Para comparar hace falta una columna de altura.', 'To compare you need an altitude column.')); return; }
+    var nombre = $('#anv-nombre').value.trim() || LG('Vuelo ', 'Flight ') + (vuelos.length + 1);
     vuelos.push({ nombre: nombre, t: D.t.slice(), alt: D.alt.suave.map(function (a) { return a - D.info.suelo; }), tSuelta: D.info.tSuelta, vBaja: D.info.vBaja, color: VUELO_COL[vuelos.length % VUELO_COL.length] });
     if (vuelos.length > 5) vuelos.shift();
-    listaVuelos(); aviso('«' + nombre + '» añadido a la comparación (' + vuelos.length + ').');
+    listaVuelos(); aviso(LG('«', '“') + nombre + LG('» añadido a la comparación (', '” added to the comparison (') + vuelos.length + ').');
   });
   function listaVuelos() {
     $('.anv-vuelos').innerHTML = vuelos.length ? vuelos.map(function (v, i) {
-      return '<li style="--c:' + v.color + '"><b>' + v.nombre.replace(/</g, '&lt;') + '</b> · ' + fmt(v.vBaja) + ' m/s <button type="button" data-quita="' + i + '" aria-label="Quitar">✕</button></li>';
-    }).join('') : '<li class="vacio">Aún no hay vuelos guardados.</li>';
+      return '<li style="--c:' + v.color + '"><b>' + v.nombre.replace(/</g, '&lt;') + '</b> · ' + fmt(v.vBaja) + ' m/s <button type="button" data-quita="' + i + LG('" aria-label="Quitar">✕</button></li>', '" aria-label="Remove">✕</button></li>');
+    }).join('') : LG('<li class="vacio">Aún no hay vuelos guardados.</li>', '<li class="vacio">No saved flights yet.</li>');
     $$('[data-quita]').forEach(function (b) { b.addEventListener('click', function () { vuelos.splice(+b.dataset.quita, 1); vuelos.forEach(function (v, i) { v.color = VUELO_COL[i]; }); listaVuelos(); dibuja(); }); });
     if (modo === 'comparar') dibuja();
   }

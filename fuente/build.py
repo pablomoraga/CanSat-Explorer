@@ -290,6 +290,8 @@ def main():
     if os.path.isdir(SALIDA):
         shutil.rmtree(SALIDA)  # en español borra también docs/en: se regenera justo después
     shutil.copytree(ESTATICO, SALIDA)
+    if LANG == 'en' and os.path.isdir(os.path.join(AQUI, 'en', 'estatico')):
+        shutil.copytree(os.path.join(AQUI, 'en', 'estatico'), SALIDA, dirs_exist_ok=True)
     escribir(os.path.join(SALIDA, 'index.html'),
              documento(f'{SITIO} · {T["home_t"]}', portada_html(SECCIONES, N_RETOS), '', descripcion=T['home_d']))
     total = 0

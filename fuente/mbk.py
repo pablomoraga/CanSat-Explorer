@@ -25,7 +25,14 @@ def _load_po():
     return out
 PO = _load_po()
 
+from idioma import EN as _EN  # noqa: E402
+
+
 def tr(s):
+    # en inglés, MicroBlocks usa el texto original de las especificaciones
+    if _EN:
+        # las notas van como 'nt;c': en inglés MicroBlocks muestra C, D, E…
+        return s[3:].upper() if s.startswith('nt;') else s
     return PO.get(s) or PO.get(s.strip()) or s
 
 # ------------------------------------------------------------------ especificaciones

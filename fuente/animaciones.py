@@ -2,6 +2,7 @@
 
 Respetan «reducir movimiento» del sistema (ver estilo.css).
 """
+from idioma import t as tt
 import os
 import sys
 
@@ -36,7 +37,7 @@ def _paquetes(path, etiquetas, dur=3.6):
     return ''.join(s)
 
 
-MISION = f'''<figure class="anim"><svg viewBox="0 0 560 330" role="img" aria-label="Animación de la misión: el cohete sube, suelta el CanSat, se abre el paracaídas, baja midiendo y envía los datos a la estación de tierra">
+MISION = f'''<figure class="anim"><svg viewBox="0 0 560 330" role="img" aria-label="{tt('Animación de la misión: el cohete sube, suelta el CanSat, se abre el paracaídas, baja midiendo y envía los datos a la estación de tierra', 'Mission animation: the rocket climbs, releases the CanSat, the parachute opens and it comes down measuring and sending data to the ground station')}">
 {_DEFS}<clipPath id="m-marco"><rect width="560" height="330" rx="16"/></clipPath>
 <g clip-path="url(#m-marco)">
 <g transform="translate(0 -110)">{_FONDO}</g>
@@ -53,15 +54,15 @@ MISION = f'''<figure class="anim"><svg viewBox="0 0 560 330" role="img" aria-lab
 <g class="am-datos">{_paquetes("M230 190C300 180 380 200 420 240", [("T=18", "#d3732a"), ("A=312", "#1f63c6"), ("P=978", "#2f9e55")])}</g>
 {_estacion(330, 214, .9)}
 <g font-family="system-ui,sans-serif" font-size="16" font-weight="800" fill="#fff" stroke="#0b1a3a" stroke-width="4" paint-order="stroke">
-<text class="am-f f1" x="20" y="32">1 · El cohete sube</text>
-<text class="am-f f2" x="20" y="32">2 · Suelta el CanSat</text>
-<text class="am-f f3" x="20" y="32">3 · Se abre el paracaídas</text>
-<text class="am-f f4" x="20" y="32">4 · Mide y envía los datos</text>
-<text class="am-f f5" x="20" y="32">5 · ¡Aterrizaje! Pitido para encontrarlo</text>
+<text class="am-f f1" x="20" y="32">{tt("1 · El cohete sube", "1 · The rocket climbs")}</text>
+<text class="am-f f2" x="20" y="32">{tt("2 · Suelta el CanSat", "2 · It releases the CanSat")}</text>
+<text class="am-f f3" x="20" y="32">{tt("3 · Se abre el paracaídas", "3 · The parachute opens")}</text>
+<text class="am-f f4" x="20" y="32">{tt("4 · Mide y envía los datos", "4 · It measures and sends data")}</text>
+<text class="am-f f5" x="20" y="32">{tt("5 · ¡Aterrizaje! Pitido para encontrarlo", "5 · Landing! A beep to find it")}</text>
 </g></g>
-</svg><figcaption>Una misión CanSat en 14 segundos.</figcaption></figure>'''
+</svg><figcaption>{tt("Una misión CanSat en 14 segundos.", "A CanSat mission in 14 seconds.")}</figcaption></figure>'''
 
-WIFI = f'''<figure class="anim"><svg viewBox="0 0 560 300" role="img" aria-label="Animación: el CanSat envía mensajes por WiFi a la estación de tierra: una placa receptora con pantalla OLED conectada al portátil con MicroBlocks y un panel web">
+WIFI = f'''<figure class="anim"><svg viewBox="0 0 560 300" role="img" aria-label="{tt('Animación: el CanSat envía mensajes por WiFi a la estación de tierra: una placa receptora con pantalla OLED conectada al portátil con MicroBlocks y un panel web', 'Animation: the CanSat sends WiFi messages to the ground station, a receiver board with an OLED display plugged into a laptop running MicroBlocks and a web panel')}">
 {_DEFS}<clipPath id="w-marco"><rect width="560" height="300" rx="16"/></clipPath>
 <g clip-path="url(#w-marco)">
 <g transform="translate(0 -140)">{_FONDO}</g>
@@ -71,10 +72,10 @@ WIFI = f'''<figure class="anim"><svg viewBox="0 0 560 300" role="img" aria-label
 {_paquetes("M160 110C260 70 360 110 400 190", [("T=18", "#d3732a"), ("A=312", "#1f63c6"), ("H=61", "#2f9e55")], 4.2)}
 {_estacion(330, 190, .95)}
 <g font-family="system-ui,sans-serif" font-size="13" font-weight="800" fill="#fff" stroke="#0b1a3a" stroke-width="4" paint-order="stroke">
-<text x="120" y="290" text-anchor="middle">CanSat (emisor)</text>
-<text x="20" y="28">Cada mensaje: una letra (qué medimos) = un número (cuánto)</text>
+<text x="120" y="290" text-anchor="middle">{tt("CanSat (emisor)", "CanSat (sender)")}</text>
+<text x="20" y="28">{tt("Cada mensaje: una letra (qué medimos) = un número (cuánto)", "Each message: a letter (what we measure) = a number (how much)")}</text>
 </g></g>
-</svg><figcaption>Los mensajes viajan por WiFi del CanSat a la estación de tierra: la placa con OLED los muestra y el portátil los dibuja.</figcaption></figure>'''
+</svg><figcaption>{tt("Los mensajes viajan por WiFi del CanSat a la estación de tierra: la placa con OLED los muestra y el portátil los dibuja.", "Messages travel over WiFi from the CanSat to the ground station: the OLED board shows them and the laptop plots them.")}</figcaption></figure>'''
 
 # página -> animación (va justo después del título y los pósits)
 ANIM = {
