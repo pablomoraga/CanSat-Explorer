@@ -18,7 +18,7 @@ def portada_html(secciones, n_prog):
     return f'''<div class="layout home"><main id="contenido">
 <section class="hero"><div class="hero-txt">
 <p class="kicker">Ciencia, tecnología y espacio · Primaria (8-12 años)</p>
-<h1 class="logo-h1"><img src="img/logo.svg" alt="CanSat Explorer" width="320" height="328"></h1>
+<h1 class="logo-h1"><img src="img/logo.svg" alt="CanSat Explorer" width="320" height="334"></h1>
 <p class="tagline">Un satélite en una lata</p>
 <p class="lead">Construye en clase un minisatélite del tamaño de un bote de refresco con la placa <b>ESP32 micro:STEAMakers</b>, prográmalo con <b>MicroBlocks</b> y lánzalo: mide la temperatura, la presión y la altura mientras baja en paracaídas y envía los datos a tu estación de tierra.</p>
 <p><a class="btn" href="desafio/index.html">Empezar la misión</a> <a class="btn2" href="microblocks/index.html">Aprender MicroBlocks</a></p>

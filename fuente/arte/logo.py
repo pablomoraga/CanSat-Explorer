@@ -15,8 +15,9 @@ import letra_logo as LL  # noqa: E402
 
 CX, CY, R = 200, 262, 150
 SX, SY = 300, 322   # sol grande y lejano, casi en el horizonte, detrás de nubes y colinas
+LATA = 1.6          # aumento de la lata respecto al paracaídas
 DY = 26             # la cinta del título baja sobre la insignia
-COHETE = 'translate(112 214) rotate(36) scale(.92)'   # esbelto y al fondo, dentro del círculo
+COHETE = 'translate(122 290) rotate(32) scale(.75)'   # esbelto, más centrado y al fondo (detrás de nubes y paracaídas)
 
 DEFS = f'''<defs>
 <linearGradient id="g-aro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f6fd0"/><stop offset=".5" stop-color="#173c82"/><stop offset="1" stop-color="#0b1a3a"/></linearGradient>
@@ -194,8 +195,8 @@ def _random(seed):
 
 
 def humo_cohete():
-    return (f'<g filter="url(#f-humo)">{humo(66, 330, 90, 252, 9)}</g>'
-            '<path d="M86 240L64 268M98 248L78 276M76 232L58 256" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".45"/>')
+    return (f'<g filter="url(#f-humo)">{humo(84, 356, 104, 322, 7)}</g>'
+            '<path d="M98 312L84 332M110 318L96 340M88 306L76 324" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".45"/>')
 
 
 def capas_nubes():
@@ -246,6 +247,12 @@ def _cansat_quieto():
     g = CV.cansat('lg-', oscila=False)
     g = re.sub(r'<animateTransform attributeName="transform" type="translate"[^>]*/>', '', g)
     g = re.sub(r'<animateTransform attributeName="transform" type="scale"[^>]*/>', '', g)
+    # la lata, más grande que en la animación para darle protagonismo: crece desde el enganche de los cordones
+    lata = CV._lata('lg-')
+    lata = re.sub(r'<animateTransform attributeName="transform" type="translate"[^>]*/>', '', lata)
+    lata = re.sub(r'<animateTransform attributeName="transform" type="scale"[^>]*/>', '', lata)
+    assert lata in g
+    g = g.replace(lata, f'<g transform="translate(0 {CV.C[1]}) scale({LATA}) translate(0 {-CV.C[1]})">{lata}</g>', 1)
     return g.replace('<g><rect x="-22.0" y="22"', '<g transform="translate(-8 0)"><rect x="-22.0" y="22"', 1)
 
 
@@ -278,7 +285,7 @@ def insignia():
          '<path d="M78 200A150 150 0 0 1 92 168" stroke="#fff" stroke-width="3" opacity=".25" fill="none" stroke-linecap="round"/>',
          '</g>',
          # protagonista: la lata y su paracaídas, grandes y fuera del recorte, asomando por el aro de abajo
-         f'<g transform="translate(212 356) rotate(5) scale(.9)" filter="url(#f-sombra)">{_cansat_quieto()}</g>']
+         f'<g transform="translate(212 330) rotate(4) scale(.76)" filter="url(#f-sombra)">{_cansat_quieto()}</g>']
     return ''.join(s)
 
 
@@ -333,7 +340,7 @@ def cinta():
 
 
 def logo():
-    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 30 400 410" role="img" '
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 30 400 418" role="img" '
             'aria-label="CanSat Explorer: una lata CanSat baja colgada de su paracaídas mientras un cohete cruza el cielo">'
             + DEFS + insignia() + cinta() + '</svg>')
 
