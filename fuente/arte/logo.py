@@ -14,9 +14,9 @@ import cansat_vuelo as CV  # noqa: E402
 import letra_logo as LL  # noqa: E402
 
 CX, CY, R = 200, 262, 150
-SX, SY = 318, 286   # sol, a la derecha y bajo, para que no lo tape la cúpula
+SX, SY = 300, 322   # sol grande y lejano, casi en el horizonte, detrás de nubes y colinas
 DY = 26             # la cinta del título baja sobre la insignia
-COHETE = 'translate(120 226) rotate(38) scale(1.35)'   # más grande y dentro del círculo
+COHETE = 'translate(112 214) rotate(36) scale(.92)'   # esbelto y al fondo, dentro del círculo
 
 DEFS = f'''<defs>
 <linearGradient id="g-aro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f6fd0"/><stop offset=".5" stop-color="#173c82"/><stop offset="1" stop-color="#0b1a3a"/></linearGradient>
@@ -83,16 +83,20 @@ def humo(x0, y0, x1, y1, n=9):
 
 
 def cohete():
-    return (f'<g transform="{COHETE}" filter="url(#f-sombra)">'
-            '<path d="M-7 30Q0 62 7 30z" fill="url(#g-fuego)"/>'
-            '<path d="M-11 12L-24 32Q-25 37-19 35L-10 29z" fill="url(#g-aleta)" stroke="#0b1a3a" stroke-width="2" stroke-linejoin="round"/>'
-            '<path d="M11 12L24 32Q25 37 19 35L10 29z" fill="url(#g-aleta)" stroke="#0b1a3a" stroke-width="2" stroke-linejoin="round"/>'
-            '<path d="M0-42C14-28 15-6 12 30H-12C-15-6-14-28 0-42z" fill="url(#g-cohete)" stroke="#0b1a3a" stroke-width="2.4"/>'
-            '<path d="M0-42C6-36 9-30 11-24H-11C-9-30-6-36 0-42z" fill="url(#g-aleta)" stroke="#0b1a3a" stroke-width="2"/>'
-            '<circle cy="-4" r="7.5" fill="url(#g-ventana)" stroke="#0b1a3a" stroke-width="2.4"/>'
-            '<circle cx="-2.5" cy="-6.5" r="2.2" fill="#fff" opacity=".9"/>'
-            '<path d="M-5-30C-8-18-9 0-8 24" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7" fill="none"/>'
-            '<rect x="-12" y="24" width="24" height="7" rx="2" fill="#5b6679" stroke="#0b1a3a" stroke-width="2"/>'
+    """Cohete esbelto, de fondo: cuerpo largo, ojiva roja, dos ventanillas y aletas en flecha."""
+    return (f'<g transform="{COHETE}">'
+            '<path d="M-6 44Q0 84 6 44z" fill="url(#g-fuego)"/>'
+            '<path d="M-3 46Q0 66 3 46z" fill="#fffbe0"/>'
+            '<path d="M-9 18L-22 44Q-23 49-17 47L-9 41z" fill="url(#g-aleta)" stroke="#0b1a3a" stroke-width="2" stroke-linejoin="round"/>'
+            '<path d="M9 18L22 44Q23 49 17 47L9 41z" fill="url(#g-aleta)" stroke="#0b1a3a" stroke-width="2" stroke-linejoin="round"/>'
+            '<path d="M0-74C11-58 12-30 10 42H-10C-12-30-11-58 0-74z" fill="url(#g-cohete)" stroke="#0b1a3a" stroke-width="2.4"/>'
+            '<path d="M0-74C6-67 8.5-60 10-52H-10C-8.5-60-6-67 0-74z" fill="url(#g-aleta)" stroke="#0b1a3a" stroke-width="2"/>'
+            '<path d="M-10.6 14H10.6" stroke="#d83a2e" stroke-width="4"/>'
+            '<circle cy="-30" r="6" fill="url(#g-ventana)" stroke="#0b1a3a" stroke-width="2.2"/><circle cx="-2" cy="-32" r="1.8" fill="#fff" opacity=".9"/>'
+            '<circle cy="-10" r="4.2" fill="url(#g-ventana)" stroke="#0b1a3a" stroke-width="2"/>'
+            '<path d="M-5-58C-7.5-40-8-10-7 36" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".7" fill="none"/>'
+            '<path d="M0 18V41" stroke="#0b1a3a" stroke-width="2"/>'
+            '<rect x="-10" y="38" width="20" height="7" rx="2" fill="#5b6679" stroke="#0b1a3a" stroke-width="2"/>'
             '</g>')
 
 
@@ -189,6 +193,11 @@ def _random(seed):
     return random.Random(seed)
 
 
+def humo_cohete():
+    return (f'<g filter="url(#f-humo)">{humo(66, 330, 90, 252, 9)}</g>'
+            '<path d="M86 240L64 268M98 248L78 276M76 232L58 256" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".45"/>')
+
+
 def capas_nubes():
     """Nubes procedurales en tres profundidades: las lejanas, más pálidas y pequeñas (perspectiva aérea)."""
     r = _random(27)
@@ -250,7 +259,9 @@ def insignia():
          # dispersión atmosférica: el cielo se aclara y se calienta hacia el horizonte y el sol
          f'<rect x="{CX - R}" y="{CY - R}" width="{2 * R}" height="{2 * R}" fill="url(#g-dispersion)"/>',
          rayos_sol(),
-         f'<circle cx="{SX}" cy="{SY}" r="44" fill="url(#g-halo)"/><circle cx="{SX}" cy="{SY}" r="22" fill="url(#g-sol)"/>',
+         f'<circle cx="{SX}" cy="{SY}" r="92" fill="url(#g-halo)"/><circle cx="{SX}" cy="{SY}" r="40" fill="url(#g-sol)" opacity=".92"/>',
+         # el cohete va al fondo: detrás de las nubes y velado por la bruma
+         f'<g opacity=".9">{humo_cohete()}<g opacity=".45" filter="url(#f-mov)" transform="translate(-8 10)">{cohete()}</g>{cohete()}</g>',
          capas_nubes(),
          '<path d="M40 352C110 318 170 336 220 346S330 320 370 332V420H40z" fill="url(#g-col1)"/>',
          campos(),
@@ -260,18 +271,14 @@ def insignia():
                  for x, y in ((80, 366), (98, 372), (318, 360), (336, 366))),
          # bruma baja sobre el horizonte (perspectiva aérea)
          '<rect x="40" y="320" width="330" height="50" fill="url(#g-bruma)"/>',
-         f'<g filter="url(#f-humo)">{humo(58, 352, 84, 276, 9)}</g>',
-         # estela de velocidad y copia desenfocada del cohete (desenfoque de movimiento)
-         '<g opacity=".55"><path d="M92 236L66 270M106 246L82 280M80 228L58 258" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".8"/></g>',
-         f'<g opacity=".45" filter="url(#f-mov)" transform="translate(-10 12)">{cohete()}</g>',
-         cohete(),
-         f'<g transform="translate(212 310) rotate(5) scale(.7)" filter="url(#f-sombra)">{_cansat_quieto()}</g>',
          # viñeta interior: da volumen de cúpula a la insignia
          f'<circle cx="{CX}" cy="{CY}" r="{R}" fill="url(#g-vineta)"/>',
          f'<circle cx="{CX}" cy="{CY}" r="{R}" fill="none" stroke="#0b1a3a" stroke-width="3"/>',
          '<path d="M90 170A150 150 0 0 1 220 113" stroke="#fff" stroke-width="6" opacity=".35" fill="none" stroke-linecap="round"/>',
          '<path d="M78 200A150 150 0 0 1 92 168" stroke="#fff" stroke-width="3" opacity=".25" fill="none" stroke-linecap="round"/>',
-         '</g>']
+         '</g>',
+         # protagonista: la lata y su paracaídas, grandes y fuera del recorte, asomando por el aro de abajo
+         f'<g transform="translate(212 356) rotate(5) scale(.9)" filter="url(#f-sombra)">{_cansat_quieto()}</g>']
     return ''.join(s)
 
 
@@ -283,11 +290,15 @@ def _bezier(t, p0, p1, p2):
     return x, y, math.degrees(math.atan2(dy, dx))
 
 
-def titulo(tam=38, p0=(50, 98), p1=(200, 46), p2=(350, 98)):
-    """Cada letra de Lilita One colocada sobre la curva de la cinta (medida por longitud de arco)."""
-    k = tam / LL.UPM
-    texto = [(c, '#fff') for c in 'CanSat '] + [(c, '#ffb347') for c in 'Explorer']
-    ancho = sum(LL.GLIFOS[c][0] for c, _ in texto) * k
+def titulo(cap=27, ancho_max=262, p0=(47, 107), p1=(200, 52), p2=(353, 107)):
+    """Cada letra colocada sobre la línea central de la cinta (medida por longitud de arco),
+    con las mayúsculas centradas en el alto de la banda."""
+    texto = [(c, '#fff8ec') for c in 'CanSat '] + [(c, '#ffb347') for c in 'Explorer']
+    unidades = sum(LL.GLIFOS[c][0] for c, _ in texto)
+    k = min(cap / LL.CAP, ancho_max / unidades)
+    baja = LL.CAP * k / 2   # la línea base queda media mayúscula por debajo del centro
+    p0, p1, p2 = [(x, y + baja) for x, y in (p0, p1, p2)]
+    ancho = unidades * k
     # tabla de longitud de arco de la curva
     pts = [_bezier(i / 400, p0, p1, p2) for i in range(401)]
     acum = [0.0]
@@ -306,7 +317,7 @@ def titulo(tam=38, p0=(50, 98), p1=(200, 46), p2=(350, 98)):
             trazos.append(f'<path transform="{tr}" d="{d}"/>')
             rellenos.append(f'<path transform="{tr}" d="{d}" fill="{col}"/>')
         s += adv
-    return ('<g stroke="#0b1a3a" stroke-width="{0}" stroke-linejoin="round" fill="#0b1a3a">'.format(6.5 / k) + ''.join(trazos) + '</g>'
+    return ('<g stroke="#0b1a3a" stroke-width="{0}" stroke-linejoin="round" fill="#0b1a3a">'.format(5 / k) + ''.join(trazos) + '</g>'
             + '<g>' + ''.join(rellenos) + '</g>')
 
 

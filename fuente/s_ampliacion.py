@@ -286,7 +286,7 @@ FUENTES = {
 {_fuente(t('Código del firmware de MicroBlocks', 'MicroBlocks firmware source code'), MB_SRC, t('Equipo de MicroBlocks', 'MicroBlocks team'), 'MPL 2.0', t('Comprobar los pines del puerto serie (P9 y P11) y que no hay controlador de microSD.', 'Checking the serial port pins (P9 and P11) and that there is no microSD driver.'))}
 {_fuente(t('Biblioteca micro:STEAMakers de MicroBlocks', 'micro:STEAMakers library for MicroBlocks'), MB_SRC, 'Joan Guillén', 'MPL 2.0', t('Bloques de la pantalla, los sensores y la energía de la placa.', 'Blocks for the board’s display, sensors and energy.'))}
 {_fuente('MicroPython', 'https://micropython.org/', 'Damien George', 'MIT', t('Versiones opcionales de los programas; tarjeta SD y puerto serie del ESP32.', 'Optional program versions; ESP32 SD card and serial port.'))}
-{_fuente('Lilita One', 'https://fonts.google.com/specimen/Lilita+One', 'Juan Montoreano', 'SIL OFL 1.1', t('La letra del título del logo, convertida a trazos.', 'The lettering of the logo title, converted to outlines.'))}
+{_fuente('Fraunces', 'https://fonts.google.com/specimen/Fraunces', 'Undercase Type (Phaedra Charles y Flavia Zimbardi)', 'SIL OFL 1.1', t('La letra del título del logo (Black, versión suave), convertida a trazos.', 'The lettering of the logo title (Black, soft version), converted to outlines.'))}
 </table></div>
 
 <h2>{t('Agradecimientos', 'Thanks')}</h2>
