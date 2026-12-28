@@ -1,15 +1,19 @@
 """Logo de CanSat Explorer (img/logo.svg) e icono (img/icono.svg).
 
 Insignia redonda con volumen: cielo, sol, nubes, colinas; un cohete con estela de humo
-y una lata partida (mitad aluminio con etiqueta naranja, mitad electrónica con placa,
-chips y cables) que baja con un paracaídas. Cinta con el título arriba.
+y la lata CanSat colgada de su paracaídas (el mismo dibujo que la animación, quieto). Cinta con el título arriba.
 
     python fuente/arte/logo.py
 """
 import math
 import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import cansat_vuelo as CV  # noqa: E402
 
 CX, CY, R = 200, 262, 150
+SX, SY = 318, 286   # sol, a la derecha y bajo, para que no lo tape la cúpula
 
 DEFS = f'''<defs>
 <linearGradient id="g-aro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f6fd0"/><stop offset=".5" stop-color="#173c82"/><stop offset="1" stop-color="#0b1a3a"/></linearGradient>
@@ -35,6 +39,7 @@ DEFS = f'''<defs>
 <radialGradient id="g-humo" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d5e4f7"/></radialGradient>
 <linearGradient id="g-banda" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b82e6"/><stop offset=".55" stop-color="#1f5fc4"/><stop offset="1" stop-color="#123d8a"/></linearGradient>
 <linearGradient id="g-banda-p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a4ea8"/><stop offset="1" stop-color="#0b1a3a"/></linearGradient>
+{CV.defs('lg-')}
 <clipPath id="c-insignia"><circle cx="{CX}" cy="{CY}" r="{R}"/></clipPath>
 <clipPath id="c-lata"><rect x="-46" y="-78" width="92" height="156" rx="20"/></clipPath>
 <filter id="f-sombra" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#0b1a3a" flood-opacity=".35"/></filter>
@@ -218,9 +223,18 @@ def rayos_sol():
     for a in range(0, 360, 24):
         import math
         a1, a2 = math.radians(a - 4), math.radians(a + 4)
-        s.append(f'<path d="M306 190L{306 + 140 * math.cos(a1):.1f} {190 + 140 * math.sin(a1):.1f}L{306 + 140 * math.cos(a2):.1f} {190 + 140 * math.sin(a2):.1f}z" fill="url(#g-rayo)"/>')
+        s.append(f'<path d="M{SX} {SY}L{SX + 140 * math.cos(a1):.1f} {SY + 140 * math.sin(a1):.1f}L{SX + 140 * math.cos(a2):.1f} {SY + 140 * math.sin(a2):.1f}z" fill="url(#g-rayo)"/>')
     s.append('</g>')
     return ''.join(s)
+
+
+def _cansat_quieto():
+    """El CanSat de la animación, quieto y con la etiqueta centrada de frente."""
+    import re
+    g = CV.cansat('lg-', oscila=False)
+    g = re.sub(r'<animateTransform attributeName="transform" type="translate"[^>]*/>', '', g)
+    g = re.sub(r'<animateTransform attributeName="transform" type="scale"[^>]*/>', '', g)
+    return g.replace('<g><rect x="-22.0" y="22"', '<g transform="translate(-8 0)"><rect x="-22.0" y="22"', 1)
 
 
 def insignia():
@@ -233,7 +247,7 @@ def insignia():
          # dispersión atmosférica: el cielo se aclara y se calienta hacia el horizonte y el sol
          f'<rect x="{CX - R}" y="{CY - R}" width="{2 * R}" height="{2 * R}" fill="url(#g-dispersion)"/>',
          rayos_sol(),
-         '<circle cx="306" cy="190" r="44" fill="url(#g-halo)"/><circle cx="306" cy="190" r="22" fill="url(#g-sol)"/>',
+         f'<circle cx="{SX}" cy="{SY}" r="44" fill="url(#g-halo)"/><circle cx="{SX}" cy="{SY}" r="22" fill="url(#g-sol)"/>',
          capas_nubes(),
          '<path d="M40 352C110 318 170 336 220 346S330 320 370 332V420H40z" fill="url(#g-col1)"/>',
          campos(),
@@ -248,9 +262,7 @@ def insignia():
          '<g opacity=".55"><path d="M96 168L60 214M110 176L78 222M84 160L52 202" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".8"/></g>',
          f'<g opacity=".5" filter="url(#f-mov)" transform="translate(-12 14)">{cohete()}</g>',
          cohete(),
-         paracaidas(),
-         f'<g filter="url(#f-mov)" opacity=".35" transform="translate(0 -10)">{lata()}</g>',
-         lata(),
+         f'<g transform="translate(212 310) rotate(5) scale(.7)" filter="url(#f-sombra)">{_cansat_quieto()}</g>',
          # viñeta interior: da volumen de cúpula a la insignia
          f'<circle cx="{CX}" cy="{CY}" r="{R}" fill="url(#g-vineta)"/>',
          f'<circle cx="{CX}" cy="{CY}" r="{R}" fill="none" stroke="#0b1a3a" stroke-width="3"/>',
@@ -276,7 +288,7 @@ def cinta():
 
 def logo():
     return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 440" role="img" '
-            'aria-label="CanSat Explorer: una lata mitad aluminio y mitad electrónica baja en paracaídas mientras un cohete cruza el cielo">'
+            'aria-label="CanSat Explorer: una lata CanSat baja colgada de su paracaídas mientras un cohete cruza el cielo">'
             + DEFS + insignia() + cinta() + '</svg>')
 
 
