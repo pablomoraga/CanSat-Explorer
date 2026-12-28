@@ -33,7 +33,7 @@ SITIO = 'CanSat Explorer'
 
 _T = {
     'es': {
-        'menu': 'Abrir el menú', 'otra': 'English', 'otra_t': 'Read this page in English', 'otra_l': 'en',
+        'menu': 'Abrir el menú', 'buscar': 'Buscar en la web', 'otra': 'English', 'otra_t': 'Read this page in English', 'otra_l': 'en',
         'pie1': 'Contenidos con licencia', 'lic': 'https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es', 'adm': 'Administración',
         'pie2': 'Material educativo independiente inspirado en el desafío CanSat de ESA y ESERO España. '
                 'MicroBlocks es un proyecto de código abierto; sus bibliotecas se distribuyen con licencia MPL 2.0. '
@@ -50,7 +50,7 @@ _T = {
                   'mide temperatura, presión y altura, y envía los datos a tu estación de tierra.',
     },
     'en': {
-        'menu': 'Open the menu', 'otra': 'Español', 'otra_t': 'Leer esta página en español', 'otra_l': 'es',
+        'menu': 'Open the menu', 'buscar': 'Search the site', 'otra': 'Español', 'otra_t': 'Leer esta página en español', 'otra_l': 'es',
         'pie1': 'Content licensed under', 'lic': 'https://creativecommons.org/licenses/by-nc-nd/4.0/', 'adm': 'Admin',
         'pie2': 'Independent educational material inspired by the ESA and ESERO Spain CanSat challenge. '
                 'MicroBlocks is an open-source project; its libraries are distributed under the MPL 2.0 licence. '
@@ -102,8 +102,11 @@ def cabecera(prefijo, activa=None, ruta='index.html'):
     return (f'<header class="top"><a class="brand" href="{prefijo}index.html">'
             f'<img src="{prefijo}img/icono.svg?v={V}" alt="" width="42" height="42">'
             f'<span class="brand-t">CanSat <em class="lapiz">Explorer</em></span></a>'
-            + (f'<a class="idioma" href="{prefijo}{"en/" if LANG == "es" else "../"}{ruta}" hreflang="{T["otra_l"]}" lang="{T["otra_l"]}" title="{T["otra_t"]}">{T["otra"]}</a>'
+            + (f'<a class="idioma" href="{prefijo}{"en/" if LANG == "es" else "../"}{ruta}" hreflang="{T["otra_l"]}" lang="{T["otra_l"]}" title="{T["otra_t"]}"><span class="l-largo">{T["otra"]}</span><span class="l-corto">{T["otra_l"].upper()}</span></a>'
                if os.path.isdir(os.path.join(AQUI, 'en')) else '') +
+            f'<button class="buscar-btn" type="button" aria-label="{T["buscar"]}" title="{T["buscar"]} (/)">'
+            '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/>'
+            '<path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button>'
             f'<button class="menu-btn" type="button" aria-label="{T["menu"]}">☰</button>'
             f'<nav class="topnav">{nav}</nav></header>')
 
@@ -249,6 +252,19 @@ def indice_seccion(s):
     return remapea(documento(f'{s["titulo"]} · {SITIO}', cuerpo, '../', s['id'], s['desc'], f'{s["id"]}/index.html'))
 
 
+def texto_busqueda(html_p, maximo=6000):
+    """Texto plano del contenido de una página, para el buscador (sin dibujos, código ni menús)."""
+    import html as H
+    m = re.search(r'<main[^>]*>(.*?)</main>', html_p, re.S)
+    s = m.group(1) if m else html_p
+    s = re.sub(r'<(svg|script|style|nav|aside|h1)\b.*?</\1>', ' ', s, flags=re.S)
+    s = re.sub(r'<(p|div) class="crumbs".*?</\1>', ' ', s, flags=re.S)
+    s = re.sub(r'<span class="posit-et">.*?</span>', ' ', s, flags=re.S)
+    s = re.sub(r'<[^>]+>', ' ', s)
+    s = re.sub(r'\s+', ' ', H.unescape(s)).strip()
+    return s[:maximo]
+
+
 def escribir(ruta, texto):
     os.makedirs(os.path.dirname(ruta), exist_ok=True)
     with open(ruta, 'w', encoding='utf-8', newline='\n') as f:
@@ -295,11 +311,20 @@ def main():
     escribir(os.path.join(SALIDA, 'index.html'),
              documento(f'{SITIO} · {T["home_t"]}', portada_html(SECCIONES, N_RETOS), '', descripcion=T['home_d']))
     total = 0
+    indice = []
     for s in SECCIONES:
         escribir(os.path.join(SALIDA, s['id'], 'index.html'), indice_seccion(s))
+        indice.append({'t': s['titulo'], 'u': f'{s["id"]}/index.html', 's': '', 'd': s.get('desc', ''), 'x': ''})
         for i, p in enumerate(s['paginas']):
-            escribir(os.path.join(SALIDA, s['id'], p['slug'] + '.html'), pagina_interior(s, i, p))
+            html_p = pagina_interior(s, i, p)
+            escribir(os.path.join(SALIDA, s['id'], p['slug'] + '.html'), html_p)
+            indice.append({'t': p['titulo'], 'u': f'{s["id"]}/{p["slug"]}.html', 's': s['titulo'],
+                           'd': p.get('desc', ''), 'x': texto_busqueda(html_p)})
             total += 1
+    # índice del buscador: un archivo JS que se carga solo al abrir el buscador (funciona también sin servidor)
+    import json
+    escribir(os.path.join(SALIDA, 'js', 'indice-busqueda.js'),
+             'window.INDICE_BUSQUEDA=' + json.dumps(indice, ensure_ascii=False, separators=(',', ':')) + ';\n')
     escribir(os.path.join(SALIDA, 'admin', 'index.html'), pagina_admin())
     escribir(os.path.join(SALIDA, '.nojekyll'), '')
     import mb_panel

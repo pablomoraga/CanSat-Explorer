@@ -214,6 +214,7 @@ EDITAR = '''
 <li>Sustitúyela por la tuya <b>con el mismo nombre y formato</b> (y, si puede ser, el mismo tamaño en píxeles).</li>
 <li>Genera la web y publica como arriba.</li>
 </ol>
+<p class="hint">El <b>buscador</b> (la lupa de arriba, o la tecla <kbd>/</kbd>) se actualiza solo: <code>build.py</code> crea <code>js/indice-busqueda.js</code> con el texto de todas las páginas cada vez que generas la web.</p>
 <p class="hint">Los dibujos de componentes (placa, sensores, conexionado) no son imágenes: son código en <code>fuente/ilustraciones.py</code>. Las imágenes de bloques de MicroBlocks se fabrican con <code>herramientas/renderizar_microblocks.py</code>.</p>
 <h3>Las cuatro reglas para no romper nada</h3>
 <ul>

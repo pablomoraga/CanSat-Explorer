@@ -179,3 +179,106 @@
     w.appendChild(s);
   });
 })();
+
+// Buscador: se abre con la lupa o con la tecla «/»; busca sin tener en cuenta tildes ni mayúsculas
+(function () {
+  var btn = document.querySelector('.buscar-btn');
+  if (!btn) return;
+  var en = document.documentElement.lang === 'en';
+  var L = en ? { ph: 'What are you looking for? (GPS, battery, parachute…)', nada: 'Nothing found. Try another word.', cerrar: 'Close', ayuda: 'Type at least 2 letters.', n: ' results', n1: ' result' }
+             : { ph: '¿Qué buscas? (GPS, batería, paracaídas…)', nada: 'No hay resultados. Prueba con otra palabra.', cerrar: 'Cerrar', ayuda: 'Escribe al menos 2 letras.', n: ' resultados', n1: ' resultado' };
+  var src = (document.querySelector('script[src*="js/app.js"]') || {}).src || '';
+  var base = src.replace(/js\/app\.js.*$/, '');
+  var caja, entrada, lista, estado, indice = null, cargando = false;
+
+  function norm(s) { return (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function marca(txt, terms) {
+    // resalta los términos en el texto original (comparando sin tildes)
+    var n = norm(txt), out = '', i = 0;
+    var re = new RegExp(terms.map(function (t) { return t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|'), 'g'), m;
+    while ((m = re.exec(n))) { out += esc(txt.slice(i, m.index)) + '<mark>' + esc(txt.slice(m.index, m.index + m[0].length)) + '</mark>'; i = m.index + m[0].length; if (!m[0].length) re.lastIndex++; }
+    return out + esc(txt.slice(i));
+  }
+  function fragmento(x, terms) {
+    var n = norm(x), p = -1;
+    terms.forEach(function (t) { var k = n.indexOf(t); if (k >= 0 && (p < 0 || k < p)) p = k; });
+    if (p < 0) return '';
+    var a = Math.max(0, p - 60), b = Math.min(x.length, p + 110);
+    while (a > 0 && x[a] !== ' ') a--;
+    return (a > 0 ? '… ' : '') + x.slice(a, b).trim() + (b < x.length ? ' …' : '');
+  }
+  function busca() {
+    var q = norm(entrada.value).trim();
+    var terms = q.split(/\s+/).filter(function (t) { return t.length > 1; });
+    if (!terms.length) { lista.innerHTML = ''; estado.textContent = L.ayuda; return; }
+    if (!indice) { estado.textContent = '…'; return; }
+    var res = [];
+    indice.forEach(function (p) {
+      var t = norm(p.t), d = norm(p.d), x = norm(p.x), s = norm(p.s), pts = 0;
+      for (var i = 0; i < terms.length; i++) {
+        var w = terms[i], e = 0;
+        if (t.indexOf(w) >= 0) e += 20 + (new RegExp('(^|\\W)' + w).test(t) ? 10 : 0);
+        if (d.indexOf(w) >= 0) e += 6;
+        if (s.indexOf(w) >= 0) e += 2;
+        var c = x.split(w).length - 1; if (c) e += 3 + Math.min(c, 8);
+        if (!e) return;      // todas las palabras tienen que aparecer
+        pts += e;
+      }
+      res.push([pts, p]);
+    });
+    res.sort(function (a, b) { return b[0] - a[0]; });
+    res = res.slice(0, 25);
+    estado.textContent = res.length ? res.length + (res.length === 1 ? L.n1 : L.n) : L.nada;
+    lista.innerHTML = res.map(function (r) {
+      var p = r[1], f = fragmento(p.x, terms) || p.d;
+      return '<li><a href="' + base + p.u + '"><span class="bs-sec">' + esc(p.s) + '</span><b>' + marca(p.t, terms) + '</b>'
+        + (f ? '<span class="bs-txt">' + marca(f, terms) + '</span>' : '') + '</a></li>';
+    }).join('');
+  }
+  function carga() {
+    if (indice || cargando) return;
+    cargando = true;
+    var s = document.createElement('script');
+    s.src = base + 'js/indice-busqueda.js?v=' + (src.split('v=')[1] || '');
+    s.onload = function () { indice = window.INDICE_BUSQUEDA || []; busca(); };
+    document.head.appendChild(s);
+  }
+  function abre() {
+    if (!caja) {
+      caja = document.createElement('div');
+      caja.className = 'buscador';
+      caja.setAttribute('role', 'dialog');
+      caja.setAttribute('aria-modal', 'true');
+      caja.setAttribute('aria-label', btn.getAttribute('aria-label'));
+      caja.innerHTML = '<div class="bs-panel"><div class="bs-fila"><input type="search" autocomplete="off" enterkeyhint="search" aria-label="' + esc(btn.getAttribute('aria-label')) + '" placeholder="' + esc(L.ph) + '">'
+        + '<button type="button" class="bs-cerrar" aria-label="' + L.cerrar + '">✕</button></div>'
+        + '<p class="bs-estado" aria-live="polite"></p><ol class="bs-lista"></ol></div>';
+      document.body.appendChild(caja);
+      entrada = caja.querySelector('input'); lista = caja.querySelector('.bs-lista'); estado = caja.querySelector('.bs-estado');
+      entrada.addEventListener('input', busca);
+      entrada.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { var a = lista.querySelector('a'); if (a) location.href = a.href; }
+        if (e.key === 'ArrowDown') { var a2 = lista.querySelector('a'); if (a2) { e.preventDefault(); a2.focus(); } }
+      });
+      lista.addEventListener('keydown', function (e) {
+        var li = e.target.closest('li'); if (!li) return;
+        if (e.key === 'ArrowDown' && li.nextElementSibling) { e.preventDefault(); li.nextElementSibling.querySelector('a').focus(); }
+        if (e.key === 'ArrowUp') { e.preventDefault(); (li.previousElementSibling ? li.previousElementSibling.querySelector('a') : entrada).focus(); }
+      });
+      caja.querySelector('.bs-cerrar').addEventListener('click', cierra);
+      caja.addEventListener('click', function (e) { if (e.target === caja) cierra(); });
+    }
+    caja.hidden = false;
+    document.documentElement.classList.add('bs-abierto');
+    carga();
+    entrada.focus(); entrada.select();
+    busca();
+  }
+  function cierra() { if (caja) caja.hidden = true; document.documentElement.classList.remove('bs-abierto'); btn.focus(); }
+  btn.addEventListener('click', abre);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && caja && !caja.hidden) cierra();
+    if (e.key === '/' && !/input|textarea|select/i.test((document.activeElement || {}).tagName || '') && !document.activeElement.isContentEditable) { e.preventDefault(); abre(); }
+  });
+})();
