@@ -2,33 +2,57 @@ module main
 author 'Pablo Moraga'
 version 1 0 
 description 'Programa final del CanSat: mide, envía, guarda y pita al aterrizar'
-variables t temp hum alt 
+variables archivo siguiente linea gps lat lon satelites fin campos 
 
 script 50 50 {
 whenStarted
 wifiConnect 'CAN1' 'mision2027'
 wifiRadio_setGroup 1
-'[file:delete]' 'vuelo.csv'
-'[file:appendLine]' 't,temp,hum,alt' 'vuelo.csv'
+archivo = ('[data:join]' 'vuelo' ((size ('file names')) + 1) '.csv')
+'[file:appendLine]' 't,temp,hum,pres,alt,lat,lon' archivo
 scroll_text 'PULSA A'
 waitUntil (buttonA)
 bmx280_setBaseAltitude 0
 resetTimer
+siguiente = 0
 repeat 600 {
-  t = ((timer) / 1000)
-  temp = (temperature_DHT22 1)
-  hum = (humidity_DHT22 1)
-  alt = (bmx280_altitudeCentimeters)
-  wifiRadio_sendPair 'T' temp
-  wifiRadio_sendPair 'H' hum
-  wifiRadio_sendPair 'A' alt
-  '[file:appendLine]' ('[data:join]' t ',' temp ',' hum ',' alt) 'vuelo.csv'
-  waitMillis 1000
+  linea = ('[data:join]' ((timer) / 1000) ',' (temperature_DHT22 1) ',' (humidity_DHT22 1) ',' ('bmx280 pressure') ',' (bmx280_altitudeCentimeters) ',' lat ',' lon)
+  wifiRadio_sendString linea
+  '[file:appendLine]' linea archivo
+  siguiente += 1000
+  waitUntil ((timer) >= siguiente)
 }
-'[file:close]' 'vuelo.csv'
+'[file:close]' archivo
 }
 
 script 470 50 {
+whenStarted
+'[serial:open]' 9600
+gps = ''
+lat = ''
+lon = ''
+satelites = 0
+forever {
+  gps = ('[data:join]' gps ('[data:convertType]' ('[serial:read]') 'string'))
+  fin = ('[data:find]' ('[data:unicodeString]' 10) gps)
+  if (fin > 0) {
+    linea = ('[data:copyFromTo]' gps 1 fin)
+    gps = ('[data:copyFromTo]' gps (fin + 1))
+    if (('[data:find]' 'GGA' linea) == 4) {
+      campos = ('[data:split]' linea ',')
+      lat = ('[data:join]' (at 3 campos) (at 4 campos))
+      lon = ('[data:join]' (at 5 campos) (at 6 campos))
+      satelites = (at 8 campos)
+    }
+  }
+  if ((size gps) > 300) {
+    gps = ''
+  }
+  waitMillis 20
+}
+}
+
+script 50 370 {
 whenStarted
 waitUntil (buttonA)
 waitMillis 5000

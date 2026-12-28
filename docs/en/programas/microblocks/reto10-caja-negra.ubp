@@ -2,20 +2,23 @@ module main
 author 'Pablo Moraga'
 version 1 0 
 description 'Challenge 10 · The black box'
+variables file next 
 
 script 50 50 {
 whenStarted
-'[file:delete]' 'vuelo.csv'
-'[file:appendLine]' 't,temp,alt' 'vuelo.csv'
+file = ('[data:join]' 'flight' ((size ('file names')) + 1) '.csv')
+'[file:appendLine]' 't,temp,pres,alt' file
 scroll_text 'PRESS A'
 waitUntil (buttonA)
 bmx280_setBaseAltitude 0
 resetTimer
+next = 0
 repeat 300 {
-  '[file:appendLine]' ('[data:join]' ((timer) / 1000) ',' (temperature_DHT22 1) ',' (bmx280_altitudeCentimeters)) 'vuelo.csv'
-  waitMillis 1000
+  '[file:appendLine]' ('[data:join]' ((timer) / 1000) ',' (temperature_DHT22 1) ',' ('bmx280 pressure') ',' (bmx280_altitudeCentimeters)) file
+  next += 1000
+  waitUntil ((timer) >= next)
 }
-'[file:close]' 'vuelo.csv'
+'[file:close]' file
 scroll_text 'END'
 }
 

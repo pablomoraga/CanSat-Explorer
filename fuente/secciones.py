@@ -24,6 +24,13 @@ for viejo, nuevo in RENOMBRA.items():
 _TODAS['cansat-explorer']['titulo'] = 'CanSat Explorer: la misión en Primaria'
 
 
+# Páginas nuevas (microSD, GPS, LoRa, conexionado) y «Fuentes y créditos»: s_ampliacion.py
+import s_ampliacion as _AMP  # noqa: E402
+for _p in _AMP.PAGINAS_PLACA + _AMP.PAGINAS_CANSAT:
+    _TODAS[_p['slug']] = dict(_p)
+_TODAS['creditos'].update(_AMP.FUENTES)
+
+
 def _sel(*slugs):
     return [_TODAS[s] for s in slugs]
 
@@ -88,14 +95,15 @@ SECCIONES = [
         'desc': 'Sus sensores integrados, la shield, los sensores DHT22 y BMP280 y la batería, con retos para cada uno.',
         'intro': '<p>Descubre todo lo que sabe medir la placa y cómo conectarle sensores externos sin soldar. Cada componente tiene su reto práctico (del 4 al 9).</p>',
         'paginas': _sel('conoce-la-placa', 'termometro', 'grafica-en-directo', 'sensor-de-luz', 'detector-de-caida',
-                        'shield', 'dht22', 'sensor-dht22', 'bmp280', 'barometro', 'energia'),
+                        'shield', 'dht22', 'sensor-dht22', 'bmp280', 'barometro', 'energia',
+                        'microsd', 'gps', 'lora'),
     },
     {
         'id': 'cansat', 'num': '04', 'titulo': 'Construye tu CanSat Explorer', 'corto': 'Construye',
         'desc': 'Caja negra, comunicación WiFi, telemetría, estructura, paracaídas, lanzamiento y análisis de datos.',
         'intro': '<p>Con lo aprendido, construid el satélite: primero los programas que necesita para volar (retos 10 a 12), después la estructura y el paracaídas, las pruebas, el lanzamiento y el análisis de los datos.</p>',
         'paginas': _sel('lista-de-material', 'caja-negra', 'mensajes-wifi', 'telemetria', 'estructura', 'lata-layerling', 'paracaidas',
-                        'programa-final', 'estacion-de-tierra', 'pruebas', 'dia-del-lanzamiento',
+                        'conexionado', 'programa-final', 'estacion-de-tierra', 'pruebas', 'dia-del-lanzamiento',
                         'analizador', 'leer-graficas', 'contar-la-mision'),
     },
     {

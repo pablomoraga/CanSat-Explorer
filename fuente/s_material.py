@@ -1,5 +1,6 @@
 from bloques import chip
 
+from s_ampliacion import TABLA_PINES, RESUMEN_LIBRES, FILAS_EXTRA, FICHA
 from ilustraciones import fig_placa, fig_shield, fig_conexiones, fig_dht22, fig_bmp280, fig_bateria
 
 
@@ -13,6 +14,9 @@ _CATS = [
         ('bmp280', 'Módulo BMP280 (o BME280) de 3,3 V', '1', 'Presión y, a partir de ella, la altura. Va al conector IIC.'),
         ('cables', 'Cables dupont hembra-hembra de 10-20 cm', '8', '3 para el DHT22 y 4 para el BMP280, más uno de repuesto.'),
         ('bateria', 'Batería USB pequeña con pulsador + cable corto', '1', '2000-2600 mAh. Mejor si no se apaga sola con poco consumo.'),
+        ('gps', 'Opcional: módulo GPS Keyestudio KS0319 (NEO-7M)', '1', 'Latitud y longitud. Va a la fila del pin 9 con 3 cables más. Solo funciona al aire libre.'),
+        ('microsd', 'Opcional: tarjeta microSD de 32 GB o menos (FAT32)', '1', 'Segunda caja negra en la ranura de la placa. Solo con MicroPython.'),
+        ('lora', 'Ampliación: módulo LoRa SX1276 / RFM95 de 868 MHz con antena', '1 + 1', 'Para enviar a kilómetros. Uno en el CanSat y otro en tierra. 6 cables más.'),
     ]),
     ('morado', 'Estación de tierra', 'Recibe los datos por WiFi, los muestra y los dibuja.', [
         ('placa', 'Segunda placa micro:STEAMakers', '1', 'Crea el punto de acceso WiFi y recibe los mensajes del CanSat.'),
@@ -73,20 +77,11 @@ PAGINAS = [
 <tr><td>Zumbador</td><td>Pitar para encontrar el CanSat tras aterrizar</td><td>{chip("snd", "toca la nota … en la octava … durante … ms")}</td></tr>
 <tr><td>Botones A y B</td><td>Empezar y parar la grabación</td><td>{chip("in", "cuando se pulse el botón A")}</td></tr>
 <tr><td>WiFi</td><td>Enviar los datos a la estación de tierra</td><td>{chip("wifi", "envía par … = … por wifi")}</td></tr>
-</table></div>
-<h2>Los pines del conector de borde</h2>
+{FILAS_EXTRA.format(ms=chip("ms", "ms energía mW"), tc=chip("ms", "ms tocando?"))}</table></div>
+{FICHA}<h2>Los pines del conector de borde</h2>
 <p>La tira dorada de abajo tiene los <b>pines</b>: por ahí se conectan sensores externos. En MicroBlocks se llaman con los mismos números que en una micro:bit (P0, P1, P2…), así que encaja en la shield.</p>
-<div class="tabla"><table class="pin-t">
-<tr><th>Pin</th><th>Uso en CanSat Explorer</th></tr>
-<tr><td>P1</td><td><span class="tag verde">DHT22</span> Señal del sensor de temperatura y humedad</td></tr>
-<tr><td>P2</td><td><span class="tag">libre</span> Para la misión secundaria</td></tr>
-<tr><td>P19 · P20</td><td><span class="tag azul">I2C</span> SCL y SDA: aquí van el BMP280 y los sensores de la placa</td></tr>
-<tr><td>P5 · P11</td><td><span class="tag rojo">ocupados</span> Son los botones A y B</td></tr>
-<tr><td>P0</td><td><span class="tag rojo">mejor no</span> Si tiene un sensor conectado al encender, la placa puede no arrancar</td></tr>
-<tr><td>3V · GND</td><td>Alimentación de los sensores (3,3 voltios y tierra)</td></tr>
-</table></div>
+{TABLA_PINES}{RESUMEN_LIBRES}
 <div class="caja ciencia"><h3>¿Por qué no usamos P0?</h3><p>Ese pin está unido a una patita especial del chip ESP32 que decide cómo arranca. Si un sensor la tiene «encendida» justo al conectar la batería, la placa se lía y no arranca. Por eso usamos P1 para el DHT22.</p></div>
-<p class="hint">Fuente de los datos de pines: el código abierto del firmware de MicroBlocks para esta placa y la <a href="https://fgcoca.github.io/ESP32-micro-STEAMakers/" target="_blank" rel="noopener">documentación de la ESP32 micro:STEAMakers</a> de Federico Coca.</p>
 '''
     },
     {

@@ -2,20 +2,23 @@ module main
 author 'Pablo Moraga'
 version 1 0 
 description 'Reto 10 · La caja negra'
+variables archivo siguiente 
 
 script 50 50 {
 whenStarted
-'[file:delete]' 'vuelo.csv'
-'[file:appendLine]' 't,temp,alt' 'vuelo.csv'
+archivo = ('[data:join]' 'vuelo' ((size ('file names')) + 1) '.csv')
+'[file:appendLine]' 't,temp,pres,alt' archivo
 scroll_text 'PULSA A'
 waitUntil (buttonA)
 bmx280_setBaseAltitude 0
 resetTimer
+siguiente = 0
 repeat 300 {
-  '[file:appendLine]' ('[data:join]' ((timer) / 1000) ',' (temperature_DHT22 1) ',' (bmx280_altitudeCentimeters)) 'vuelo.csv'
-  waitMillis 1000
+  '[file:appendLine]' ('[data:join]' ((timer) / 1000) ',' (temperature_DHT22 1) ',' ('bmx280 pressure') ',' (bmx280_altitudeCentimeters)) archivo
+  siguiente += 1000
+  waitUntil ((timer) >= siguiente)
 }
-'[file:close]' 'vuelo.csv'
+'[file:close]' archivo
 scroll_text 'FIN'
 }
 

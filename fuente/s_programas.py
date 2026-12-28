@@ -279,13 +279,15 @@ P.append({
     'slug': 'caja-negra', 'titulo': 'La caja negra', 'n': 10, 'nivel': 3, 'tiempo': '45 min',
     'conceptos': ['archivos', 'CSV'],
     'desc': 'Guarda los datos en la memoria de la placa por si falla la comunicación.',
-    'objetivo': 'Guardar cada segundo el tiempo, la temperatura y la altura en un archivo dentro de la placa, para recuperarlo después del vuelo.',
-    'material': ['Placa con el DHT22 y el BMP280 conectados', 'Biblioteca <span class="lib">Archivos</span>'],
+    'objetivo': 'Guardar cada segundo el tiempo, la temperatura, la presión y la altura en un archivo dentro de la placa, para recuperarlo después del vuelo.',
+    'material': ['Placa con el DHT22 y el BMP280 conectados', 'Biblioteca <span class="lib">Archivos</span>', 'Opcional: tarjeta microSD (solo con MicroPython)'],
     'antes': '<p>Los aviones llevan una <b>caja negra</b> que lo graba todo. Si el WiFi falla durante el vuelo, nuestro CanSat tendrá su propia caja negra: un archivo con los datos separados por comas. Este formato se llama <b>CSV</b> y lo entienden todas las hojas de cálculo.</p>',
     'pasos': [
-        f'Al empezar, borra el archivo anterior con {chip("fil", "borra archivo vuelo.csv")} y escribe la primera línea con los títulos: <code>t,temp,alt</code>.',
+        f'Al empezar, crea un nombre de archivo nuevo: «vuelo» + (número de archivos + 1) + «.csv». Así cada encendido tiene su propio archivo (vuelo1.csv, vuelo2.csv…) y <b>nunca se borra un vuelo</b>. Guárdalo en la variable <code>archivo</code>.',
+        'Escribe la primera línea con los títulos: <code>t,temp,pres,alt</code>.',
         f'Espera a que se pulse el botón A con {chip("ctl", "espera hasta que")} y {chip("in", "botón A")}. Así no se llena la memoria antes del lanzamiento.',
-        f'Reinicia el {chip("in", "cronómetro")} y repite 300 veces (5 minutos): añade una línea con el tiempo en segundos, la temperatura y la altura, separados por comas.',
+        f'Reinicia el {chip("in", "cronómetro")} y repite 300 veces (5 minutos): añade una línea con el tiempo en segundos, la temperatura, la presión y la altura, separados por comas.',
+        f'Para que sea <b>exactamente</b> una medida por segundo, suma 1000 a la variable <code>siguiente</code> y espera hasta que el cronómetro llegue a ese número. Con {chip("ctl", "espera 1000 milisegundos")} el ritmo se retrasa, porque leer los sensores también tarda.',
         'Al final, cierra el archivo y muestra «FIN».',
         'Para recuperarlo: conecta la placa, abre el menú del engranaje ⚙️ y elige <b>bajar archivo de la placa</b>. Si no ves la opción, haz clic en el engranaje con la tecla Mayúsculas pulsada.',
     ],
@@ -308,8 +310,8 @@ P.append({
         cmd('fil', 'cierra archivo', s('vuelo.csv')),
         cmd('led', 'anima el texto', s('FIN')),
     ), libs=['Archivos', 'Temperature Humidity (DHT11, DHT22)', 'Barometric Pressure (BMX280)', 'Pantalla LED']),
-    'ciencia': '<p>La memoria de la placa no se borra al quitar la batería. Por eso los datos siguen ahí al recogerla del suelo. Ojo: cada vez que la placa se enciende, este programa borra el archivo anterior. ¡Bájalo antes de volver a encenderla!</p>',
-    'retos': ['Añade la humedad como cuarta columna.', 'Haz que la pantalla muestre un punto parpadeante mientras graba.'],
+    'ciencia': '<p>La memoria de la placa no se borra al quitar la batería. Por eso los datos siguen ahí al recogerla del suelo. Y como cada encendido crea un archivo nuevo, si la batería se suelta en pleno vuelo y la placa se reinicia, el primer archivo sigue intacto.</p><p>La presión se guarda en pascales (Pa): divide entre 100 para tener hectopascales (hPa). El <a href="../cansat/analizador.html">analizador de vuelo</a> lo hace solo.</p><p>¿Quieres guardarlo también en una tarjeta microSD? En MicroBlocks no se puede; con MicroPython, sí: mira <a href="../placa/microsd.html">La tarjeta microSD</a> y la solución en MicroPython de abajo.</p>',
+    'retos': ['Añade la humedad como quinta columna.', 'Haz que la pantalla muestre un punto parpadeante mientras graba.', 'Conecta el GPS y añade dos columnas más: <code>lat</code> y <code>lon</code>.'],
 })
 
 # 11 ----------------------------------------------------------------------

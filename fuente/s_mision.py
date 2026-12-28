@@ -98,18 +98,26 @@ PAGINAS = [
         'titulo': 'El programa final del CanSat',
         'desc': 'Medir, enviar y guardar a la vez, y pitar al aterrizar.',
         'html': f'''
-<p>Este es el programa que vuela. Junta todo lo aprendido en los programas 7, 10 y 12:</p>
+<p>Este es el programa que vuela. Junta todo lo aprendido en los programas 7, 10 y 12, y el GPS:</p>
 <ul>
-<li>Al encenderse, se conecta a la estación de tierra y prepara la caja negra.</li>
+<li>Al encenderse, se conecta a la estación de tierra y crea un archivo nuevo para la caja negra (<code>vuelo1.csv</code>, <code>vuelo2.csv</code>…).</li>
 <li>Espera a que se pulse el <b>botón A</b> (justo antes del lanzamiento).</li>
-<li>Cada segundo, durante 10 minutos: mide temperatura, humedad y altura, las <b>envía</b> por WiFi y las <b>guarda</b> en el archivo.</li>
-<li>Un segundo guion detecta el golpe del aterrizaje y hace pitar el CanSat cada 3 segundos para encontrarlo.</li>
+<li>Cada segundo exacto, durante 10 minutos: mide temperatura, humedad, presión y altura, las junta en <b>una línea</b> con la posición del GPS, la <b>envía</b> por WiFi y la <b>guarda</b> en el archivo.</li>
+<li>Un segundo guion lee el GPS sin parar (si no hay GPS, las columnas <code>lat</code> y <code>lon</code> quedan vacías y todo lo demás funciona igual).</li>
+<li>Un tercer guion detecta el golpe del aterrizaje y hace pitar el CanSat cada 3 segundos para encontrarlo.</li>
 </ul>
+<p>Antes de cargarlo, haced el <a href="conexionado.html">conexionado completo</a>.</p>
 <h2>CanSat (emisor)</h2>
 {FINAL_EMISOR}
-<p class="hint">Crea antes las variables <code>t</code>, <code>temp</code>, <code>hum</code> y <code>alt</code>. Guardamos cada medida en una variable para que lo enviado y lo guardado sean exactamente los mismos números.</p>
+<p class="hint">Cada línea es como <code>12,21,55,94748,1035,3711.1234N,00335.5000W</code>: tiempo (s), temperatura (ºC), humedad (%), presión (Pa), altura (cm), latitud y longitud. Enviamos y guardamos la misma variable <code>linea</code>: lo que llega a tierra y lo que queda en la caja negra son exactamente los mismos números.</p>
+<div class="caja ciencia"><h3>Mejoras respecto a los retos</h3><ul>
+<li><b>Un archivo por encendido.</b> Si la batería se suelta en el aire y la placa se reinicia, el vuelo anterior no se borra.</li>
+<li><b>Una medida por segundo exacta</b>, con «espera hasta que cronómetro ≥ siguiente».</li>
+<li><b>Una sola línea por envío</b> en lugar de tres pares: menos mensajes, y nunca se mezclan datos de dos segundos distintos.</li>
+<li><b>Presión</b>, que es lo que pide la misión primaria del desafío CanSat (temperatura y presión).</li></ul>
+<p class="hint">Ideas tomadas de <a href="https://democratizandocansat.es/" target="_blank" rel="noopener">Democratizando CanSat</a> (Pedro Ruiz Fernández).</p></div>
 <div class="caja ciencia"><h3>¿Por qué espera 5 segundos el guion del pitido?</h3><p>Al pulsar el botón A y meter el CanSat en el lanzador puede haber golpes. Esperamos un poco antes de empezar a vigilar el aterrizaje para no confundirlos.</p></div>
-<div class="caja retos"><h3>Para vuestra misión secundaria</h3><p>Añadid una columna más al archivo y un par más al envío (por ejemplo <code>L</code> para la luz). ¡No olvidéis añadirla también en la estación de tierra!</p></div>
+<div class="caja retos"><h3>Para vuestra misión secundaria</h3><p>Añadid un dato más al final de la línea (por ejemplo, <code>(ms_light)</code> para la luz) y su título en la primera línea del archivo. La estación de tierra lo guardará sin cambiar nada; para verlo en la OLED, leedlo con <b>elemento 8 de datos</b>.</p></div>
 '''
     },
     {
@@ -134,7 +142,7 @@ PAGINAS = [
 <p>Es una pantalla de 0,96" y 128 × 64 puntos con dirección I2C <code>3C</code>. En MicroBlocks se usa la biblioteca <span class="lib">OLED Graphics</span>: se inicializa una vez y después se escribe con <b>mostrar … en x … y …</b> (la <i>y</i> va de 0 a 63; cada línea de letras ocupa unos 12 puntos).</p>
 
 <h2>2 · Programa de la estación de tierra</h2>
-<p>Recibe la temperatura (<code>T</code>), la humedad (<code>H</code>) y la altura (<code>A</code>). Cuando llega la altura, que es el último dato de cada envío, dibuja la gráfica y avisa al segundo guion para que actualice la OLED.</p>
+<p>Recibe cada línea del CanSat, la <b>guarda</b> en su propia memoria (<code>tierra1.csv</code>, <code>tierra2.csv</code>…: una segunda copia del vuelo), la parte por las comas con <b>divide</b> y saca la temperatura, la humedad, la presión y la altura. Después dibuja la gráfica y avisa al segundo guion para que actualice la OLED.</p>
 {FINAL_TIERRA}
 <div class="caja aviso"><h3>Encender en orden</h3><p>Primero la estación de tierra (crea la WiFi) y después el CanSat (se conecta a ella). Si el CanSat se enciende antes, reinícialo.</p></div>
 
@@ -154,7 +162,7 @@ PAGINAS = [
 <li>Colócate en un sitio desde el que veas la zona de caída, sin paredes en medio.</li>
 <li>Al terminar, exporta la gráfica a CSV. ¡No cierres MicroBlocks antes!</li>
 </ol>
-<div class="caja aviso"><h3>Si se corta la señal</h3><p>No pasa nada: la caja negra del CanSat lo ha guardado todo. Al recogerlo, conéctalo y usa <b>bajar archivo de la placa</b> en el menú del engranaje. Ese <code>vuelo.csv</code> también se abre en el panel.</p></div>
+<div class="caja aviso"><h3>Si se corta la señal</h3><p>No pasa nada: la caja negra del CanSat lo ha guardado todo. Al recogerlo, conéctalo y usa <b>bajar archivo de la placa</b> en el menú del engranaje. Ese <code>vuelo1.csv</code> (o el número que toque) también se abre en el panel.</p></div>
 '''
     },
     {

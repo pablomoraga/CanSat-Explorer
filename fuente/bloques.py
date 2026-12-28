@@ -10,7 +10,7 @@ from idioma import EN
 
 # En inglés, los textos de los bloques dibujados en HTML se cambian por los de MicroBlocks en inglés
 _EN = {
-    'anima el texto': 'scroll text', 'al empezar': 'when started', 'por siempre': 'forever', 'ms temperatura ºC': 'ms temperature ºC',
+    'anima el texto': 'scroll text', 'ms energía mW': 'ms energy mW', 'ms tocando?': 'ms touching ?', 'al empezar': 'when started', 'por siempre': 'forever', 'ms temperatura ºC': 'ms temperature ºC',
     'ms luz': 'ms light', 'milisegundos': 'millisecs', 'espera': 'wait', 'cuando se pulse el botón A': 'when button A pressed',
     'cuando se pulse el botón B': 'when button B pressed', 'cuando se pulse el botón': 'when button', 'añade al gráfico': 'graph',
     'toca la nota': 'play note', 'en la octava': 'octave', 'durante': 'for', 'temperatura (ºC) del DHT22 en pin 1': 'temperature (Celsius) DHT22 pin 1',

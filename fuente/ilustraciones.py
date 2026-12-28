@@ -795,3 +795,156 @@ def fig_paracaidas(p='pz'):
     s.append(pie(3, tt('4 · Ata', '4 · Tie'), tt('seis cordones iguales', 'six equal lines')))
     s.append('</svg>')
     return ''.join(s)
+
+
+# ---------------------------------------------------------------- GPS, LoRa, microSD y montaje completo
+def pos_der(n, col):
+    """Centro del pin de la fila n de la derecha (10-20); col: 'S', 'V', 'G'."""
+    return {'S': 985, 'V': 1030, 'G': 1078}[col], 718 + FILA_DER.index(str(n)) * 49
+
+
+def pos_spi(t):
+    return 1206, 970 + ['16', '15', '14', '13', 'V2', 'G'].index(t) * 46
+
+
+def gps(p):
+    """Módulo GPS Keyestudio KS0319 (NEO-7M). Coordenadas 0..150 × 0..200; patas abajo en x = 25 + 25·k:
+    VCC, GND, TXD, RXD, PPS."""
+    s = [f'<g filter="url(#{p}sombra)">',
+         f'<rect x="0" y="0" width="150" height="172" rx="8" fill="url(#{p}azulpcb)" stroke="#0c2b55" stroke-width="2"/>',
+         '<circle cx="14" cy="14" r="6" fill="#fff" stroke="#9aa3ae"/><circle cx="136" cy="14" r="6" fill="#fff" stroke="#9aa3ae"/>',
+         # antena cerámica
+         '<rect x="34" y="14" width="82" height="70" rx="5" fill="#d8b77c" stroke="#8a6a35" stroke-width="2"/>',
+         '<rect x="46" y="26" width="58" height="46" rx="3" fill="#e9d2a2" stroke="#b99558"/>',
+         '<circle cx="85" cy="40" r="4" fill="#c9a36a" stroke="#8a6a35"/>',
+         # módulo NEO-7M
+         f'<rect x="38" y="94" width="58" height="50" rx="3" fill="url(#{p}plata)" stroke="#5f6874" stroke-width="1.5"/>',
+         f'<text x="67" y="116" text-anchor="middle" {MONO} font-size="8.5" font-weight="800" fill="#4a5568">u-blox</text>',
+         f'<text x="67" y="130" text-anchor="middle" {MONO} font-size="8.5" font-weight="800" fill="#4a5568">NEO-7M</text>',
+         # conector SMA, micro USB y LED
+         f'<rect x="112" y="96" width="30" height="26" rx="3" fill="url(#{p}oro)" stroke="#8a6416"/><circle cx="127" cy="109" r="6" fill="#b8862a" stroke="#6b4c10"/>',
+         f'<rect x="108" y="130" width="34" height="16" rx="3" fill="url(#{p}plata)" stroke="#5f6874"/>',
+         '<circle cx="20" cy="104" r="5" fill="#ff4d3a" stroke="#7a1d14"/><circle cx="20" cy="104" r="9" fill="#ff4d3a" opacity=".25"/>']
+    for k, t in enumerate(('VCC', 'GND', 'TXD', 'RXD', 'PPS')):
+        x = 25 + k * 25
+        s.append(f'<rect x="{x - 8}" y="160" width="16" height="16" fill="#1a1c20"/><rect x="{x - 2.5}" y="174" width="5" height="26" fill="#c7cdd5"/>'
+                 f'<text x="{x}" y="156" text-anchor="middle" {FONT} font-size="9" font-weight="800" fill="#fff">{t}</text>')
+    s.append('</g>')
+    return ''.join(s)
+
+
+LORA_PINES = ('GND', '3.3V', 'SCK', 'MISO', 'MOSI', 'NSS', 'RST', 'DIO0')
+
+
+def lora(p):
+    """Módulo LoRa SX1276 / RFM95 en su placa adaptadora. Coordenadas 0..160 × 0..200; patas abajo en x = 17 + 18·k."""
+    s = [f'<g filter="url(#{p}sombra)">',
+         '<path d="M128 40C128 20 150 22 146 6" stroke="#2b2f36" stroke-width="3" fill="none"/>'
+         + ''.join(f'<ellipse cx="{128 + (k % 2) * 2}" cy="{38 - k * 4}" rx="6" ry="2" fill="none" stroke="#c7cdd5" stroke-width="2"/>' for k in range(8)),
+         '<rect x="0" y="40" width="160" height="136" rx="8" fill="#1f7a4b" stroke="#0c3f25" stroke-width="2"/>',
+         f'<rect x="28" y="52" width="104" height="96" rx="4" fill="url(#{p}plata)" stroke="#5f6874" stroke-width="1.5"/>',
+         f'<text x="80" y="94" text-anchor="middle" {MONO} font-size="11" font-weight="800" fill="#4a5568">RFM95</text>',
+         f'<text x="80" y="110" text-anchor="middle" {MONO} font-size="9" fill="#5f6874">SX1276 · 868</text>',
+         f'<rect x="120" y="44" width="16" height="12" rx="2" fill="url(#{p}oro)" stroke="#8a6416"/>']
+    for k, t in enumerate(LORA_PINES):
+        x = 17 + k * 18
+        s.append(f'<rect x="{x - 7}" y="164" width="14" height="14" fill="#1a1c20"/><rect x="{x - 2.5}" y="176" width="5" height="24" fill="#c7cdd5"/>'
+                 f'<text x="{x}" y="160" text-anchor="middle" {FONT} font-size="6.5" font-weight="800" fill="#fff">{t}</text>')
+    s.append('</g>')
+    return ''.join(s)
+
+
+def microsd(p):
+    """Tarjeta microSD vista de frente. Coordenadas 0..60 × 0..80."""
+    return (f'<g filter="url(#{p}sombra)"><path d="M0 4a4 4 0 0 1 4-4H44l16 16V76a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V40l4-4V20L0 16z" fill="#1d2b4f" stroke="#0b1a3a" stroke-width="2"/>'
+            + ''.join(f'<rect x="{6 + k * 6}" y="4" width="4" height="12" rx="1" fill="url(#{p}oro)"/>' for k in range(7))
+            + f'<text x="30" y="46" text-anchor="middle" {FONT} font-size="11" font-weight="900" fill="#fff">micro</text>'
+            f'<text x="30" y="60" text-anchor="middle" {FONT} font-size="14" font-weight="900" fill="#ffd34d">SD</text></g>')
+
+
+def _conex(p, partes, alto=700):
+    """Montaje (placa en la shield) con los módulos que se indiquen: 'dht', 'bmp', 'gps', 'lora', 'bat'."""
+    e = 0.36
+    X, Y = 330, 210
+
+    def q(px, py):
+        return X + (px - 260) * e, Y + (py - 150) * e
+    s = [defs(p), _shield_en(p, X, Y, e),
+         f'<g transform="translate({X + (750 - 260) * e - 124} {Y - 72}) scale(.75)">{placa_frontal(p, conector=False)}</g>']
+    tit = []
+    if 'dht' in partes:
+        dx, dy = 70, alto - 250
+        s.append(f'<g transform="translate({dx} {dy})">{dht22(p)}</g>')
+        for xp, col, c in ((36, 'V', '#e0342b'), (60, 'S', '#f6b93c'), (84, 'G', '#2b2d33')):
+            x1, y1 = q(*pos_izq(1, col))
+            s.append(cable(f'M{dx + xp} {dy + 208}C{dx + xp} {dy + 270} {x1 - 60} {y1 + 40} {x1} {y1}', c))
+        tit.append((dx + 60, dy - 14, tt('DHT22 → fila 1', 'DHT22 → row 1')))
+    if 'gps' in partes:
+        gx, gy = 120, 150
+        s.append(f'<g transform="translate({gx} {gy})">{gps(p)}</g>')
+        for k, col, c in ((0, 'V', '#e0342b'), (1, 'G', '#2b2d33'), (2, 'S', '#f6b93c')):
+            x0, y0 = gx + 25 + k * 25, gy + 200
+            x1, y1 = q(*pos_izq(9, col))
+            s.append(cable(f'M{x0} {y0}C{x0} {y0 + 90} {x1 - 50} {y1 + 10} {x1} {y1}', c))
+        tit.append((gx + 75, gy - 14, tt('GPS → fila 9 (TXD a S)', 'GPS → row 9 (TXD to S)')))
+    if 'bmp' in partes:
+        bx, by = 840, 420
+        s.append(f'<g transform="translate({bx} {by})">{bmp280(p)}</g>')
+        destinos = {'VCC': 'V2', 'GND': 'G', 'SCL': '19', 'SDA': '20'}
+        colores = {'VCC': '#e0342b', 'GND': '#2b2d33', 'SCL': '#2f7be0', 'SDA': '#2f9e55'}
+        for k, pin in enumerate(('VCC', 'GND', 'SCL', 'SDA')):
+            x0, y0 = bx + 20 + k * 20, by + 146
+            x1, y1 = q(*pos_iic(destinos[pin]))
+            s.append(cable(f'M{x0} {y0}C{x0} {y0 + 50} {x1 + 120 + k * 10} {y1 + 30} {x1} {y1}', colores[pin], 6))
+        tit.append((bx + 70, by - 14, tt('BMP280 → I2C', 'BMP280 → I2C')))
+    if 'lora' in partes:
+        lx, ly = 800, 110
+        s.append(f'<g transform="translate({lx} {ly})">{lora(p)}</g>')
+        dest = {'GND': q(*pos_spi('G')), '3.3V': q(*pos_spi('V2')), 'SCK': q(*pos_spi('13')), 'MISO': q(*pos_spi('14')),
+                'MOSI': q(*pos_spi('15')), 'NSS': q(*pos_der(12, 'S')), 'RST': q(*pos_der(10, 'S'))}
+        colores = {'GND': '#2b2d33', '3.3V': '#e0342b', 'SCK': '#2f7be0', 'MISO': '#8e44ad', 'MOSI': '#2f9e55',
+                   'NSS': '#f6b93c', 'RST': '#e67e22', 'DIO0': '#16a3b5'}
+        for k, pin in enumerate(LORA_PINES):
+            if pin not in dest:
+                continue   # DIO0 no hace falta: la biblioteca pregunta al módulo si ha llegado algo
+            x0, y0 = lx + 17 + k * 18, ly + 200
+            x1, y1 = dest[pin]
+            d = f'M{x0} {y0}C{x0} {y0 + 60} {x1 + 60 + k * 9} {y1 - 30} {x1} {y1}'
+            s.append(cable(d, colores[pin], 4.5))
+        tit.append((lx + 80, ly - 14, tt('LoRa → SPI + pines 10 y 12', 'LoRa → SPI + pins 10 and 12')))
+    s.append(f'<g {FONT} font-weight="800" font-size="16" fill="#0b1a3a" text-anchor="middle">'
+             + ''.join(f'<text x="{x}" y="{y}">{txt}</text>' for x, y, txt in tit) + '</g>')
+    leyenda = [('#1b1c1f', tt('G · tierra (−)', 'G · ground (−)')), ('#e0342b', tt('V · voltaje (+)', 'V · voltage (+)')),
+               ('#f6d43c', tt('S · señal', 'S · signal')), ('#2f9e55', tt('SDA / SCL · datos I2C', 'SDA / SCL · I2C data'))]
+    for i, (c, txt) in enumerate(leyenda):
+        s.append(f'<g transform="translate({24 if alto <= 700 else 760} {alto - 120 + i * 26 - (0 if alto <= 700 else 90)})"><rect width="18" height="18" rx="4" fill="{c}" stroke="#0b1a3a" stroke-width="1.5"/>'
+                 f'<text x="26" y="14" {FONT} font-size="14" font-weight="700" fill="#0b1a3a">{txt}</text></g>')
+    s.append(rotulo(990, alto - 24, tt('Puentes V1 y V2 en 3V3', 'Jumpers V1 and V2 on 3V3'), *q(1042, 1225), 220))
+    return ''.join(s)
+
+
+def fig_gps():
+    return (f'<svg viewBox="0 0 1000 700" role="img" aria-label="{tt("Conexión del GPS: VCC a V, GND a G y TXD a S en la fila del pin 9 de la shield; RXD y PPS no se conectan", "GPS wiring: VCC to V, GND to G and TXD to S on the pin 9 row of the shield; RXD and PPS are not connected")}">'
+            + _conex('gp-', ('gps',)) + '</svg>')
+
+
+def fig_lora():
+    return (f'<svg viewBox="0 0 1000 700" role="img" aria-label="{tt("Conexión del módulo LoRa: SCK, MISO y MOSI al conector SPI (13, 14 y 15), 3,3 V y GND al mismo conector, NSS a la fila 12 y RST a la fila 10; DIO0 no se conecta", "LoRa module wiring: SCK, MISO and MOSI to the SPI header (13, 14 and 15), 3.3 V and GND to the same header, NSS to row 12 and RST to row 10; DIO0 is not connected")}">'
+            + _conex('lo-', ('lora',)) + '</svg>')
+
+
+def fig_final():
+    return (f'<svg viewBox="0 0 1000 860" role="img" aria-label="{tt("Conexionado completo del CanSat Explorer: DHT22 en la fila 1, GPS en la fila 9 y BMP280 en el conector I2C, con la placa metida en la shield", "Complete CanSat Explorer wiring: DHT22 on row 1, GPS on row 9 and BMP280 on the I2C header, with the board plugged into the shield")}">'
+            + _conex('fi-', ('dht', 'gps', 'bmp'), alto=860) + '</svg>')
+
+
+def fig_microsd():
+    p = 'sd-'
+    return (f'<svg viewBox="0 0 640 360" role="img" aria-label="{tt("La tarjeta microSD entra en la ranura de la parte de atrás de la placa, con los contactos dorados hacia la placa", "The microSD card goes into the slot on the back of the board, with the gold contacts facing the board")}">'
+            + defs(p) + f'<g transform="translate(40 10)">{placa_trasera(p)}</g>'
+            + f'<g transform="translate(470 150) rotate(-90)">{microsd(p)}</g>'
+            + '<path d="M462 120H400" stroke="#1f63c6" stroke-width="4" marker-end="url(#sd-flecha)" stroke-linecap="round"/>'
+            + '<defs><marker id="sd-flecha" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#1f63c6"/></marker></defs>'
+            + rotulo(620, 220, tt('Ranura microSD', 'microSD slot'), 360, 225, 160, lado='izq')
+            + rotulo(620, 300, tt('Hasta 32 GB · FAT32', 'Up to 32 GB · FAT32'), 500, 170, 190, lado='izq')
+            + '</svg>')

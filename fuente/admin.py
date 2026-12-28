@@ -6,7 +6,7 @@ Se cifra al generar la web (ver build.py y cifra.mjs). Los enlaces son relativos
 PORTADA = '''
 <div class="adm-nav">
 <a href="#adm-docentes">Curso de 6 h</a><a href="#adm-herramientas">Herramientas</a><a href="#adm-evaluar">Evaluación</a><a href="#adm-alumnado">Plan con alumnado</a>
-<a href="#adm-estudiar">Qué estudiar</a><a href="#adm-demos">Demostraciones</a><a href="#adm-errores">Errores comunes</a><a href="#adm-preparar">Preparación</a><a href="#adm-proyectar">Guion para proyectar</a>
+<a href="#adm-estudiar">Qué estudiar</a><a href="#adm-demos">Demostraciones</a><a href="#adm-errores">Errores comunes</a><a href="#adm-preparar">Preparación</a><a href="#adm-proyectar">Guion para proyectar</a><a href="#adm-notas">Notas técnicas</a><a href="#adm-editar">Editar la web</a>
 </div>
 <p class="lead">Todo lo necesario para dar una formación de <b>CanSat Explorer</b>: a profesorado (curso de 6 horas: electrónica y programación, diseño 3D de la lata y costura del paracaídas) o directamente al alumnado (12 sesiones). Cada bloque indica qué enseñar, qué mostrar y qué deben hacer los participantes.</p>
 '''
@@ -121,3 +121,109 @@ PROYECTAR = '''
 '''
 
 CONTENIDO = PORTADA + DOCENTES + ALUMNADO + ESTUDIAR + DEMOS + ERRORES + PREPARAR + PROYECTAR
+
+NOTAS = '''
+<h2 id="adm-notas">10 · Notas técnicas (diciembre 2026)</h2>
+<p class="lead">Resumen de la revisión de fuentes y de las decisiones tomadas al añadir microSD, GPS, LoRa y el conexionado. Para estudiar con calma y comprobar con el material real.</p>
+
+<h3>Mapa de pines de la micro:STEAMakers (comprobado)</h3>
+<div class="tabla"><table><tr><th>Pin</th><th>GPIO</th><th>Uso</th></tr>
+<tr><td>P0</td><td>12</td><td>Strapping del ESP32: evitar</td></tr>
+<tr><td>P1</td><td>14</td><td>DHT22</td></tr>
+<tr><td>P2</td><td>32</td><td>Libre (ADC1, el único analógico libre)</td></tr>
+<tr><td>P3</td><td>13</td><td>Matriz 5×5 (datos WS2812)</td></tr>
+<tr><td>P4</td><td>27</td><td>Táctil de la placa</td></tr>
+<tr><td>P5 · P11</td><td>0 · 17</td><td>Botones A y B. P11 es además el TX del puerto serie en MicroBlocks</td></tr>
+<tr><td>P6</td><td>2</td><td>Strapping: evitar</td></tr>
+<tr><td>P7 · P8 · P10 · P12</td><td>25 · 4 · 26 · 15</td><td>Libres (P10 y P12 reservados para LoRa RST y NSS)</td></tr>
+<tr><td>P9</td><td>16</td><td>RX del puerto serie de MicroBlocks: GPS</td></tr>
+<tr><td>P13-P16</td><td>18 · 19 · 23 · 5</td><td>SPI de la microSD (SCK, MISO, MOSI, CS) = conector SPI de la shield</td></tr>
+<tr><td>P19 · P20</td><td>22 · 21</td><td>I2C (BMP280, OLED, AHT20 y MPU6050 internos)</td></tr>
+<tr><td>—</td><td>33 · 35 · 36 · 39</td><td>Zumbador, micrófono, medidor de energía, luz (34-39 solo entrada)</td></tr>
+</table></div>
+<p class="hint">Fuentes: código del firmware de MicroBlocks (<code>vm/ioPrims.cpp</code>: «UART: edge connector pins 9 (RX) and 11 (TX)» para micro:STEAMakers), documentación de Federico Coca (pines y microSD) y <code>cansat.py</code>.</p>
+
+<h3>microSD</h3>
+<ul>
+<li><b>MicroBlocks no tiene soporte de tarjeta SD.</b> La biblioteca Files dice textualmente que trabaja con LittleFS en ESP8266/ESP32, y en <code>vm/filePrims.cpp</code> no hay llamadas a SD. La caja negra en MicroBlocks sigue en la memoria flash interna. Democratizando CanSat graba en microSD con steamakersblocks/ArduinoBlocks (C++) y su ESP32 STEAMakers.</li>
+<li><b>MicroPython sí:</b> <code>machine.SDCard(slot=2, sck=18, miso=19, mosi=23, cs=5)</code> y <code>os.mount(..., '/sd')</code>. Añadidas <code>sd_monta()</code> y <code>nuevo_archivo()</code> a <code>cansat.py</code>. <b>Por probar con la placa real.</b></li>
+<li>Tarjeta ≤ 32 GB en FAT32. Introducir y sacar con la placa apagada. <code>f.flush()</code> tras cada línea.</li>
+</ul>
+
+<h3>GPS Keyestudio KS0319</h3>
+<ul>
+<li>NEO-7M, 3,3-5 V, 40 mA, UART 9600 baudios, 1 Hz, NMEA, antena cerámica + SMA, ~2,5 m, solo exterior. Patas VCC, GND, TXD, RXD, PPS.</li>
+<li>Conexión: VCC→V, GND→G, TXD→S en la fila 9. RXD sin conectar (solo escuchamos). Con el puerto serie abierto, el botón B (P11 = TX) no se debe pulsar.</li>
+<li>No hay biblioteca GPS oficial en MicroBlocks (sí la «GPS-NEO7M» que cita Democratizando, no publicada en el repositorio oficial). Se ha programado con bloques básicos: <code>serial open</code>, <code>serial read</code>, <code>convert … to string</code>, <code>find</code>, <code>copy … from … to</code>, <code>split … by</code>. Se busca la frase GGA y se guardan latitud y longitud como texto (MicroBlocks no tiene decimales). <b>Por probar con el módulo real</b>: comprobar que el módulo envía <code>$GPGGA</code> o <code>$GNGGA</code> (el código acepta los dos) y que el búfer no se desborda.</li>
+<li>MicroPython: clase <code>GPS</code> en <code>cansat.py</code> con <code>UART(2, 9600, rx=16, tx=4)</code>; tx en P8 sin cable para no chocar con el botón B.</li>
+</ul>
+
+<h3>LoRa</h3>
+<ul>
+<li>Viable en hardware: SX1276/RFM95 868 MHz a 3,3 V. SCK/MISO/MOSI compartidos con la microSD (bus SPI), NSS→P12, RST→P10, DIO0 sin conectar (o P7).</li>
+<li>Software: biblioteca de MicroBlocks de Toni Hortal (CC BY-NC-SA 4.0, en catalán), pensada para la ESP32 STEAMakers con su módulo enchufable (usa IO27 e IO14 en esa placa). <b>Pendiente:</b> ver si permite elegir NSS y RST; si no, adaptar la biblioteca. Probar alcance en el patio.</li>
+<li>Recomendación: WiFi en Primaria; LoRa como ampliación de club o Secundaria (enlazar con CanSat IoT de Democratizando: LoRa + MQTT en HiveMQ + panel web).</li>
+</ul>
+
+<h3>Mejoras de programación aplicadas</h3>
+<ol>
+<li>Archivo nuevo por encendido (<code>vuelo</code> + (número de archivos + 1) + <code>.csv</code>): un reinicio en vuelo ya no borra los datos (antes se usaba «borra archivo»).</li>
+<li>Periodo fijo: <code>siguiente += 1000</code> y «espera hasta que cronómetro ≥ siguiente» (idea de Democratizando).</li>
+<li>Presión en la caja negra y en el programa final (misión primaria ESERO: temperatura y presión).</li>
+<li>Programa final: una línea CSV por envío con <code>wifi send string</code>, en lugar de tres pares; la estación la divide con <code>split … by ,</code> y la guarda en <code>tierra1.csv…</code>.</li>
+<li>El analizador ignora las columnas <code>lat</code>, <code>lon</code> y convierte la presión de Pa a hPa.</li>
+</ol>
+
+<h3>Ideas pendientes (no aplicadas)</h3>
+<ul>
+<li><b>JSON con claves cortas</b> (Democratizando y Toni Hortal): útil con LoRa y MQTT; en WiFi Radio el CSV basta y es más fácil para Primaria.</li>
+<li><b>CanSat IoT</b>: la estación de tierra publicaría en MQTT (biblioteca oficial MQTT de MicroBlocks) y el panel web se suscribiría. Encaja como reto 13 de ampliación.</li>
+<li><b>Comprobar si hay sensor</b> al arrancar (<code>bmp280 connected</code>) y avisar en la pantalla.</li>
+<li>Guía de MicroBlocks de Federico Coca: bloques «m:s» de la biblioteca de Joan Guillén, sonidos y BLE Scanner. Nuestros retos ya usan esa biblioteca.</li>
+<li>CanSat Zero (ESERO, 14-18 años): su reto del paracaídas con bolsa de basura (octógono doblado) es una alternativa barata al de tela cosida.</li>
+</ul>
+'''
+
+EDITAR = '''
+<h2 id="adm-editar">11 · Cómo editar la web a mano sin romper nada</h2>
+<p class="lead">La web se <b>genera</b>: los textos están en la carpeta <code>fuente</code> y el programa <code>fuente/build.py</code> fabrica las páginas de <code>docs</code>, que es lo que publica GitHub Pages. Si cambias algo en <code>docs</code> a mano, se perderá la próxima vez que se genere.</p>
+<h3>Dónde está cada cosa</h3>
+<div class="tabla"><table><tr><th>Quiero cambiar…</th><th>Archivo</th></tr>
+<tr><td>Textos de la placa, la shield, sensores y lista de material</td><td><code>fuente/s_material.py</code></td></tr>
+<tr><td>Retos 1 a 12 (pasos, pistas, ciencia)</td><td><code>fuente/s_programas.py</code></td></tr>
+<tr><td>Estructura, paracaídas, programa final, estación de tierra</td><td><code>fuente/s_mision.py</code></td></tr>
+<tr><td>microSD, GPS, LoRa, conexionado, fuentes y créditos</td><td><code>fuente/s_ampliacion.py</code> (los dos idiomas juntos: <code>t('español', 'English')</code>)</td></tr>
+<tr><td>Programas de MicroBlocks de las soluciones</td><td><code>fuente/mb_retos.py</code> y <code>fuente/mb_nuevos.py</code></td></tr>
+<tr><td>Los pósits «Tip»</td><td><code>fuente/posit.py</code></td></tr>
+<tr><td>Esta área de administración</td><td><code>fuente/admin.py</code> y <code>fuente/curso.py</code></td></tr>
+<tr><td>La versión inglesa</td><td>Los mismos nombres dentro de <code>fuente/en/</code></td></tr>
+<tr><td>Fotos e imágenes</td><td><code>fuente/estatico/img/</code></td></tr>
+</table></div>
+<h3>Paso a paso (con Visual Studio Code)</h3>
+<ol class="pasos">
+<li>Abre la carpeta del proyecto en <b>Visual Studio Code</b> (Archivo → Abrir carpeta).</li>
+<li>Pulsa <b>Ctrl + Mayús + F</b> y escribe una frase de la página que quieres cambiar: te dice en qué archivo y línea está.</li>
+<li>Cambia <b>solo el texto</b>. Respeta todo lo que hay alrededor: las comillas <code>'</code>, las etiquetas <code>&lt;b&gt;</code>, <code>&lt;p&gt;</code>… y las llaves <code>{ }</code>.</li>
+<li>Guarda (Ctrl + S) y, en la terminal (Ver → Terminal), escribe <code>python fuente/build.py</code>. Debe terminar con «OK: … páginas».</li>
+<li>Abre <code>docs/index.html</code> en el navegador y comprueba el cambio.</li>
+<li>Publica con <b>GitHub Desktop</b>: escribe un resumen del cambio, <i>Commit to main</i> y <i>Push origin</i>. En un par de minutos está en la web.</li>
+</ol>
+<h3>Cambiar una imagen</h3>
+<ol class="pasos">
+<li>Busca el nombre de la imagen en la carpeta <code>fuente/estatico/img/</code>.</li>
+<li>Sustitúyela por la tuya <b>con el mismo nombre y formato</b> (y, si puede ser, el mismo tamaño en píxeles).</li>
+<li>Genera la web y publica como arriba.</li>
+</ol>
+<p class="hint">Los dibujos de componentes (placa, sensores, conexionado) no son imágenes: son código en <code>fuente/ilustraciones.py</code>. Las imágenes de bloques de MicroBlocks se fabrican con <code>herramientas/renderizar_microblocks.py</code>.</p>
+<h3>Las cuatro reglas para no romper nada</h3>
+<ul>
+<li><b>Apóstrofos:</b> dentro de un texto entre comillas simples, usa el apóstrofo tipográfico <code>’</code> (no <code>'</code>), sobre todo en inglés: <i>don’t</i>.</li>
+<li><b>Llaves:</b> no borres nada entre <code>{</code> y <code>}</code>: ahí se meten dibujos y programas. Si necesitas escribir una llave de verdad, ponla doble: <code>{{</code>.</li>
+<li><b>Los dos idiomas:</b> si cambias un texto en español, cámbialo también en <code>fuente/en/</code>.</li>
+<li><b>Si algo falla:</b> el programa dice el archivo y la línea. Para deshacer todo lo que no has publicado: en GitHub Desktop, botón derecho sobre el archivo → <i>Discard changes</i>.</li>
+</ul>
+<h3>¿Y desde la web de GitHub?</h3>
+<p>Se puede editar un archivo de <code>fuente</code> con el lápiz ✏️ de GitHub, pero después hay que generar la web en un ordenador. Se puede automatizar con una «GitHub Action» que ejecute <code>build.py</code> cada vez que cambies algo: así bastaría con editar en la web de GitHub.</p>
+'''
+
+CONTENIDO = CONTENIDO + NOTAS + EDITAR

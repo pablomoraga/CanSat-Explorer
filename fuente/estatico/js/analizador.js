@@ -116,6 +116,7 @@
     var series = [];
     cab.forEach(function (c, j) {
       if (j === iT) return;
+      if (/^(lat|lon|sat|gps)/.test(c)) return;   // posición del GPS: texto, no se dibuja
       var v = cols[j].slice();
       var unidad = '';
       if (j === iA) {
@@ -123,7 +124,10 @@
         unidad = 'm';
       } else if (/^tem/.test(c)) unidad = 'ºC';
       else if (/^hum/.test(c)) unidad = '%';
-      else if (/^(pres)/.test(c)) unidad = 'hPa';
+      else if (/^(pres)/.test(c)) {
+        unidad = 'hPa';
+        if (v.some(function (x) { return x > 2000; })) v = v.map(function (x) { return x / 100; });  // la caja negra la guarda en Pa
+      }
       else if (/^(luz|light)/.test(c)) unidad = '';
       var malos = raros(v);
       if (opciones.limpia) {

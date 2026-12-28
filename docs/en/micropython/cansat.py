@@ -194,3 +194,69 @@ def radio_recibe():
     if t.startswith(_EQUIPO + ':'):
         return t[len(_EQUIPO) + 1:]
     return None
+
+
+# --- Tarjeta microSD ------------------------------------------------------
+# La ranura está en la parte de atrás de la placa y usa el bus SPI: SCK 18 (P13), MISO 19 (P14),
+# MOSI 23 (P15) y CS 5 (P16). Esos cuatro pines no se pueden usar para otra cosa si hay tarjeta.
+def sd_monta():
+    """Monta la microSD en /sd. Devuelve la carpeta donde guardar: '/sd' si hay tarjeta, '' si no
+    (entonces se guarda en la memoria interna de la placa)."""
+    import os
+    from machine import SDCard
+    if 'sd' in os.listdir('/'):
+        return '/sd'
+    try:
+        os.mount(SDCard(slot=2, sck=18, miso=19, mosi=23, cs=5), '/sd')
+        return '/sd'
+    except OSError:
+        return ''
+
+
+def nuevo_archivo(carpeta='', nombre='vuelo'):
+    """Nombre libre: vuelo1.csv, vuelo2.csv… Así nunca se borra un vuelo anterior."""
+    import os
+    n = 1
+    while True:
+        ruta = '{}/{}{}.csv'.format(carpeta, nombre, n) if carpeta else '{}{}.csv'.format(nombre, n)
+        try:
+            os.stat(ruta)
+            n += 1
+        except OSError:
+            return ruta
+
+
+# --- GPS (Keyestudio KS0319, NEO-7M) -----------------------------------------
+# VCC -> V, GND -> G y TXD -> S en la fila del pin 9 de la shield (GPIO 16). RXD y PPS no se conectan.
+def _grados(valor, hemisferio):
+    """'3711.1234', 'N' -> 37.185390 (grados con decimales; negativo al sur y al oeste)."""
+    p = valor.index('.') - 2
+    g = int(valor[:p]) + float(valor[p:]) / 60
+    return round(-g if hemisferio in 'SW' else g, 6)
+
+
+class GPS:
+    def __init__(self):
+        from machine import UART
+        # tx en GPIO 4 (P8), que no se conecta: el GPIO 17 es el botón B
+        self.uart = UART(2, baudrate=9600, rx=16, tx=4)
+        self.lat = self.lon = None
+        self.satelites = 0
+        self._buf = b''
+
+    def lee(self):
+        """Llámalo a menudo: lee lo que haya llegado y actualiza lat, lon y satelites."""
+        d = self.uart.read()
+        if d:
+            self._buf += d
+        while b'\n' in self._buf:
+            linea, self._buf = self._buf.split(b'\n', 1)
+            if linea[3:6] == b'GGA':
+                c = linea.decode('ascii', 'ignore').split(',')
+                if len(c) > 7:
+                    self.satelites = int(c[7] or 0)
+                    if c[2]:
+                        self.lat = _grados(c[2], c[3])
+                        self.lon = _grados(c[4], c[5])
+        if len(self._buf) > 300:
+            self._buf = b''

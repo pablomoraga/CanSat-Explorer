@@ -98,18 +98,26 @@ PAGINAS = [
         'titulo': 'The final CanSat program',
         'desc': 'Measure, send and store at the same time, and beep on landing.',
         'html': f'''
-<p>This is the program that flies. It brings together everything learnt in programs 7, 10 and 12:</p>
+<p>This is the program that flies. It brings together everything learnt in programs 7, 10 and 12, plus the GPS:</p>
 <ul>
-<li>When it switches on, it connects to the ground station and prepares the black box.</li>
+<li>When it switches on, it connects to the ground station and creates a new black-box file (<code>vuelo1.csv</code>, <code>vuelo2.csv</code>…).</li>
 <li>It waits for <b>button A</b> to be pressed (just before launch).</li>
-<li>Every second, for 10 minutes: it measures temperature, humidity and altitude, <b>sends</b> them over WiFi and <b>stores</b> them in the file.</li>
-<li>A second script detects the landing bump and makes the CanSat beep every 3 seconds so you can find it.</li>
+<li>Every exact second, for 10 minutes: it measures temperature, humidity, pressure and altitude, puts them in <b>one line</b> with the GPS position, <b>sends</b> it over WiFi and <b>stores</b> it in the file.</li>
+<li>A second script reads the GPS non-stop (without a GPS, the <code>lat</code> and <code>lon</code> columns stay empty and everything else works the same).</li>
+<li>A third script detects the landing bump and makes the CanSat beep every 3 seconds so you can find it.</li>
 </ul>
+<p>Before loading it, do the <a href="conexionado.html">complete wiring</a>.</p>
 <h2>CanSat (sender)</h2>
 {FINAL_EMISOR}
-<p class="hint">Create the variables <code>t</code>, <code>temp</code>, <code>hum</code> and <code>alt</code> first. We keep each reading in a variable so that what is sent and what is stored are exactly the same numbers.</p>
+<p class="hint">Each line looks like <code>12,21,55,94748,1035,3711.1234N,00335.5000W</code>: time (s), temperature (ºC), humidity (%), pressure (Pa), altitude (cm), latitude and longitude. We send and store the same <code>line</code> variable: what reaches the ground and what stays in the black box are exactly the same numbers.</p>
+<div class="caja ciencia"><h3>Improvements over the challenges</h3><ul>
+<li><b>One file per power-on.</b> If the battery comes loose in the air and the board restarts, the previous flight is not erased.</li>
+<li><b>Exactly one reading per second</b>, with “wait until timer ≥ next”.</li>
+<li><b>One line per message</b> instead of three pairs: fewer messages, and data from two different seconds never get mixed.</li>
+<li><b>Pressure</b>, which is what the CanSat challenge primary mission asks for (temperature and pressure).</li></ul>
+<p class="hint">Ideas taken from <a href="https://democratizandocansat.es/" target="_blank" rel="noopener">Democratizando CanSat</a> (Pedro Ruiz Fernández).</p></div>
 <div class="caja ciencia"><h3>Why does the beep script wait 5 seconds?</h3><p>When you press button A and put the CanSat in the launcher there may be bumps. We wait a little before starting to watch for the landing so we don't confuse them.</p></div>
-<div class="caja retos"><h3>For your secondary mission</h3><p>Add one more column to the file and one more pair to what is sent (for example <code>L</code> for light). Don't forget to add it to the ground station too!</p></div>
+<div class="caja retos"><h3>For your secondary mission</h3><p>Add one more value at the end of the line (for example <code>(ms_light)</code> for light) and its heading in the first line of the file. The ground station will store it without any change; to show it on the OLED, read it with <b>item 8 of data</b>.</p></div>
 '''
     },
     {
@@ -134,7 +142,7 @@ PAGINAS = [
 <p>It is a 0.96", 128 × 64 pixel display with I2C address <code>3C</code>. MicroBlocks uses the <span class="lib">OLED Graphics</span> library: you initialise it once and then write with <b>write … at x … y …</b> (<i>y</i> goes from 0 to 63; each line of text takes about 12 pixels).</p>
 
 <h2>2 · Ground station program</h2>
-<p>It receives temperature (<code>T</code>), humidity (<code>H</code>) and altitude (<code>A</code>). When the altitude arrives, which is the last value in each batch, it draws the graph and tells the second script to update the OLED.</p>
+<p>It receives each line from the CanSat, <b>stores</b> it in its own memory (<code>tierra1.csv</code>, <code>tierra2.csv</code>…: a second copy of the flight), splits it at the commas with <b>split</b> and takes out the temperature, humidity, pressure and altitude. Then it draws the graph and tells the second script to update the OLED.</p>
 {FINAL_TIERRA}
 <div class="caja aviso"><h3>Switch on in order</h3><p>First the ground station (it creates the WiFi) and then the CanSat (it connects to it). If the CanSat is switched on first, restart it.</p></div>
 
@@ -154,7 +162,7 @@ PAGINAS = [
 <li>Stand somewhere you can see the landing area from, with no walls in between.</li>
 <li>When it is over, export the graph to CSV. Don't close MicroBlocks first!</li>
 </ol>
-<div class="caja aviso"><h3>If the signal drops</h3><p>No problem: the CanSat's black box has stored everything. When you pick it up, connect it and use <b>get file from board</b> in the gear menu. That <code>vuelo.csv</code> also opens in the panel.</p></div>
+<div class="caja aviso"><h3>If the signal drops</h3><p>No problem: the CanSat's black box has stored everything. When you pick it up, connect it and use <b>get file from board</b> in the gear menu. That <code>vuelo1.csv</code> (or whichever number) also opens in the panel.</p></div>
 '''
     },
     {

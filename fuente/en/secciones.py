@@ -24,6 +24,13 @@ for viejo, nuevo in RENOMBRA.items():
 _TODAS['cansat-explorer']['titulo'] = 'CanSat Explorer: the primary-school mission'
 
 
+# Páginas nuevas (microSD, GPS, LoRa, conexionado) y «Fuentes y créditos»: s_ampliacion.py
+import s_ampliacion as _AMP  # noqa: E402
+for _p in _AMP.PAGINAS_PLACA + _AMP.PAGINAS_CANSAT:
+    _TODAS[_p['slug']] = dict(_p)
+_TODAS['creditos'].update(_AMP.FUENTES)
+
+
 def _sel(*slugs):
     return [_TODAS[s] for s in slugs]
 
@@ -88,14 +95,15 @@ SECCIONES = [
         'desc': 'Its built-in sensors, the shield, the DHT22 and BMP280 sensors and the battery, with a challenge for each.',
         'intro': '<p>Discover everything the board can measure and how to connect external sensors without soldering. Each component has its own hands-on challenge (4 to 9).</p>',
         'paginas': _sel('conoce-la-placa', 'termometro', 'grafica-en-directo', 'sensor-de-luz', 'detector-de-caida',
-                        'shield', 'dht22', 'sensor-dht22', 'bmp280', 'barometro', 'energia'),
+                        'shield', 'dht22', 'sensor-dht22', 'bmp280', 'barometro', 'energia',
+                        'microsd', 'gps', 'lora'),
     },
     {
         'id': 'cansat', 'num': '04', 'titulo': 'Build your CanSat Explorer', 'corto': 'Build',
         'desc': 'Black box, WiFi communication, telemetry, structure, parachute, launch and data analysis.',
         'intro': '<p>With what you have learnt, build the satellite: first the programs it needs to fly (challenges 10 to 12), then the structure and the parachute, the tests, the launch and the data analysis.</p>',
         'paginas': _sel('lista-de-material', 'caja-negra', 'mensajes-wifi', 'telemetria', 'estructura', 'lata-layerling', 'paracaidas',
-                        'programa-final', 'estacion-de-tierra', 'pruebas', 'dia-del-lanzamiento',
+                        'conexionado', 'programa-final', 'estacion-de-tierra', 'pruebas', 'dia-del-lanzamiento',
                         'analizador', 'leer-graficas', 'contar-la-mision'),
     },
     {

@@ -54,6 +54,19 @@ M = {
                f'<rect x="26" y="22" width="12" height="12" rx="1" fill="#c9cdd3" stroke="#6b7280"/><circle cx="35" cy="25" r="1.3" fill="#333"/>'
                + ''.join(f'<circle cx="{14 + i * 7.2}" cy="43" r="2.2" fill="#e8c24a" stroke="#9a7a1a"/>' for i in range(6))
                + '<circle cx="14" cy="18" r="3" fill="none" stroke="#e8c24a" stroke-width="1.5"/><circle cx="50" cy="18" r="3" fill="none" stroke="#e8c24a" stroke-width="1.5"/>'),
+    'gps': (tt('Módulo GPS', 'GPS module'),
+            f'<rect x="6" y="6" width="52" height="50" rx="4" fill="#1f63c6" {K}/>'
+            '<rect x="16" y="11" width="32" height="26" rx="2" fill="#d8b77c" stroke="#8a6a35"/><rect x="21" y="16" width="22" height="16" rx="1" fill="#e9d2a2"/>'
+            '<rect x="18" y="40" width="18" height="12" rx="1" fill="#c4ccd6" stroke="#6b7583"/><circle cx="47" cy="45" r="4" fill="#d9a93a" stroke="#8a6416"/>'
+            + ''.join(f'<rect x="{12 + i * 9}" y="55" width="3" height="8" fill="#d9a72b"/>' for i in range(5))),
+    'microsd': (tt('Tarjeta microSD', 'microSD card'),
+                f'<path d="M16 6h26l8 8v42a3 3 0 0 1-3 3H17a3 3 0 0 1-3-3V30l2-2V18l-2-2V8a2 2 0 0 1 2-2z" fill="#1d2b4f" {K}/>'
+                + ''.join(f'<rect x="{19 + i * 4}" y="9" width="2.5" height="8" fill="#d9a93a"/>' for i in range(6))
+                + '<text x="32" y="44" font-family="system-ui" font-size="10" font-weight="900" text-anchor="middle" fill="#ffd34d">SD</text>'),
+    'lora': (tt('Módulo LoRa', 'LoRa module'),
+             f'<rect x="8" y="16" width="48" height="40" rx="3" fill="#1f7a4b" {K}/><rect x="16" y="20" width="30" height="28" rx="2" fill="#c4ccd6" stroke="#6b7583"/>'
+             '<path d="M48 18V4" stroke="#2b2f36" stroke-width="2"/>' + ''.join(f'<ellipse cx="48" cy="{6 + i * 3}" rx="3" ry="1" fill="none" stroke="#9aa3ad"/>' for i in range(4))
+             + ''.join(f'<rect x="{11 + i * 6}" y="55" width="2.5" height="7" fill="#d9a72b"/>' for i in range(8))),
     'cables': (tt('Cables dupont', 'Dupont wires'),
                ''.join(f'<path d="M8 {14 + i * 12}C26 {4 + i * 12} 38 {28 + i * 12} 56 {14 + i * 12}" fill="none" stroke="{c}" stroke-width="4" stroke-linecap="round"/>'
                        f'<rect x="2" y="{10 + i * 12}" width="8" height="8" fill="#111"/><rect x="54" y="{10 + i * 12}" width="8" height="8" fill="#111"/>'

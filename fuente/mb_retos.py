@@ -212,3 +212,9 @@ OLEDwrite ('[data:join]' 'Temp ' temperatura ' C') 0 16 false
 OLEDwrite ('[data:join]' 'Hum  ' humedad ' %') 0 28 false
 OLEDwrite ('[data:join]' 'Alt  ' altura ' m') 0 40 false
 OLEDwrite ('[data:join]' 'Datos ' recibidos) 0 52 false"""
+
+
+# Versiones mejoradas (archivo nuevo en cada encendido, periodo fijo, presión, GPS y línea CSV): mb_nuevos.py
+from mb_nuevos import CAJA as _CAJA, FINAL_CANSAT, FINAL_TIERRA  # noqa: E402,F811
+from idioma import t as _t  # noqa: E402
+SOLUCIONES['caja-negra'] = [(None, 'reto10-caja-negra', _CAJA, _t('Reto 10 · La caja negra', 'Challenge 10 · The black box'))]

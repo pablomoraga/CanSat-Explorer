@@ -2,7 +2,7 @@ module main
 author 'Pablo Moraga'
 version 1 0 
 description 'Ground station with OLED display and graph'
-variables received name temperature humidity altitude 
+variables file received line data temperature humidity pressure altitude 
 
 script 50 50 {
 whenStarted
@@ -11,22 +11,21 @@ OLEDclear
 OLEDwrite 'STATION CAN1' 0 0 false
 wifiCreateHotspot 'CAN1' 'mision2027'
 wifiRadio_setGroup 1
+file = ('[data:join]' 'ground' ((size ('file names')) + 1) '.csv')
+'[file:appendLine]' 't,temp,hum,pres,alt,lat,lon' file
 received = 0
 forever {
   if (wifiRadio_messageReceived) {
-    name = (wifiRadio_receivedString)
-    if (name == 'T') {
-      temperature = (wifiRadio_receivedInteger)
-    }
-    if (name == 'H') {
-      humidity = (wifiRadio_receivedInteger)
-    }
-    if (name == 'A') {
-      altitude = ((wifiRadio_receivedInteger) / 100)
-      received += 1
-      graphIt temperature humidity altitude
-      sendBroadcast 'screen'
-    }
+    line = (wifiRadio_receivedString)
+    '[file:appendLine]' line file
+    data = ('[data:split]' line ',' true)
+    temperature = (at 2 data)
+    humidity = (at 3 data)
+    pressure = ((at 4 data) / 100)
+    altitude = ((at 5 data) / 100)
+    received += 1
+    graphIt temperature humidity altitude
+    sendBroadcast 'screen'
   }
 }
 }
@@ -35,7 +34,7 @@ script 470 50 {
 whenBroadcastReceived 'screen'
 OLEDfillRect 0 14 128 50 true
 OLEDwrite ('[data:join]' 'Temp ' temperature ' C') 0 16 false
-OLEDwrite ('[data:join]' 'Hum  ' humidity ' %') 0 28 false
+OLEDwrite ('[data:join]' 'Pres ' pressure ' hPa') 0 28 false
 OLEDwrite ('[data:join]' 'Alt  ' altitude ' m') 0 40 false
 OLEDwrite ('[data:join]' 'Data ' received) 0 52 false
 }
@@ -881,6 +880,48 @@ to '_verifyXY' x y {
 
 to 'defer display updates' {
   _delayGDUpd = (booleanConstant true)
+}
+
+
+module Files Data
+author MicroBlocks
+version 1 3 
+description 'Flash file system operations. Currently supports the LittleFS file system on ESP8266 and ESP32 boards. The GnuBlocks virtual machine (Linux and Raspberry Pi) supports the native system.'
+
+  spec ' ' '[file:open]' 'open file _' 'str'
+  spec ' ' '[file:close]' 'close file _' 'str'
+  spec ' ' '[file:delete]' 'delete file _' 'str'
+  space
+  spec ' ' '[file:appendLine]' 'append line _ to file _' 'str str'
+  spec ' ' '[file:appendBytes]' 'append bytes _ to file _' 'str str'
+  space
+  spec 'r' '[file:endOfFile]' 'end of file _' 'str'
+  spec 'r' '[file:readLine]' 'next line of file _' 'str'
+  spec 'r' '[file:readBytes]' 'next _ bytes of file _ : starting at _' 'num str num' 100 '' 0
+  spec 'r' '[file:readInto]' 'read into _ from file _' 'str str' 'a ByteArray' ''
+  space
+  spec 'r' '[file:readPosition]' 'read position of file _' 'str'
+  spec ' ' '[file:setReadPosition]' 'set read position _ of file _' 'num str' 0 ''
+  spec ' ' 'file_SkipBytes' 'skip _ bytes of file _' 'num str' 4 ''
+  space
+  spec 'r' 'file names' 'file names : in directory _' 'str'
+  spec 'r' '[file:fileSize]' 'size of file _' 'str'
+  spec 'r' '[file:systemInfo]' 'file system info'
+
+to 'file names' dir {
+  '[file:startList]' dir
+  local 'result' ('[data:makeList]')
+  local 'fileName' ('[file:nextInList]')
+  repeatUntil (fileName == '') {
+    '[data:addLast]' fileName result
+    fileName = ('[file:nextInList]')
+  }
+  return result
+}
+
+to file_SkipBytes offset file {
+  local 'newPosition' (('[file:readPosition]' file) + offset)
+  '[file:setReadPosition]' newPosition file
 }
 
 

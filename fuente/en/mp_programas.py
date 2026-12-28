@@ -109,20 +109,27 @@ import time
 
 sensor = dht.DHT22(Pin(PIN[1]))
 bmp = BMP280()
+carpeta = sd_monta()              # '/sd' if there is a microSD card; otherwise the board's memory
+archivo = nuevo_archivo(carpeta)  # vuelo1.csv, vuelo2.csv…: a flight is never deleted
+print('Saving to', archivo)
 
 print('Press A to start')
 while not boton_a():
     time.sleep_ms(20)
 bmp.suelo()
 start = time.ticks_ms()
+next_t = 0
 
-with open('vuelo.csv', 'w') as f:
-    f.write('t,temp,alt\\n')
+with open(archivo, 'w') as f:
+    f.write('t,temp,pres,alt\\n')
     for i in range(300):
         sensor.measure()
         t = time.ticks_diff(time.ticks_ms(), start) // 1000
-        f.write('{},{},{}\\n'.format(t, sensor.temperature(), bmp.altura_cm()))
-        time.sleep(1)
+        f.write('{},{},{},{}\\n'.format(t, sensor.temperature(), bmp.presion(), bmp.altura_cm()))
+        f.flush()                 # written to the card now, even if the battery is cut
+        next_t += 1000         # fixed 1 s period
+        while time.ticks_diff(time.ticks_ms(), start) < next_t:
+            time.sleep_ms(5)
 print('END')
 ''',
     'mensajes-wifi': '''

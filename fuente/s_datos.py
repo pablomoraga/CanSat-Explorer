@@ -77,7 +77,7 @@ ANALIZADOR = f'''
  <script type="text/plain" id="anv-ej1">{datos_ejemplo(7, 30, 3.2)}</script>
  <script type="text/plain" id="anv-ej2">{datos_ejemplo(11, 30, 7.4, suelta=38, duracion=60)}</script>
 </div>
-<script src="../js/analizador.js?v=4"></script>
+<script src="../js/analizador.js?v=5"></script>
 
 <h2>Cómo calcula cada cosa</h2>
 <div class="tabla"><table>

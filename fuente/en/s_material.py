@@ -1,5 +1,6 @@
 from bloques import chip
 
+from s_ampliacion import TABLA_PINES, RESUMEN_LIBRES, FILAS_EXTRA, FICHA
 from ilustraciones import fig_placa, fig_shield, fig_conexiones, fig_dht22, fig_bmp280, fig_bateria
 
 
@@ -12,7 +13,10 @@ _CATS = [
         ('dht22', 'DHT22 (AM2302) sensor on a 3-pin module', '1', 'Temperature and humidity of the outside air, away from the chip\'s heat. Goes to pin 1.'),
         ('bmp280', 'BMP280 (or BME280) 3.3 V module', '1', 'Pressure and, from it, altitude. Goes to the IIC header.'),
         ('cables', 'Female-female dupont wires, 10-20 cm', '8', '3 for the DHT22 and 4 for the BMP280, plus a spare.'),
-        ('bateria', 'Small USB battery with a button + short cable', '1', '2000-2600 mAh. Ideally one that does not switch off by itself at low current.'),
+        ('bateria', 'Small USB battery with push button + short cable', '1', '2000-2600 mAh. Better if it does not switch itself off at low current.'),
+        ('gps', 'Optional: Keyestudio KS0319 GPS module (NEO-7M)', '1', 'Latitude and longitude. Goes to the pin 9 row with 3 more wires. Only works outdoors.'),
+        ('microsd', 'Optional: microSD card of 32 GB or less (FAT32)', '1', 'Second black box in the board slot. MicroPython only.'),
+        ('lora', 'Extension: 868 MHz SX1276 / RFM95 LoRa module with antenna', '1 + 1', 'To send kilometres away. One in the CanSat and one on the ground. 6 more wires.'),
     ]),
     ('morado', 'Ground station', 'Receives the data over WiFi, shows it and plots it.', [
         ('placa', 'Second micro:STEAMakers board', '1', 'Creates the WiFi access point and receives the CanSat\'s messages.'),
@@ -73,20 +77,11 @@ PAGINAS = [
 <tr><td>Buzzer</td><td>Beep to find the CanSat after landing</td><td>{chip("snd", "toca la nota … en la octava … durante … ms")}</td></tr>
 <tr><td>Buttons A and B</td><td>Start and stop recording</td><td>{chip("in", "cuando se pulse el botón A")}</td></tr>
 <tr><td>WiFi</td><td>Send the data to the ground station</td><td>{chip("wifi", "envía par … = … por wifi")}</td></tr>
-</table></div>
-<h2>The edge connector pins</h2>
+{FILAS_EXTRA.format(ms=chip("ms", "ms energía mW"), tc=chip("ms", "ms tocando?"))}</table></div>
+{FICHA}<h2>The edge connector pins</h2>
 <p>The gold strip at the bottom holds the <b>pins</b>: that is where external sensors connect. In MicroBlocks they have the same numbers as on a micro:bit (P0, P1, P2…), so it fits the shield.</p>
-<div class="tabla"><table class="pin-t">
-<tr><th>Pin</th><th>Use in CanSat Explorer</th></tr>
-<tr><td>P1</td><td><span class="tag verde">DHT22</span> Signal from the temperature and humidity sensor</td></tr>
-<tr><td>P2</td><td><span class="tag">free</span> For the secondary mission</td></tr>
-<tr><td>P19 · P20</td><td><span class="tag azul">I2C</span> SCL and SDA: the BMP280 and the board's sensors go here</td></tr>
-<tr><td>P5 · P11</td><td><span class="tag rojo">in use</span> They are buttons A and B</td></tr>
-<tr><td>P0</td><td><span class="tag rojo">better not</span> If a sensor is connected when it is switched on, the board may not start</td></tr>
-<tr><td>3V · GND</td><td>Power for the sensors (3.3 volts and ground)</td></tr>
-</table></div>
+{TABLA_PINES}{RESUMEN_LIBRES}
 <div class="caja ciencia"><h3>Why don't we use P0?</h3><p>That pin is linked to a special leg of the ESP32 chip that decides how it starts up. If a sensor holds it “on” just as the battery is connected, the board gets confused and does not start. That is why we use P1 for the DHT22.</p></div>
-<p class="hint">Source of the pin data: the open-source MicroBlocks firmware for this board and the <a href="https://fgcoca.github.io/ESP32-micro-STEAMakers/" target="_blank" rel="noopener">ESP32 micro:STEAMakers documentation</a> by Federico Coca.</p>
 '''
     },
     {
