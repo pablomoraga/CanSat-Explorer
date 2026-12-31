@@ -7892,3 +7892,34 @@ msgstr "reduce el rango"
 #. Script right-click context menu
 msgid "copy callable name"
 msgstr "copia el nombre de la función"
+
+# Biblioteca ESP Now (rama dev de MicroBlocks, versión pilot)
+msgid "espNow send pair _ = _"
+msgstr "espNow envia par _ = _"
+
+msgid "espNow pair received?"
+msgstr "espNow ¿par recivido?"
+
+msgid "espNow last number"
+msgstr "espNow último número"
+
+msgid "espNow last string"
+msgstr "espNow último texto"
+
+msgid "espNow set group _ (0-255)"
+msgstr "espNow selecciona grupo _ (0-255)"
+
+msgid "espNow group"
+msgstr "espNow grupo"
+
+msgid "espNow send raw _"
+msgstr "espNow envia datos en crudo _"
+
+msgid "espNow receive raw"
+msgstr "espNow recive datos en crudo"
+
+msgid "espNow set channel _"
+msgstr "espNow selecciona canal _"
+
+msgid "espNow channel"
+msgstr "espNow canal"

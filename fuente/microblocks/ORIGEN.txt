@@ -1,1 +1,3 @@
 0d0cb160cf39ec1fc3085ebff30e2e0fadc2187d Wed Jun 10 07:23:02 2026 -0700
+
+ESP Now.ubl y sus traducciones en es.po: rama dev (versión pilot), diciembre de 2026

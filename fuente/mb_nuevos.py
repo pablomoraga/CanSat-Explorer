@@ -148,3 +148,44 @@ OLEDwrite ('[data:join]' 'Temp ' {T_} ' C') 0 16 false
 OLEDwrite ('[data:join]' '{t('Pres ', 'Pres ')}' {P_} ' hPa') 0 28 false
 OLEDwrite ('[data:join]' 'Alt  ' {A_} ' m') 0 40 false
 OLEDwrite ('[data:join]' '{t('Datos ', 'Data ')}' {REC}) 0 52 false"""
+
+
+# ---------------------------------------------------------------- ESP-NOW (MicroBlocks pilot, biblioteca «ESP Now»)
+# Lo mismo que el programa final, pero por ESP-NOW: sin red WiFi. El grupo (0-255) separa a los equipos.
+_ESPNOW_INICIO = "'[net:ESPNowSetChannel]' 1\n'[net:ESPNowSetGroup]' 1"
+ESPNOW_CANSAT = (FINAL_CANSAT
+                 .replace("wifiConnect 'CAN1' 'mision2027'\nwifiRadio_setGroup 1", _ESPNOW_INICIO, 1)
+                 .replace(f"wifiRadio_sendString {LIN}", f"espNow_send {LIN}", 1))
+ESPNOW_TIERRA = (FINAL_TIERRA
+                 .replace("wifiCreateHotspot 'CAN1' 'mision2027'\nwifiRadio_setGroup 1", _ESPNOW_INICIO, 1)
+                 .replace(f"  if (wifiRadio_messageReceived) {{\n    {LIN} = (wifiRadio_receivedString)",
+                          f"  {LIN} = ('[net:ESPNowReceive]')\n  if ((size {LIN}) > 0) {{", 1))
+assert 'wifi' not in ESPNOW_CANSAT and 'wifi' not in ESPNOW_TIERRA
+
+_N = t('numero', 'number')
+_PRI = t('primero', 'first')
+_PER = t('perdidos', 'lost')
+ALCANCE_CANSAT = f"""whenStarted
+'[net:ESPNowSetGroup]' 1
+{_N} = 0
+forever {{
+  espNow_send_pair 'n' {_N}
+  {_N} += 1
+  waitMillis 500
+}}"""
+
+ALCANCE_TIERRA = f"""whenStarted
+'[net:ESPNowSetGroup]' 1
+{_PRI} = -1
+{REC} = 0
+forever {{
+  if (espNow_receive_pair) {{
+    if ({_PRI} < 0) {{
+      {_PRI} = (espNow_last_number)
+    }}
+    {REC} += 1
+    {_PER} = (100 - (({REC} * 100) / (((espNow_last_number) - {_PRI}) + 1)))
+    graphIt {_PER}
+    sayIt ('[data:join]' {_PER} ' %')
+  }}
+}}"""

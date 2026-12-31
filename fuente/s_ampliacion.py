@@ -5,7 +5,7 @@ from html import escape
 
 from idioma import t
 from ilustraciones import fig_gps, fig_lora, fig_final, fig_microsd, _conex
-from mb_nuevos import GPS_PRUEBA
+from mb_nuevos import GPS_PRUEBA, ESPNOW_CANSAT, ESPNOW_TIERRA, ALCANCE_CANSAT, ALCANCE_TIERRA
 from mb_panel import panel
 
 
@@ -505,61 +505,80 @@ while True:
 
 MPY_DOC = 'https://docs.micropython.org/en/latest/library/espnow.html'
 ESPRESSIF_NOW = 'https://docs.espressif.com/projects/arduino-esp32/en/latest/libraries/espnow.html'
-MB_ISSUE = 'https://bitbucket.org/john_maloney/smallvm/issues/453/esp-now-support'
 
 
 def _codigo(c):
     return f'<pre class="code"><code>{escape(c.strip())}</code></pre><button class="copiar" type="button">{t("Copiar el código", "Copy the code")}</button>'
 
 
+PILOT = 'https://microblocks.fun/run-pilot/microblocks.html'
+ESPNOW_UBL = 'https://codeberg.org/MicroBlocks/smallvm/src/branch/dev/Libraries/Network/ESP%20Now.ubl'
+
+
+def _pp(nombre, src, desc):
+    return panel(nombre, src, desc, editor='run-pilot')
+
+
 ESPNOW = {
     'slug': 'esp-now',
-    'titulo': t('Enviar con ESP-NOW (MicroPython)', 'Sending with ESP-NOW (MicroPython)'),
-    'desc': t('La radio directa entre placas ESP32: sin red WiFi, más rápida y con algo más de alcance.',
-              'The direct radio between ESP32 boards: no WiFi network, faster and with a bit more range.'),
+    'titulo': t('Enviar con ESP-NOW', 'Sending with ESP-NOW'),
+    'desc': t('La radio directa entre placas ESP32: sin red WiFi, más rápida y con algo más de alcance. Con bloques (MicroBlocks pilot) o con MicroPython.',
+              'The direct radio between ESP32 boards: no WiFi network, faster and with a bit more range. With blocks (MicroBlocks pilot) or MicroPython.'),
     'html': f'''
 <p>{t('<b>ESP-NOW</b> es una forma de hablar por radio que trae el chip ESP32 de la placa. Usa la misma antena que el WiFi, pero <b>no necesita red ni contraseña</b>: el CanSat lanza su mensaje al aire y la estación de tierra lo recoge, como un walkie-talkie. Por eso arranca al instante, no se «desconecta» en plena caída y suele llegar un poco más lejos.',
        '<b>ESP-NOW</b> is a way of talking by radio built into the board’s ESP32 chip. It uses the same antenna as WiFi, but <b>needs no network or password</b>: the CanSat throws its message into the air and the ground station picks it up, like a walkie-talkie. That is why it starts instantly, does not “disconnect” mid-fall and usually reaches a little further.')}</p>
 <h2>{t('¿WiFi Radio o ESP-NOW?', 'WiFi Radio or ESP-NOW?')}</h2>
 <div class="tabla"><table><tr><th></th><th>WiFi Radio</th><th>ESP-NOW</th></tr>
-<tr><td><b>{t('Programa', 'Software')}</b></td><td>{t('MicroBlocks (biblioteca oficial)', 'MicroBlocks (official library)')}</td><td>{t('MicroPython (viene incluido). En MicroBlocks solo hay una versión experimental.', 'MicroPython (built in). MicroBlocks only has an experimental version.')}</td></tr>
-<tr><td><b>{t('Red WiFi', 'WiFi network')}</b></td><td>{t('Hace falta: las dos placas se conectan a la misma', 'Needed: both boards join the same one')}</td><td>{t('No hace falta', 'Not needed')}</td></tr>
+<tr><td><b>{t('Programa', 'Software')}</b></td><td>{t('MicroBlocks normal', 'Normal MicroBlocks')}</td><td>{t('MicroBlocks <b>pilot</b> (biblioteca «ESP Now») o MicroPython', 'MicroBlocks <b>pilot</b> (“ESP Now” library) or MicroPython')}</td></tr>
+<tr><td><b>{t('Red WiFi', 'WiFi network')}</b></td><td>{t('Hace falta: la estación crea la red y el CanSat se conecta', 'Needed: the station creates the network and the CanSat joins it')}</td><td>{t('No hace falta', 'Not needed')}</td></tr>
 <tr><td><b>{t('Al encender', 'On power-up')}</b></td><td>{t('Tarda unos segundos en conectarse', 'Takes a few seconds to connect')}</td><td>{t('Envía al momento', 'Sends at once')}</td></tr>
 <tr><td><b>{t('Si se corta la señal', 'If the signal drops')}</b></td><td>{t('Tiene que volver a conectarse', 'Has to reconnect')}</td><td>{t('Llega el siguiente mensaje y ya está', 'The next message just arrives')}</td></tr>
 <tr><td><b>{t('Alcance aproximado', 'Approximate range')}</b></td><td>{t('Unas decenas de metros, hasta unos 100 m', 'A few tens of metres, up to about 100 m')}</td><td>{t('Algo más: unos 100-200 m', 'A bit more: about 100-200 m')}</td></tr>
-<tr><td><b>{t('Tamaño del mensaje', 'Message size')}</b></td><td>{t('Largo', 'Long')}</td><td>{t('Hasta 250 bytes: cabe una línea CSV entera', 'Up to 250 bytes: a whole CSV line fits')}</td></tr>
+<tr><td><b>{t('Equipos', 'Teams')}</b></td><td>{t('Cada uno con su red y su grupo', 'Each with its own network and group')}</td><td>{t('Cada uno con su grupo (0 a 255)', 'Each with its own group (0 to 255)')}</td></tr>
 </table></div>
-<p class="hint">{t('Los alcances son orientativos, al aire libre y con la antena de la placa. Medid el vuestro con el reto de abajo.', 'Ranges are approximate, outdoors and with the board’s antenna. Measure yours with the challenge below.')}</p>
-<div class="caja aviso"><h3>{t('No se mezclan', 'They do not mix')}</h3><p>{t('Una placa con ESP-NOW <b>no se entiende</b> con otra que use WiFi Radio de MicroBlocks. El CanSat y su estación de tierra tienen que llevar los dos MicroPython con ESP-NOW.', 'A board using ESP-NOW <b>cannot talk</b> to one using MicroBlocks WiFi Radio. The CanSat and its ground station must both run MicroPython with ESP-NOW.')}</p></div>
+<p class="hint">{t('Los alcances son orientativos, al aire libre y con la antena de la placa. Medid el vuestro con el reto de abajo. Los mensajes de radio a veces se pierden, sobre todo con mucho WiFi alrededor: por eso la caja negra guarda siempre una copia en la placa.', 'Ranges are approximate, outdoors and with the board’s antenna. Measure yours with the challenge below. Radio messages are sometimes lost, especially with lots of WiFi around: that is why the black box always keeps a copy on the board.')}</p>
+<div class="caja aviso"><h3>{t('No se mezclan', 'They do not mix')}</h3><p>{t('Una placa con ESP-NOW <b>no se entiende</b> con otra que use WiFi Radio. El CanSat y su estación de tierra tienen que usar los dos ESP-NOW. Y entre bloques y MicroPython tampoco: los dos con bloques o los dos con MicroPython.', 'A board using ESP-NOW <b>cannot talk</b> to one using WiFi Radio. The CanSat and its ground station must both use ESP-NOW. Blocks and MicroPython do not mix either: both with blocks or both with MicroPython.')}</p></div>
 
-<h2>{t('Antes de empezar', 'Before you start')}</h2>
+<h2>{t('Con bloques: MicroBlocks pilot', 'With blocks: MicroBlocks pilot')}</h2>
+<p>{t('La biblioteca oficial «ESP Now» todavía solo está en la <b>versión pilot</b> de MicroBlocks, la de pruebas, que trae las novedades antes que la normal. Puede tener algún fallo: si algo va raro, volved a WiFi Radio con la versión normal.', 'The official “ESP Now” library is still only in the <b>pilot version</b> of MicroBlocks, the test version that gets new features before the normal one. It may have the odd bug: if something goes wrong, go back to WiFi Radio with the normal version.')}</p>
 <ol class="pasos">
-<li>{t('Instala MicroPython en las dos placas y copia <code>cansat.py</code> en cada una, como en', 'Install MicroPython on both boards and copy <code>cansat.py</code> to each one, as in')} <a href="../microblocks/opcion-micropython.html">{t('Opción MicroPython', 'MicroPython option')}</a>. {t('Hace falta MicroPython 1.20 o más nuevo, que ya trae <code>espnow</code>.', 'You need MicroPython 1.20 or newer, which already includes <code>espnow</code>.')}</li>
-<li>{t('Elegid un <b>nombre de equipo</b> (<code>CAN1</code>, <code>CAN2</code>…) y ponedlo igual en el CanSat y en la estación. Así cada pareja recibe solo sus datos aunque haya varios CanSat a la vez.', 'Choose a <b>team name</b> (<code>CAN1</code>, <code>CAN2</code>…) and use the same one on the CanSat and the ground station. That way each pair only receives its own data, even with several CanSats at once.')}</li>
-<li>{t('Las dos placas usan el canal 1. Si hay muchos equipos y se molestan, pasad algunos al canal 6 u 11: <code>radio_inicia(\'CAN3\', canal=6)</code>, también en las dos placas.', 'Both boards use channel 1. If many teams get in each other’s way, move some to channel 6 or 11: <code>radio_inicia(\'CAN3\', canal=6)</code>, on both boards too.')}</li>
+<li>{t('Abre', 'Open')} {_a(PILOT, 'microblocks.fun/run-pilot')} {t('en Chrome o Edge.', 'in Chrome or Edge.')}</li>
+<li>{t('Conecta la placa y actualiza su firmware desde ese editor (menú ⚙ › <b>actualiza firmware de la placa</b>): los bloques de ESP-NOW van dentro del firmware pilot. <b>Las dos placas</b>, el CanSat y la estación.', 'Connect the board and update its firmware from that editor (⚙ menu › <b>update firmware on board</b>): the ESP-NOW blocks live inside the pilot firmware. <b>Both boards</b>, the CanSat and the station.')}</li>
+<li>{t('Añade la biblioteca <b>ESP Now</b> (botón <b>Añadir biblioteca</b>, carpeta <i>Network</i>). Si abres los programas de esta página, se carga sola.', 'Add the <b>ESP Now</b> library (<b>Add Library</b> button, <i>Network</i> folder). If you open the programs on this page, it loads by itself.')}</li>
+<li>{t('Cada equipo usa un <b>grupo</b> distinto: CAN1 el grupo 1, CAN2 el 2… El mismo en el CanSat y en su estación.', 'Each team uses a different <b>group</b>: CAN1 group 1, CAN2 group 2… The same on the CanSat and its station.')}</li>
 </ol>
+<p class="hint">{t('Los botones «Abrir en MicroBlocks» de esta página abren la versión pilot.', 'The “Open in MicroBlocks” buttons on this page open the pilot version.')}</p>
 
-<h2>{t('El programa del CanSat', 'The CanSat program')}</h2>
-<p>{t('Es el programa final completo: mide cada segundo, lo guarda en la caja negra (microSD o memoria de la placa) y lo envía por ESP-NOW en una línea CSV. Si lleváis GPS, cambiad <code>gps = None</code> por <code>gps = GPS()</code>.', 'It is the complete final program: it measures every second, saves it in the black box (microSD or board memory) and sends it by ESP-NOW as one CSV line. If you have a GPS, change <code>gps = None</code> to <code>gps = GPS()</code>.')}</p>
-{_codigo(MP_EN_CANSAT)}
-<p class="hint">{t('Guárdalo en la placa como <code>main.py</code> (Archivo › Guardar como › Dispositivo MicroPython): así arranca solo al conectar la batería.', 'Save it on the board as <code>main.py</code> (File › Save as › MicroPython device): it then starts by itself when the battery is connected.')}</p>
+<h3>{t('El programa del CanSat', 'The CanSat program')}</h3>
+<p>{t('Es el <a href="programa-final.html">programa final</a> con dos cambios: en lugar de conectarse a la red, elige canal y grupo de ESP-NOW, y envía cada línea CSV con <b>espNow envia datos en crudo</b>. Todo lo demás (caja negra, GPS, pitido de aterrizaje) es igual.', 'It is the <a href="programa-final.html">final program</a> with two changes: instead of joining the network, it chooses the ESP-NOW channel and group, and sends each CSV line with <b>espNow send raw</b>. Everything else (black box, GPS, landing beep) is the same.')}</p>
+{_pp('espnow-cansat', ESPNOW_CANSAT, t('CanSat con ESP-NOW', 'CanSat with ESP-NOW'))}
 
-<h2>{t('El programa de la estación de tierra', 'The ground station program')}</h2>
-<p>{t('Recibe cada línea, la guarda en <code>tierra1.csv</code> (segunda copia del vuelo) y escribe la temperatura y la altura para verlas en directo en el <b>Trazador</b> de Thonny. Al terminar, abre el archivo en el', 'It receives each line, saves it in <code>tierra1.csv</code> (a second copy of the flight) and prints the temperature and height to watch live in Thonny’s <b>Plotter</b>. Afterwards, open the file in the')} <a href="analizador.html">{t('analizador de vuelo', 'flight analyser')}</a>.</p>
-{_codigo(MP_EN_TIERRA)}
+<h3>{t('El programa de la estación de tierra', 'The ground station program')}</h3>
+<p>{t('Mira si ha llegado algo con <b>espNow recive datos en crudo</b>: si el texto no está vacío, lo guarda en <code>tierra1.csv</code>, lo dibuja en la gráfica y lo muestra en la pantalla OLED, igual que la <a href="estacion-de-tierra.html">estación con WiFi</a>.', 'It checks whether anything has arrived with <b>espNow receive raw</b>: if the text is not empty, it saves it in <code>tierra1.csv</code>, plots it and shows it on the OLED screen, just like the <a href="estacion-de-tierra.html">WiFi station</a>.')}</p>
+{_pp('espnow-estacion', ESPNOW_TIERRA, t('Estación de tierra con ESP-NOW', 'Ground station with ESP-NOW'))}
 
 <h2>{t('Reto: ¿hasta dónde llega?', 'Challenge: how far does it reach?')}</h2>
-<p>{t('El CanSat envía un número cada medio segundo. La estación muestra la <b>intensidad de la señal</b> en barras (como la cobertura de un móvil) y calcula qué parte de los mensajes se ha perdido.', 'The CanSat sends a number every half second. The station shows the <b>signal strength</b> as bars (like phone coverage) and works out how many messages were lost.')}</p>
+<p>{t('El CanSat envía un número cada medio segundo (0, 1, 2…). La estación cuenta los que le llegan y calcula qué porcentaje se ha perdido por el camino.', 'The CanSat sends a number every half second (0, 1, 2…). The station counts the ones that arrive and works out what percentage was lost on the way.')}</p>
 <ol class="pasos">
-<li>{t('En el patio, una persona se queda con la estación y otra se aleja con el CanSat <b>dentro de la lata cerrada</b>.', 'In the playground, one person stays with the station and another walks away with the CanSat <b>inside the closed can</b>.')}</li>
-<li>{t('Cada 10 pasos, anotad las barras y el porcentaje de perdidos.', 'Every 10 steps, write down the bars and the percentage lost.')}</li>
-<li>{t('¿A qué distancia se pierde más de la mitad? Repetid con la lata girada o con alguien en medio.', 'At what distance is more than half lost? Repeat with the can turned round or with someone in between.')}</li>
-<li>{t('Si queréis más, probad <code>radio_inicia(\'CAN1\', largo_alcance=True)</code> en las dos placas y comparad.', 'For more, try <code>radio_inicia(\'CAN1\', largo_alcance=True)</code> on both boards and compare.')}</li>
+<li>{t('En el patio, la estación se queda conectada al ordenador (mira el globo de «di» y la gráfica) y otra persona se aleja con el CanSat <b>dentro de la lata cerrada</b>.', 'In the playground, the station stays connected to the computer (watch the “say” bubble and the graph) and another person walks away with the CanSat <b>inside the closed can</b>.')}</li>
+<li>{t('Cada 10 pasos, anotad el porcentaje de perdidos.', 'Every 10 steps, write down the percentage lost.')}</li>
+<li>{t('¿A qué distancia se pierde más de la mitad? Repetid con la lata girada o con alguien en medio. Comparadlo con WiFi Radio.', 'At what distance is more than half lost? Repeat with the can turned round or with someone in between. Compare it with WiFi Radio.')}</li>
 </ol>
-{_codigo(MP_ALCANCE)}
-<div class="caja ciencia"><h3>{t('¿Qué es el RSSI?', 'What is RSSI?')}</h3><p>{t('Es la fuerza con que llega la señal, en decibelios-milivatio (dBm). Siempre es negativa: <b>-40</b> es muy fuerte (al lado), <b>-70</b> es buena y por debajo de <b>-90</b> casi no se entiende. Cada 6 dB menos, la señal llega con la cuarta parte de energía.', 'It is how strongly the signal arrives, in decibel-milliwatts (dBm). It is always negative: <b>-40</b> is very strong (right next to it), <b>-70</b> is good and below <b>-90</b> it can hardly be understood. Every 6 dB less, the signal arrives with a quarter of the energy.')}</p></div>
-<div class="caja"><h3>{t('Pendiente de probar', 'Still to be tested')}</h3><p>{t('Estos programas siguen la documentación oficial de MicroPython, pero aún no se han probado en vuelo con la micro:STEAMakers. El modo de largo alcance depende de la versión del firmware. Si algo no funciona, contadlo en el club.', 'These programs follow the official MicroPython documentation but have not yet been flight-tested with the micro:STEAMakers. Long-range mode depends on the firmware version. If something does not work, tell the club.')}</p></div>
-<p class="hint">{t('Fuentes:', 'Sources:')} {_a(MPY_DOC, t('módulo espnow de MicroPython', 'MicroPython espnow module'))} · {_a(ESPRESSIF_NOW, 'Espressif ESP-NOW')} · {_a(MB_ISSUE, t('estado de ESP-NOW en MicroBlocks', 'ESP-NOW status in MicroBlocks'))}.</p>
+<h3>{t('CanSat: envía un número', 'CanSat: sends a number')}</h3>
+{_pp('espnow-alcance-cansat', ALCANCE_CANSAT, t('Prueba de alcance: CanSat', 'Range test: CanSat'))}
+<h3>{t('Estación: cuenta los perdidos', 'Station: counts the lost ones')}</h3>
+{_pp('espnow-alcance-estacion', ALCANCE_TIERRA, t('Prueba de alcance: estación', 'Range test: station'))}
+<div class="caja ciencia"><h3>{t('¿Por qué se pierden mensajes?', 'Why are messages lost?')}</h3><p>{t('La señal se debilita con la distancia: al doble de distancia llega con la cuarta parte de energía. Además, el cuerpo humano, los árboles y las paredes absorben las ondas de 2,4 GHz (¡las mismas del microondas!), y otras redes WiFi y Bluetooth «hablan» a la vez en el mismo canal.', 'The signal weakens with distance: at twice the distance it arrives with a quarter of the energy. Also, the human body, trees and walls absorb 2.4 GHz waves (the same as a microwave oven!), and other WiFi and Bluetooth networks “talk” at the same time on the same channel.')}</p></div>
+
+<h2>{t('Con MicroPython', 'With MicroPython')}</h2>
+<p>{t('Si programáis en <a href="../microblocks/opcion-micropython.html">MicroPython</a>, ESP-NOW viene incluido (versión 1.20 o más nueva) y <code>cansat.py</code> trae <code>radio_inicia()</code>, <code>radio_envia()</code>, <code>radio_recibe()</code> y <code>radio_senal()</code>, que da la intensidad de la señal (RSSI). Elegid un nombre de equipo (<code>CAN1</code>…) igual en las dos placas.', 'If you program in <a href="../microblocks/opcion-micropython.html">MicroPython</a>, ESP-NOW is built in (version 1.20 or newer) and <code>cansat.py</code> has <code>radio_inicia()</code>, <code>radio_envia()</code>, <code>radio_recibe()</code> and <code>radio_senal()</code>, which gives the signal strength (RSSI). Choose a team name (<code>CAN1</code>…), the same on both boards.')}</p>
+<details class="caja"><summary><b>{t('CanSat en MicroPython', 'CanSat in MicroPython')}</b></summary>{_codigo(MP_EN_CANSAT)}<p class="hint">{t('Guárdalo en la placa como <code>main.py</code> para que arranque solo con la batería.', 'Save it on the board as <code>main.py</code> so it starts by itself with the battery.')}</p></details>
+<details class="caja"><summary><b>{t('Estación de tierra en MicroPython', 'Ground station in MicroPython')}</b></summary>{_codigo(MP_EN_TIERRA)}</details>
+<details class="caja"><summary><b>{t('Prueba de alcance con barras de señal (MicroPython)', 'Range test with signal bars (MicroPython)')}</b></summary>{_codigo(MP_ALCANCE)}
+<p class="hint">{t('El RSSI es la fuerza de la señal en dBm: <b>-40</b> muy buena, <b>-70</b> buena, por debajo de <b>-90</b> casi no llega. Con <code>radio_inicia(\'CAN1\', largo_alcance=True)</code> en las dos placas se prueba el modo de largo alcance, si vuestro firmware lo trae.', 'RSSI is the signal strength in dBm: <b>-40</b> very good, <b>-70</b> good, below <b>-90</b> it hardly arrives. With <code>radio_inicia(\'CAN1\', largo_alcance=True)</code> on both boards you can try long-range mode, if your firmware has it.')}</p></details>
+
+<div class="caja"><h3>{t('Pendiente de probar', 'Still to be tested')}</h3><p>{t('Los programas siguen la biblioteca oficial «ESP Now» de MicroBlocks pilot y la documentación de MicroPython, pero aún no se han probado en vuelo con la micro:STEAMakers. Si algo no funciona, contadlo en el club.', 'The programs follow the official MicroBlocks pilot “ESP Now” library and the MicroPython documentation, but have not yet been flight-tested with the micro:STEAMakers. If something does not work, tell the club.')}</p></div>
+<p class="hint">{t('Fuentes:', 'Sources:')} {_a(ESPNOW_UBL, t('biblioteca ESP Now de MicroBlocks', 'MicroBlocks ESP Now library'))} · {_a(MPY_DOC, t('módulo espnow de MicroPython', 'MicroPython espnow module'))} · {_a(ESPRESSIF_NOW, 'Espressif ESP-NOW')}.</p>
 ''',
 }
 

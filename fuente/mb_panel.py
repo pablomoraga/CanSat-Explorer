@@ -45,7 +45,8 @@ def _png_size(path):
     return int.from_bytes(b[16:20], 'big'), int.from_bytes(b[20:24], 'big')
 
 
-def panel(nombre, src, desc, prefijo='../'):
+def panel(nombre, src, desc, prefijo='../', editor='run'):
+    """editor='run-pilot' abre la versión pilot de MicroBlocks (bibliotecas que aún no están en la normal)."""
     UBP[nombre] = mbk.ubp(src, desc)
     html = bloques(src)
     PNG[nombre] = dict(html=html, text=mbk.script_text(src))
@@ -66,7 +67,7 @@ def panel(nombre, src, desc, prefijo='../'):
         lib_txt = (t('<p class="ext"><b>Bibliotecas:</b> ', '<p class="ext"><b>Libraries:</b> ')
                    + ', '.join(f'<span class="lib">{e(NOMBRE_LIB.get(l, l))}</span>' for l in libs)
                    + t('. Al abrir el proyecto se cargan solas.</p>', '. They load by themselves when you open the project.</p>'))
-    abrir = (f'https://microblocks.fun/run/microblocks.html?lang={LANG}&project='
+    abrir = (f'https://microblocks.fun/{editor}/microblocks.html?lang={LANG}&project='
              + urllib.parse.quote(SITE_URL + ('en/' if EN else '') + 'programas/microblocks/' + nombre + '.ubp', safe=''))
     png_btn = (f' <a class="btn-sec" href="{prefijo}{IMG}{nombre}.png" download>⬇ {t("Guardar la imagen", "Save the picture")}</a>'
                if os.path.exists(png) else '')
