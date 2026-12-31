@@ -106,7 +106,7 @@ PAGINAS = [
 <li>Un segundo guion lee el GPS sin parar (si no hay GPS, las columnas <code>lat</code> y <code>lon</code> quedan vacías y todo lo demás funciona igual).</li>
 <li>Un tercer guion detecta el golpe del aterrizaje y hace pitar el CanSat cada 3 segundos para encontrarlo.</li>
 </ul>
-<p>Antes de cargarlo, haced el <a href="conexionado.html">conexionado completo</a>.</p>
+<p>Antes de cargarlo, haced el <a href="conexionado.html">conexionado completo</a>. ¿Programáis en MicroPython? Tenéis la versión con radio ESP-NOW en <a href="esp-now.html">Enviar con ESP-NOW</a>.</p>
 <h2>CanSat (emisor)</h2>
 {FINAL_EMISOR}
 <p class="hint">Cada línea es como <code>12,21,55,94748,1035,3711.1234N,00335.5000W</code>: tiempo (s), temperatura (ºC), humedad (%), presión (Pa), altura (cm), latitud y longitud. Enviamos y guardamos la misma variable <code>linea</code>: lo que llega a tierra y lo que queda en la caja negra son exactamente los mismos números.</p>

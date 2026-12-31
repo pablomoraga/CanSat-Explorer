@@ -102,7 +102,7 @@ SECCIONES = [
         'id': 'cansat', 'num': '04', 'titulo': 'Construye tu CanSat Explorer', 'corto': 'Construye',
         'desc': 'Caja negra, comunicación WiFi, telemetría, estructura, paracaídas, lanzamiento y análisis de datos.',
         'intro': '<p>Con lo aprendido, construid el satélite: primero los programas que necesita para volar (retos 10 a 12), después la estructura y el paracaídas, las pruebas, el lanzamiento y el análisis de los datos.</p>',
-        'paginas': _sel('lista-de-material', 'caja-negra', 'mensajes-wifi', 'telemetria', 'estructura', 'lata-layerling', 'paracaidas',
+        'paginas': _sel('lista-de-material', 'caja-negra', 'mensajes-wifi', 'telemetria', 'esp-now', 'estructura', 'lata-layerling', 'paracaidas',
                         'conexionado', 'programa-final', 'estacion-de-tierra', 'pruebas', 'dia-del-lanzamiento',
                         'analizador', 'leer-graficas', 'contar-la-mision'),
     },

@@ -106,7 +106,7 @@ PAGINAS = [
 <li>A second script reads the GPS non-stop (without a GPS, the <code>lat</code> and <code>lon</code> columns stay empty and everything else works the same).</li>
 <li>A third script detects the landing bump and makes the CanSat beep every 3 seconds so you can find it.</li>
 </ul>
-<p>Before loading it, do the <a href="conexionado.html">complete wiring</a>.</p>
+<p>Before loading it, do the <a href="conexionado.html">complete wiring</a>. Programming in MicroPython? The ESP-NOW radio version is in <a href="esp-now.html">Sending with ESP-NOW</a>.</p>
 <h2>CanSat (sender)</h2>
 {FINAL_EMISOR}
 <p class="hint">Each line looks like <code>12,21,55,94748,1035,3711.1234N,00335.5000W</code>: time (s), temperature (ºC), humidity (%), pressure (Pa), altitude (cm), latitude and longitude. We send and store the same <code>line</code> variable: what reaches the ground and what stays in the black box are exactly the same numbers.</p>

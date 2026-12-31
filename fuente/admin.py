@@ -176,6 +176,7 @@ NOTAS = '''
 
 <h3>Ideas pendientes (no aplicadas)</h3>
 <ul>
+<li><b>ESP-NOW (enero 2027)</b>: añadida la página «Enviar con ESP-NOW» (MicroPython): programa final del CanSat, estación que guarda <code>tierra1.csv</code> y reto de alcance con RSSI. <code>radio_inicia()</code> admite <code>canal</code> y <code>largo_alcance</code>; <code>radio_senal()</code> da el RSSI. Probado solo con módulos simulados: <b>falta probar con dos placas</b>, el modo LR y el alcance real con la lata cerrada. MicroBlocks sigue con WiFi Radio (UDP sobre una red WiFi): su ESP-NOW es experimental.</li>
 <li><b>JSON con claves cortas</b> (Democratizando y Toni Hortal): útil con LoRa y MQTT; en WiFi Radio el CSV basta y es más fácil para Primaria.</li>
 <li><b>CanSat IoT</b>: la estación de tierra publicaría en MQTT (biblioteca oficial MQTT de MicroBlocks) y el panel web se suscribiría. Encaja como reto 13 de ampliación.</li>
 <li><b>Comprobar si hay sensor</b> al arrancar (<code>bmp280 connected</code>) y avisar en la pantalla.</li>

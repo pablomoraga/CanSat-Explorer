@@ -164,36 +164,73 @@ class BMP280:
 
 
 # --- Comunicación por radio (ESP-NOW) --------------------------------------
+# ESP-NOW es la radio directa entre placas ESP32: no hace falta red WiFi ni contraseña.
+# Enviamos «a todos» (dirección ff:ff:ff:ff:ff:ff) y cada mensaje lleva delante el nombre
+# del equipo, así varias parejas pueden usar el mismo canal sin mezclar sus datos.
+# Ojo: estas placas NO se entienden con las que usan WiFi Radio de MicroBlocks.
 _e = None
 _EQUIPO = 'CAN1'
+_TODOS = b'\xff' * 6
+_ultimo = None        # dirección de la última placa que nos envió algo
 
 
-def radio_inicia(equipo='CAN1'):
-    """Activa ESP-NOW. Todas las placas del equipo deben usar el mismo nombre."""
+def radio_inicia(equipo='CAN1', canal=1, largo_alcance=False):
+    """Activa ESP-NOW. El CanSat y su estación usan el mismo equipo y el mismo canal (1 a 13).
+    largo_alcance=True activa el modo LR de Espressif (más alcance, más lento): las dos placas igual."""
     global _e, _EQUIPO
     import network
     import espnow
     _EQUIPO = equipo
     w = network.WLAN(network.STA_IF)
     w.active(True)
+    try:
+        w.disconnect()               # no debe estar conectada a ninguna red WiFi
+    except OSError:
+        pass
+    w.config(channel=canal)
+    if largo_alcance:
+        try:
+            w.config(protocol=network.MODE_LR)
+        except (AttributeError, ValueError, OSError):
+            print('Este firmware no tiene modo de largo alcance')
     _e = espnow.ESPNow()
     _e.active(True)
-    _e.add_peer(b'\xff' * 6)
+    try:
+        _e.add_peer(_TODOS)
+    except OSError:
+        pass                         # ya estaba añadido
 
 
 def radio_envia(texto):
-    _e.send(b'\xff' * 6, (_EQUIPO + ':' + str(texto)).encode(), False)
+    """Envía un texto corto (hasta unos 240 caracteres) a las placas de tu equipo."""
+    _e.send(_TODOS, (_EQUIPO + ':' + str(texto)).encode(), False)
 
 
-def radio_recibe():
-    """Devuelve el último texto recibido de tu equipo, o None si no ha llegado nada."""
-    _, msg = _e.recv(0)
+def radio_recibe(espera_ms=0):
+    """Devuelve el último texto recibido de tu equipo, o None si no ha llegado nada.
+    Con espera_ms > 0 espera ese tiempo a que llegue algo."""
+    global _ultimo
+    mac, msg = _e.recv(espera_ms)
     if not msg:
         return None
-    t = msg.decode()
+    try:
+        t = msg.decode()
+    except UnicodeError:
+        return None
     if t.startswith(_EQUIPO + ':'):
+        _ultimo = mac
         return t[len(_EQUIPO) + 1:]
     return None
+
+
+def radio_senal():
+    """Intensidad (RSSI, en dBm) del último mensaje recibido de tu equipo: -40 es muy buena, -90 casi no llega."""
+    if _ultimo is None:
+        return None
+    try:
+        return _e.peers_table[_ultimo][0]
+    except (KeyError, AttributeError):
+        return None
 
 
 # --- Tarjeta microSD ------------------------------------------------------

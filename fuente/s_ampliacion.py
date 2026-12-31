@@ -285,7 +285,7 @@ FUENTES = {
 {_fuente('MicroBlocks', 'https://microblocks.fun/', t('Equipo de MicroBlocks (John Maloney, Bernat Romagosa y colaboradores)', 'MicroBlocks team (John Maloney, Bernat Romagosa and contributors)'), 'MPL 2.0', t('El editor, la traducción oficial de los bloques y las bibliotecas Archivos, BMX280, DHT, OLED Graphics y WiFi Radio.', 'The editor, the official block names and the Files, BMX280, DHT, OLED Graphics and WiFi Radio libraries.'))}
 {_fuente(t('Código del firmware de MicroBlocks', 'MicroBlocks firmware source code'), MB_SRC, t('Equipo de MicroBlocks', 'MicroBlocks team'), 'MPL 2.0', t('Comprobar los pines del puerto serie (P9 y P11) y que no hay controlador de microSD.', 'Checking the serial port pins (P9 and P11) and that there is no microSD driver.'))}
 {_fuente(t('Biblioteca micro:STEAMakers de MicroBlocks', 'micro:STEAMakers library for MicroBlocks'), MB_SRC, 'Joan Guillén', 'MPL 2.0', t('Bloques de la pantalla, los sensores y la energía de la placa.', 'Blocks for the board’s display, sensors and energy.'))}
-{_fuente('MicroPython', 'https://micropython.org/', 'Damien George', 'MIT', t('Versiones opcionales de los programas; tarjeta SD y puerto serie del ESP32.', 'Optional program versions; ESP32 SD card and serial port.'))}
+{_fuente('MicroPython', 'https://micropython.org/', 'Damien George', 'MIT', t('Versiones opcionales de los programas; tarjeta SD, puerto serie y radio ESP-NOW (módulo espnow) del ESP32.', 'Optional program versions; ESP32 SD card, serial port and ESP-NOW radio (espnow module).'))}
 {_fuente('Fraunces', 'https://fonts.google.com/specimen/Fraunces', 'Undercase Type (Phaedra Charles y Flavia Zimbardi)', 'SIL OFL 1.1', t('La letra del título del logo (Black, versión suave), convertida a trazos.', 'The lettering of the logo title (Black, soft version), converted to outlines.'))}
 </table></div>
 
@@ -304,7 +304,267 @@ FUENTES = {
 }
 
 PAGINAS_PLACA = [MICROSD, GPS, LORA]
-PAGINAS_CANSAT = [CONEXIONADO]
+# ---------------------------------------------------------------- ESP-NOW (MicroPython)
+MP_EN_CANSAT = t('''from cansat import *
+from machine import Pin
+import dht
+import time
+
+radio_inicia('CAN1')              # el mismo nombre en el CanSat y en su estación
+sensor = dht.DHT22(Pin(PIN[1]))
+bmp = BMP280()
+gps = None                        # con GPS en el pin 9: gps = GPS()
+carpeta = sd_monta()              # caja negra en la microSD, o en la placa si no hay tarjeta
+archivo = nuevo_archivo(carpeta)
+
+pantalla('..#.. .###. #.#.# ..#.. ..#..', VERDE)   # flecha: listo
+while not boton_a():
+    time.sleep_ms(20)
+bmp.suelo()                       # altura 0 en el punto de lanzamiento
+tono(880, 200)
+inicio = time.ticks_ms()
+siguiente = 0
+temp = hum = ''
+n = 0
+
+with open(archivo, 'w') as f:
+    f.write('t,temp,hum,pres,alt,lat,lon\\n')
+    while True:
+        if n % 2 == 0:            # el DHT22 necesita 2 s entre lecturas
+            try:
+                sensor.measure()
+                temp, hum = sensor.temperature(), sensor.humidity()
+            except OSError:
+                pass              # si falla una lectura, seguimos con la anterior
+        lat = lon = ''
+        if gps:
+            gps.lee()
+            lat, lon = gps.lat or '', gps.lon or ''
+        t = time.ticks_diff(time.ticks_ms(), inicio) // 1000
+        linea = '{},{},{},{},{},{},{}'.format(t, temp, hum, bmp.presion(), bmp.altura_cm(), lat, lon)
+        f.write(linea + '\\n')
+        f.flush()                 # guardado ya, aunque se suelte la batería
+        radio_envia(linea)        # y enviado a la estación de tierra
+        cifra(n % 10, AZUL)
+        n += 1
+        siguiente += 1000         # una medida cada segundo exacto
+        while time.ticks_diff(time.ticks_ms(), inicio) < siguiente:
+            time.sleep_ms(5)
+''', '''from cansat import *
+from machine import Pin
+import dht
+import time
+
+radio_inicia('CAN1')              # the same name on the CanSat and its ground station
+sensor = dht.DHT22(Pin(PIN[1]))
+bmp = BMP280()
+gps = None                        # with a GPS on pin 9: gps = GPS()
+folder = sd_monta()               # black box on the microSD, or on the board if there is no card
+file = nuevo_archivo(folder)
+
+pantalla('..#.. .###. #.#.# ..#.. ..#..', VERDE)   # arrow: ready
+while not boton_a():
+    time.sleep_ms(20)
+bmp.suelo()                       # height 0 at the launch point
+tono(880, 200)
+start = time.ticks_ms()
+next_t = 0
+temp = hum = ''
+n = 0
+
+with open(file, 'w') as f:
+    f.write('t,temp,hum,pres,alt,lat,lon\\n')
+    while True:
+        if n % 2 == 0:            # the DHT22 needs 2 s between readings
+            try:
+                sensor.measure()
+                temp, hum = sensor.temperature(), sensor.humidity()
+            except OSError:
+                pass              # if a reading fails, keep the previous one
+        lat = lon = ''
+        if gps:
+            gps.lee()
+            lat, lon = gps.lat or '', gps.lon or ''
+        t = time.ticks_diff(time.ticks_ms(), start) // 1000
+        line = '{},{},{},{},{},{},{}'.format(t, temp, hum, bmp.presion(), bmp.altura_cm(), lat, lon)
+        f.write(line + '\\n')
+        f.flush()                 # saved now, even if the battery comes loose
+        radio_envia(line)         # and sent to the ground station
+        cifra(n % 10, AZUL)
+        n += 1
+        next_t += 1000            # one reading every exact second
+        while time.ticks_diff(time.ticks_ms(), start) < next_t:
+            time.sleep_ms(5)
+''')
+
+MP_EN_TIERRA = t('''from cansat import *
+import time
+
+radio_inicia('CAN1')
+carpeta = sd_monta()
+archivo = nuevo_archivo(carpeta, 'tierra')   # tierra1.csv, tierra2.csv…
+print('Guardando en', archivo)
+recibidos = 0
+
+with open(archivo, 'w') as f:
+    f.write('t,temp,hum,pres,alt,lat,lon\\n')
+    while True:
+        linea = radio_recibe(100)            # espera hasta 0,1 s a que llegue algo
+        if linea:
+            f.write(linea + '\\n')
+            f.flush()
+            recibidos += 1
+            c = linea.split(',')
+            # Thonny › Ver › Trazador dibuja estos números: temperatura y altura en metros
+            print(c[1], int(c[4]) // 100)
+            cifra(recibidos % 10, VERDE)
+''', '''from cansat import *
+import time
+
+radio_inicia('CAN1')
+folder = sd_monta()
+file = nuevo_archivo(folder, 'tierra')      # tierra1.csv, tierra2.csv…
+print('Saving to', file)
+received = 0
+
+with open(file, 'w') as f:
+    f.write('t,temp,hum,pres,alt,lat,lon\\n')
+    while True:
+        line = radio_recibe(100)            # waits up to 0.1 s for something to arrive
+        if line:
+            f.write(line + '\\n')
+            f.flush()
+            received += 1
+            c = line.split(',')
+            # Thonny › View › Plotter draws these numbers: temperature and height in metres
+            print(c[1], int(c[4]) // 100)
+            cifra(received % 10, VERDE)
+''')
+
+MP_ALCANCE = t('''# --- CanSat: envía un número cada medio segundo ---
+from cansat import *
+import time
+
+radio_inicia('CAN1')
+n = 0
+while True:
+    radio_envia(n)
+    cifra(n % 10, AZUL)
+    n += 1
+    time.sleep_ms(500)
+
+# --- Estación de tierra (en la otra placa) ---
+# from cansat import *
+# radio_inicia('CAN1')
+# primero = ultimo = None
+# recibidos = 0
+# while True:
+#     m = radio_recibe(100)
+#     if m:
+#         ultimo = int(m)
+#         if primero is None:
+#             primero = ultimo
+#         recibidos += 1
+#         enviados = ultimo - primero + 1
+#         perdidos = 100 - recibidos * 100 // enviados
+#         s = radio_senal()                     # -40 muy buena … -90 casi nada
+#         barras = max(0, min(5, (s + 95) // 10)) if s else 0
+#         pantalla(''.join('#####' if 5 - f <= barras else '.....' for f in range(5)), VERDE)
+#         print('señal', s, 'dBm · perdidos', perdidos, '%')
+''', '''# --- CanSat: sends a number every half second ---
+from cansat import *
+import time
+
+radio_inicia('CAN1')
+n = 0
+while True:
+    radio_envia(n)
+    cifra(n % 10, AZUL)
+    n += 1
+    time.sleep_ms(500)
+
+# --- Ground station (on the other board) ---
+# from cansat import *
+# radio_inicia('CAN1')
+# first = last = None
+# received = 0
+# while True:
+#     m = radio_recibe(100)
+#     if m:
+#         last = int(m)
+#         if first is None:
+#             first = last
+#         received += 1
+#         sent = last - first + 1
+#         lost = 100 - received * 100 // sent
+#         s = radio_senal()                     # -40 very good … -90 almost nothing
+#         bars = max(0, min(5, (s + 95) // 10)) if s else 0
+#         pantalla(''.join('#####' if 5 - r <= bars else '.....' for r in range(5)), VERDE)
+#         print('signal', s, 'dBm · lost', lost, '%')
+''')
+
+MPY_DOC = 'https://docs.micropython.org/en/latest/library/espnow.html'
+ESPRESSIF_NOW = 'https://docs.espressif.com/projects/arduino-esp32/en/latest/libraries/espnow.html'
+MB_ISSUE = 'https://bitbucket.org/john_maloney/smallvm/issues/453/esp-now-support'
+
+
+def _codigo(c):
+    return f'<pre class="code"><code>{escape(c.strip())}</code></pre><button class="copiar" type="button">{t("Copiar el código", "Copy the code")}</button>'
+
+
+ESPNOW = {
+    'slug': 'esp-now',
+    'titulo': t('Enviar con ESP-NOW (MicroPython)', 'Sending with ESP-NOW (MicroPython)'),
+    'desc': t('La radio directa entre placas ESP32: sin red WiFi, más rápida y con algo más de alcance.',
+              'The direct radio between ESP32 boards: no WiFi network, faster and with a bit more range.'),
+    'html': f'''
+<p>{t('<b>ESP-NOW</b> es una forma de hablar por radio que trae el chip ESP32 de la placa. Usa la misma antena que el WiFi, pero <b>no necesita red ni contraseña</b>: el CanSat lanza su mensaje al aire y la estación de tierra lo recoge, como un walkie-talkie. Por eso arranca al instante, no se «desconecta» en plena caída y suele llegar un poco más lejos.',
+       '<b>ESP-NOW</b> is a way of talking by radio built into the board’s ESP32 chip. It uses the same antenna as WiFi, but <b>needs no network or password</b>: the CanSat throws its message into the air and the ground station picks it up, like a walkie-talkie. That is why it starts instantly, does not “disconnect” mid-fall and usually reaches a little further.')}</p>
+<h2>{t('¿WiFi Radio o ESP-NOW?', 'WiFi Radio or ESP-NOW?')}</h2>
+<div class="tabla"><table><tr><th></th><th>WiFi Radio</th><th>ESP-NOW</th></tr>
+<tr><td><b>{t('Programa', 'Software')}</b></td><td>{t('MicroBlocks (biblioteca oficial)', 'MicroBlocks (official library)')}</td><td>{t('MicroPython (viene incluido). En MicroBlocks solo hay una versión experimental.', 'MicroPython (built in). MicroBlocks only has an experimental version.')}</td></tr>
+<tr><td><b>{t('Red WiFi', 'WiFi network')}</b></td><td>{t('Hace falta: las dos placas se conectan a la misma', 'Needed: both boards join the same one')}</td><td>{t('No hace falta', 'Not needed')}</td></tr>
+<tr><td><b>{t('Al encender', 'On power-up')}</b></td><td>{t('Tarda unos segundos en conectarse', 'Takes a few seconds to connect')}</td><td>{t('Envía al momento', 'Sends at once')}</td></tr>
+<tr><td><b>{t('Si se corta la señal', 'If the signal drops')}</b></td><td>{t('Tiene que volver a conectarse', 'Has to reconnect')}</td><td>{t('Llega el siguiente mensaje y ya está', 'The next message just arrives')}</td></tr>
+<tr><td><b>{t('Alcance aproximado', 'Approximate range')}</b></td><td>{t('Unas decenas de metros, hasta unos 100 m', 'A few tens of metres, up to about 100 m')}</td><td>{t('Algo más: unos 100-200 m', 'A bit more: about 100-200 m')}</td></tr>
+<tr><td><b>{t('Tamaño del mensaje', 'Message size')}</b></td><td>{t('Largo', 'Long')}</td><td>{t('Hasta 250 bytes: cabe una línea CSV entera', 'Up to 250 bytes: a whole CSV line fits')}</td></tr>
+</table></div>
+<p class="hint">{t('Los alcances son orientativos, al aire libre y con la antena de la placa. Medid el vuestro con el reto de abajo.', 'Ranges are approximate, outdoors and with the board’s antenna. Measure yours with the challenge below.')}</p>
+<div class="caja aviso"><h3>{t('No se mezclan', 'They do not mix')}</h3><p>{t('Una placa con ESP-NOW <b>no se entiende</b> con otra que use WiFi Radio de MicroBlocks. El CanSat y su estación de tierra tienen que llevar los dos MicroPython con ESP-NOW.', 'A board using ESP-NOW <b>cannot talk</b> to one using MicroBlocks WiFi Radio. The CanSat and its ground station must both run MicroPython with ESP-NOW.')}</p></div>
+
+<h2>{t('Antes de empezar', 'Before you start')}</h2>
+<ol class="pasos">
+<li>{t('Instala MicroPython en las dos placas y copia <code>cansat.py</code> en cada una, como en', 'Install MicroPython on both boards and copy <code>cansat.py</code> to each one, as in')} <a href="../microblocks/opcion-micropython.html">{t('Opción MicroPython', 'MicroPython option')}</a>. {t('Hace falta MicroPython 1.20 o más nuevo, que ya trae <code>espnow</code>.', 'You need MicroPython 1.20 or newer, which already includes <code>espnow</code>.')}</li>
+<li>{t('Elegid un <b>nombre de equipo</b> (<code>CAN1</code>, <code>CAN2</code>…) y ponedlo igual en el CanSat y en la estación. Así cada pareja recibe solo sus datos aunque haya varios CanSat a la vez.', 'Choose a <b>team name</b> (<code>CAN1</code>, <code>CAN2</code>…) and use the same one on the CanSat and the ground station. That way each pair only receives its own data, even with several CanSats at once.')}</li>
+<li>{t('Las dos placas usan el canal 1. Si hay muchos equipos y se molestan, pasad algunos al canal 6 u 11: <code>radio_inicia(\'CAN3\', canal=6)</code>, también en las dos placas.', 'Both boards use channel 1. If many teams get in each other’s way, move some to channel 6 or 11: <code>radio_inicia(\'CAN3\', canal=6)</code>, on both boards too.')}</li>
+</ol>
+
+<h2>{t('El programa del CanSat', 'The CanSat program')}</h2>
+<p>{t('Es el programa final completo: mide cada segundo, lo guarda en la caja negra (microSD o memoria de la placa) y lo envía por ESP-NOW en una línea CSV. Si lleváis GPS, cambiad <code>gps = None</code> por <code>gps = GPS()</code>.', 'It is the complete final program: it measures every second, saves it in the black box (microSD or board memory) and sends it by ESP-NOW as one CSV line. If you have a GPS, change <code>gps = None</code> to <code>gps = GPS()</code>.')}</p>
+{_codigo(MP_EN_CANSAT)}
+<p class="hint">{t('Guárdalo en la placa como <code>main.py</code> (Archivo › Guardar como › Dispositivo MicroPython): así arranca solo al conectar la batería.', 'Save it on the board as <code>main.py</code> (File › Save as › MicroPython device): it then starts by itself when the battery is connected.')}</p>
+
+<h2>{t('El programa de la estación de tierra', 'The ground station program')}</h2>
+<p>{t('Recibe cada línea, la guarda en <code>tierra1.csv</code> (segunda copia del vuelo) y escribe la temperatura y la altura para verlas en directo en el <b>Trazador</b> de Thonny. Al terminar, abre el archivo en el', 'It receives each line, saves it in <code>tierra1.csv</code> (a second copy of the flight) and prints the temperature and height to watch live in Thonny’s <b>Plotter</b>. Afterwards, open the file in the')} <a href="analizador.html">{t('analizador de vuelo', 'flight analyser')}</a>.</p>
+{_codigo(MP_EN_TIERRA)}
+
+<h2>{t('Reto: ¿hasta dónde llega?', 'Challenge: how far does it reach?')}</h2>
+<p>{t('El CanSat envía un número cada medio segundo. La estación muestra la <b>intensidad de la señal</b> en barras (como la cobertura de un móvil) y calcula qué parte de los mensajes se ha perdido.', 'The CanSat sends a number every half second. The station shows the <b>signal strength</b> as bars (like phone coverage) and works out how many messages were lost.')}</p>
+<ol class="pasos">
+<li>{t('En el patio, una persona se queda con la estación y otra se aleja con el CanSat <b>dentro de la lata cerrada</b>.', 'In the playground, one person stays with the station and another walks away with the CanSat <b>inside the closed can</b>.')}</li>
+<li>{t('Cada 10 pasos, anotad las barras y el porcentaje de perdidos.', 'Every 10 steps, write down the bars and the percentage lost.')}</li>
+<li>{t('¿A qué distancia se pierde más de la mitad? Repetid con la lata girada o con alguien en medio.', 'At what distance is more than half lost? Repeat with the can turned round or with someone in between.')}</li>
+<li>{t('Si queréis más, probad <code>radio_inicia(\'CAN1\', largo_alcance=True)</code> en las dos placas y comparad.', 'For more, try <code>radio_inicia(\'CAN1\', largo_alcance=True)</code> on both boards and compare.')}</li>
+</ol>
+{_codigo(MP_ALCANCE)}
+<div class="caja ciencia"><h3>{t('¿Qué es el RSSI?', 'What is RSSI?')}</h3><p>{t('Es la fuerza con que llega la señal, en decibelios-milivatio (dBm). Siempre es negativa: <b>-40</b> es muy fuerte (al lado), <b>-70</b> es buena y por debajo de <b>-90</b> casi no se entiende. Cada 6 dB menos, la señal llega con la cuarta parte de energía.', 'It is how strongly the signal arrives, in decibel-milliwatts (dBm). It is always negative: <b>-40</b> is very strong (right next to it), <b>-70</b> is good and below <b>-90</b> it can hardly be understood. Every 6 dB less, the signal arrives with a quarter of the energy.')}</p></div>
+<div class="caja"><h3>{t('Pendiente de probar', 'Still to be tested')}</h3><p>{t('Estos programas siguen la documentación oficial de MicroPython, pero aún no se han probado en vuelo con la micro:STEAMakers. El modo de largo alcance depende de la versión del firmware. Si algo no funciona, contadlo en el club.', 'These programs follow the official MicroPython documentation but have not yet been flight-tested with the micro:STEAMakers. Long-range mode depends on the firmware version. If something does not work, tell the club.')}</p></div>
+<p class="hint">{t('Fuentes:', 'Sources:')} {_a(MPY_DOC, t('módulo espnow de MicroPython', 'MicroPython espnow module'))} · {_a(ESPRESSIF_NOW, 'Espressif ESP-NOW')} · {_a(MB_ISSUE, t('estado de ESP-NOW en MicroBlocks', 'ESP-NOW status in MicroBlocks'))}.</p>
+''',
+}
+
+
+PAGINAS_CANSAT = [CONEXIONADO, ESPNOW]
 
 
 # ---------------------------------------------------------------- ampliación de «La placa»
